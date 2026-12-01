@@ -12,12 +12,13 @@ namespace KKBP.Exporter
     internal sealed class KkAdapter : IGameAdapter
     {
         /// <summary>
-        /// Mosaic and male-part stand-ins, never part of a Character's look, and the ChaAlphaMask plugin's
+        /// Mosaic and male-part stand-ins, the body's shadow casters (o_shadowcaster_cm on male bodies),
+        /// never part of a Character's look, and the ChaAlphaMask plugin's
         /// o_Mask quad (shader AlphaMaskMultiply), which only renders its body masks.
         /// </summary>
         private static readonly HashSet<string> NeverExported = new HashSet<string>
         {
-            "o_mnpa", "o_mnpb", "o_dankon", "o_gomu", "o_dan_f", "n_tang_silhouette", "o_shadowcaster", "o_Mask", "o_Mask(Clone)",
+            "o_mnpa", "o_mnpb", "o_dankon", "o_gomu", "o_dan_f", "n_tang_silhouette", "o_shadowcaster", "o_shadowcaster_cm", "o_Mask", "o_Mask(Clone)",
         };
 
         /// <summary>
