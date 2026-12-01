@@ -71,7 +71,8 @@ def places(build, eyes) -> dict:
     """Where each control goes: the game face bones' X and Z, pushed onto the skin from the front."""
     rig, body = build.rig, build.body
     depsgraph = bpy.context.evaluated_depsgraph_get()
-    bvh = BVHTree.FromObject(body.evaluated_get(depsgraph), depsgraph)
+    bvh = BVHTree.FromObject(body.evaluated_get(depsgraph), depsgraph)  # in Body's own space
+    to_body, to_world = body.matrix_world.inverted(), body.matrix_world
     bones = rig.data.bones
     org = names.ORIGINAL_BONE_PREFIX
 
@@ -80,8 +81,10 @@ def places(build, eyes) -> dict:
         return found.head_local if found is not None else None
 
     def on_skin(x, z, fallback_y):
-        hit, *_ = bvh.ray_cast(Vector((x, -2.0, z)), Vector((0.0, 1.0, 0.0)))
-        return Vector((x, (hit.y if hit else fallback_y) - LIFT, z))
+        # Body moves with the rig when it is grounded, so the ray goes into Body's space and back.
+        start = to_body @ Vector((x, -2.0, z))
+        hit, *_ = bvh.ray_cast(start, to_body.to_3x3() @ Vector((0.0, 1.0, 0.0)))
+        return Vector((x, ((to_world @ hit).y if hit else fallback_y) - LIFT, z))
 
     out = {}
     front = min(eyes["L"].front, eyes["R"].front)
