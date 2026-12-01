@@ -37,12 +37,12 @@ OUTLINE = "kkbp_outline"  # what the Outlines Hook tags its outline materials wi
 
 
 def build(ch, mode: str, folder: Path, log, max_side: int | None = None):
-    """The atlas copy of the Character in a "<name> atlas" Collection; returns the Collection. An
+    """The atlas copy of the Character in a "<name> export" Collection; returns the Collection. An
     object whose atlas would be wider than `max_side` pixels gets several atlases.
     Pillow is required to import, so it is there; it is imported here, not when the add-on loads,
     because the add-on must load without it to offer installing it."""
     folder.mkdir(parents=True, exist_ok=True)
-    collection = color(bpy.data.collections.new(f"{ch.name} atlas"), "atlas")
+    collection = color(bpy.data.collections.new(f"{ch.name} export"), "atlas")
     bpy.context.scene.collection.children.link(collection)
     copies = _copy(ch, collection)
     for obj in [o for o in copies if o.type == "MESH"]:

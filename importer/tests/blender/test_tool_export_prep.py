@@ -43,6 +43,7 @@ def test_very_simple_merges_the_face_and_vrm_drops_the_hips(ch):
 
 def test_the_atlas_copy_uses_one_atlas_per_object(ch):
     collection = export_prep.prep(ch, "no_change", "none", "atlas", log=lambda m: None)
+    assert collection.name == f"{ch.name} export"
     outfit = next(o for o in collection.objects if o.type == "MESH" and o.name.startswith("Outfit 00"))
     lights = {atlas.shown(s.material, "main.light") for s in outfit.material_slots
               if s.material and s.material.get(atlas.ATLAS_OF)}

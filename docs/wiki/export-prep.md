@@ -26,7 +26,7 @@ Import the character with **Use Rigify armature off**. Export Prep refuses a cha
 | Atlas | **Atlas** makes one atlas each for the light, dark and normal textures. **Atlas without the eyes** leaves the eyes their own textures. **Atlas of every texture** includes the detail, alpha and colour masks. **No atlas** leaves the textures as they are |
 | Largest atlas | 2048, 4096, 8192 (default) or 16384 px. An object whose atlas would be larger gets several atlases; nothing is scaled down |
 
-With an atlas, the result is a copy of the character in a `<name> atlas` collection, and the original is left as it was. The copy has no outlines, and its materials are plain, matte Principled BSDFs showing the light atlas and the normal atlas, which other programs read: one material per atlas, and a second, `<object> Atlas Blended`, for the materials that blend their transparency.
+With an atlas, the result is a copy of the character in a `<name> export` collection, and the original is left as it was. The copy has no outlines, and its materials are plain, matte Principled BSDFs showing the light atlas and the normal atlas, which other programs read: one material per atlas, and a second, `<object> Atlas Blended`, for the materials that blend their transparency.
 
 Every atlas image is saved in the export folder's `kkbp_cache/atlas/`. The dark atlas, and with Atlas of every texture the masks, are only there: no material uses them, so they aren't in the `.fbx`.
 

@@ -27,7 +27,7 @@ DEFAULT_ATLAS_SIZE = 8192
 
 
 def prep(ch, target: str, simplify: str, atlas_mode: str, log=print, max_atlas: int | None = DEFAULT_ATLAS_SIZE):
-    """Readies the Character for `target`. With an atlas, the result is a copy in a "<name> atlas"
+    """Readies the Character for `target`. With an atlas, the result is a copy in a "<name> export"
     Collection, and the atlases are in the bundle's Cache; returns the Collection to export. An atlas
     wider than `max_atlas` pixels is split into several, with nothing scaled down; None means no limit."""
     if ch.rig is not None:
