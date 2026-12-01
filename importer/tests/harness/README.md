@@ -118,6 +118,20 @@ python3 importer/tests/harness/heads.py --again --jobs 2 # all of them again
 A head takes about 25 s on one Blender build (`--blender`, default `min`). It is a tool for finding
 problems, not a test: nothing fails.
 
+### Face types that don't export
+
+The KK run of 2026-12-01 exported 238 of the 242 face types. The other four fail on something in
+the mod itself, and are left as they are for now:
+
+| Face type | Key | Why |
+|---|---|---|
+| `[Y]Pekora_head_00` | `0ae1f62c` | The game doesn't load it: after `ChangeHead` the Character keeps face type 0, and the game logs no error. |
+| `なし` (deathweasel's `no_head`) | `d9d9e05c` | A head with no face. Its gag-eye expression `Gag Circle Eyes 1` shows `cf_O_gag_eye_00`, which has no showing key, and the Bundle Writer refuses an expression that shows a mesh it can't show. |
+| `Mad Moxxi Headmod` | `d64ba494` | `cf_O_gag_eye_00` has a vertex with no skin weight, which the Bundle Writer refuses. |
+| `Lotta Head 3` | `c41a775a` | `cf_O_noseline` has a vertex with no skin weight, as above. |
+
+The last two could export if the exporter gave a weightless vertex a bone instead of refusing it.
+
 ## Scene summary
 
 [blender/scene_summary.py](blender/scene_summary.py) records, for one imported Character:
