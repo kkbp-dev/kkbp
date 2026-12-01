@@ -44,6 +44,9 @@ def move_rig(rig, offset):
     for child in rig.children:
         if child.parent_type == "OBJECT":
             child.matrix_parent_inverse = Matrix.Translation(local) @ child.matrix_parent_inverse
+    # The children's matrix_world stays stale until an update, and the face rig, built next, measures
+    # Body through it: a Character on heels got its eye controls as far below its eyes as it moved up.
+    bpy.context.view_layer.update()
 
 
 def ground(build):
