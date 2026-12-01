@@ -73,6 +73,7 @@ namespace KKBP.Exporter
                 {
                     skin[i] = bones[i] != null && i < bind.Length ? rig.PoseOf(bones[i]).Matrix * bind[i] : rig.PoseOf(rig.Top).Matrix;
                 }
+                NormalizeWeights(weights, skin.Length);
             }
             else
             {
@@ -312,6 +313,42 @@ namespace KKBP.Exporter
 
         /// <summary>The skin weights of the mesh just captured, or null for a rigid mesh.</summary>
         public BoneWeight[] SkinWeights { get; private set; }
+
+        /// <summary>
+        /// Makes each vertex's weights add up to 1, as Unity's own skinning does (SkinWeights, ADR 0062):
+        /// a mod mesh's weights can add up to a little more or less, which <see cref="Blend"/> would turn
+        /// into vertices millimetres off.
+        /// </summary>
+        private static void NormalizeWeights(BoneWeight[] weights, int bones)
+        {
+            var joints = new int[weights.Length * 4];
+            var amounts = new float[weights.Length * 4];
+            for (int v = 0; v < weights.Length; v++)
+            {
+                var w = weights[v];
+                joints[v * 4] = w.boneIndex0;
+                joints[v * 4 + 1] = w.boneIndex1;
+                joints[v * 4 + 2] = w.boneIndex2;
+                joints[v * 4 + 3] = w.boneIndex3;
+                amounts[v * 4] = w.weight0;
+                amounts[v * 4 + 1] = w.weight1;
+                amounts[v * 4 + 2] = w.weight2;
+                amounts[v * 4 + 3] = w.weight3;
+            }
+            if (Core.AdapterKit.SkinWeights.Normalize(joints, amounts, 4, bones) == 0)
+            {
+                return;
+            }
+            for (int v = 0; v < weights.Length; v++)
+            {
+                var w = weights[v];
+                w.weight0 = amounts[v * 4];
+                w.weight1 = amounts[v * 4 + 1];
+                w.weight2 = amounts[v * 4 + 2];
+                w.weight3 = amounts[v * 4 + 3];
+                weights[v] = w;
+            }
+        }
 
         /// <summary>The weighted sum of the vertex's skin matrices.</summary>
         public static Matrix4x4 Blend(Matrix4x4[] skin, BoneWeight[] weights, int v)

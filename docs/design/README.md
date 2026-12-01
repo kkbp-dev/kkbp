@@ -87,6 +87,7 @@ ADRs:
 - [0059 Low poly copies are decimated once, from the finished Parts](../adr/0059-low-poly-copies-are-decimated-once-from-the-finished-parts.md)
 - [0060 KKBP has one version, the release date](../adr/0060-kkbp-has-one-date-version.md)
 - [0061 The gag eyes and tears sit in front of Body for Eevee's sorting](../adr/0061-the-gag-eyes-and-tears-sit-in-front-of-body-for-eevees-sorting.md)
+- [0062 The adapters skin with weights that add up to 1](../adr/0062-the-adapters-skin-with-weights-that-add-up-to-1.md)
 
 ## Decisions
 
