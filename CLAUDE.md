@@ -34,6 +34,7 @@ A fresh clone can't run the tests yet: the Golden Samples the tests import are m
 - Nothing gets installed into Blender's own Python or the user's Blender profile without their OK, and each OK covers that one install.
 - Long runs (the full test suite, `export-sample.sh`, game exports) take minutes: run them in the background and wait for them.
 - Run the full test suite once, after a change. Don't run it before the change for a baseline: the committed snapshots are the baseline, and `scripts/test-importer.sh` stops at once on a tree that already passed (the green stamp). To see whether a failure predates the change, run that one test (`launch.py -k <name>`, or `run.py core --sample <game>`) on the base commit, not the whole suite.
+- Before creating, editing, moving or deleting any CLAUDE.md or AGENTS.md, show the exact changes and wait for the user's OK.
 
 ## Rules the code follows
 
