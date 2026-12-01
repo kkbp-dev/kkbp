@@ -25,7 +25,7 @@ namespace KKBP.Exporter.Core
         private readonly List<BoneRecord> skeletonBones = new List<BoneRecord>();
         // Bones a mesh of any Pass weights, or physics uses: no helper may be at or above one.
         private readonly HashSet<string> neededBones = new HashSet<string>();
-        private readonly HashSet<BoneRole> boneRoles = new HashSet<BoneRole>();
+        private readonly Dictionary<BoneRole, BoneRecord> boneRoles = new Dictionary<BoneRole, BoneRecord>();
 
         private readonly HashSet<string> materialKeys = new HashSet<string>();
         private readonly HashSet<string> bodyMaterialKeys = new HashSet<string>();
@@ -242,9 +242,11 @@ namespace KKBP.Exporter.Core
                 }
                 return record;
             }
-            if (bone.Role.HasValue && !boneRoles.Add(bone.Role.Value))
+            BoneRecord other;
+            if (bone.Role.HasValue && boneRoles.TryGetValue(bone.Role.Value, out other))
             {
-                throw new ExportException("Bone Role " + ContractNames.Of(bone.Role.Value) + " is on two bones.");
+                throw new ExportException("Bone Role " + ContractNames.Of(bone.Role.Value) + " is on two bones: '"
+                                          + other.Key + "' and '" + bone.Key + "'.");
             }
             record = new BoneRecord
             {
@@ -252,6 +254,10 @@ namespace KKBP.Exporter.Core
                 Role = bone.Role, Group = bone.Group, Translation = t, Rotation = r, Scale = s, GameScale = gameScale,
             };
             bonesByKey.Add(bone.Key, record);
+            if (bone.Role.HasValue)
+            {
+                boneRoles.Add(bone.Role.Value, record);
+            }
             skeletonBones.Add(record);
             return record;
         }
