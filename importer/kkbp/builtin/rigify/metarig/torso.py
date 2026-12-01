@@ -28,9 +28,12 @@ def breasts_and_buttocks(build):
 
 
 def head_and_hips(build):
-    """The head's tail at the top of the face: cf_J_FaceUp_ty's vertices, or cf_J_FaceBase's with a
-    head mod. The hips start at the waist."""
+    """The head's tail at the top of the face: cf_J_FaceUp_ty's vertices, or with a head mod the first
+    of cf_J_FaceBase, cf_J_FaceRoot and cf_s_head that weighs any (a head mod can skin its whole face
+    to cf_J_FaceRoot). The hips start at the waist."""
     edit = build.metarig.data.edit_bones
-    top = names.ORIGINAL_FACE_BASE_DEFORM_BONE if build.features.head_mod else names.ORIGINAL_FACE_UP_DEFORM_BONE
+    tops = ([names.ORIGINAL_FACE_BASE_DEFORM_BONE, names.ORIGINAL_FACE_ROOT_BONE, names.ORIGINAL_HEAD_DEFORM_BONE]
+            if build.features.head_mod else [names.ORIGINAL_FACE_UP_DEFORM_BONE])
+    top = next((t for t in tops if not meshes.is_group_empty(build.body, t)), tops[-1])
     edit[names.HEAD_BONE].tail.z = meshes.group_bounds(build.body, top).max_z
     edit[names.HIPS_BONE].head = edit[names.WAIST_BONE].head

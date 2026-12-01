@@ -336,6 +336,7 @@ def skirt_deform_bone(primary, secondary):
 # Rigify deform bones' names, so the meshes follow the generated rig.
 ORIGINAL_FACE_UP_DEFORM_BONE = "cf_J_FaceUp_ty"
 ORIGINAL_FACE_BASE_DEFORM_BONE = "cf_J_FaceBase"
+ORIGINAL_FACE_ROOT_BONE = "cf_J_FaceRoot"
 ORIGINAL_HEAD_DEFORM_BONE = "cf_s_head"
 ORIGINAL_NECK_DEFORM_BONE = "cf_s_neck"
 ORIGINAL_UPPER_CHEST_DEFORM_BONE = "cf_s_spine03"
