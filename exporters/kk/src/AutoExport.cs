@@ -30,6 +30,12 @@ namespace KKBP.Exporter
     /// next to the request: { "state": "succeeded" | "failed", "bundle": …, "error": …, "warnings": […] }.
     /// With "folder" instead of "card", it runs the window's batch export on every card in that folder;
     /// the result then has "cards", "bundles" and "failures", and succeeds only if every card exported.
+    /// For testing face types (headmods), "list_heads": "/path/heads.json" writes the face types the game
+    /// lists instead of exporting, and "heads": "all" or [keys] exports the card once with each face type,
+    /// picked as the maker's face type list does, into "output"/head &lt;key&gt;; the result then has "heads",
+    /// and succeeds only if every face type exported. A face type's key (<see cref="FaceTypeKey"/>) stays
+    /// the same from one launch to the next; its id doesn't, as the Sideloader numbers mods' items as it
+    /// loads them.
     /// </summary>
     internal sealed class AutoExport
     {
@@ -160,6 +166,28 @@ namespace KKBP.Exporter
                 yield break;
             }
 
+            object list;
+            if (request.TryGet("list_heads", out list) && list != null)
+            {
+                try
+                {
+                    File.WriteAllText((string)list, JsonWriter.Write(FaceTypes(), true), new UTF8Encoding(false));
+                    Finish(null);
+                }
+                catch (Exception e)
+                {
+                    Finish("The face types couldn't be listed: " + e.Message);
+                }
+                yield break;
+            }
+
+            object heads;
+            if (request.TryGet("heads", out heads) && heads != null)
+            {
+                yield return plugin.StartCoroutine(ExportHeads(heads));
+                yield break;
+            }
+
             Step("Exporting");
             object symmetry;
             plugin.ProbeSymmetry = request.TryGet("probe_symmetry", out symmetry) ? (string)symmetry : null;
@@ -186,6 +214,151 @@ namespace KKBP.Exporter
                 result.Add("bundle", export.BundlePath);
                 Finish(null);
             }
+        }
+
+        /// <summary>The female face types the game lists, the game's own and the mods' (list category bo_head).</summary>
+        private static Dictionary<int, ListInfoBase> FaceTypeInfos()
+        {
+            return MakerAPI.GetCharacterControl().lstCtrl.GetCategoryInfo(ChaListDefine.CategoryNo.bo_head);
+        }
+
+        private static JsonArray FaceTypes()
+        {
+            var infos = FaceTypeInfos();
+            var ids = new List<int>(infos.Keys);
+            ids.Sort();
+            var list = new JsonArray();
+            foreach (var id in ids)
+            {
+                var info = infos[id];
+                list.Add(new JsonObject().Add("key", FaceTypeKey(info)).Add("id", id).Add("name", info.Name)
+                    .Add("bundle", info.GetInfo(ChaListDefine.KeyType.MainAB)));
+            }
+            return list;
+        }
+
+        /// <summary>
+        /// Eight hex digits from everything the face type's list entry says but its id (FNV-1a), so the
+        /// same face type has the same key in every launch; two entries that differ only in their id are
+        /// the same head.
+        /// </summary>
+        private static string FaceTypeKey(ListInfoBase info)
+        {
+            var keys = new List<int>(info.dictInfo.Keys);
+            keys.Sort();
+            var text = new StringBuilder();
+            foreach (var k in keys)
+            {
+                if (k != (int)ChaListDefine.KeyType.ID)
+                {
+                    text.Append(k).Append('=').Append(info.dictInfo[k]).Append('\n');
+                }
+            }
+            uint hash = 2166136261;
+            foreach (var b in Encoding.UTF8.GetBytes(text.ToString()))
+            {
+                hash = (hash ^ b) * 16777619;
+            }
+            return hash.ToString("x8");
+        }
+
+        /// <summary>
+        /// Exports the loaded card once per face type in `heads` ("all" or a list of keys), each into
+        /// output/head &lt;key&gt;. A face type that fails doesn't stop the others.
+        /// </summary>
+        private IEnumerator ExportHeads(object heads)
+        {
+            var infos = FaceTypeInfos();
+            var byKey = new Dictionary<string, ListInfoBase>();
+            var all = new List<int>(infos.Keys);
+            all.Sort();
+            var allKeys = new List<string>();
+            foreach (var id in all)
+            {
+                var info = infos[id];
+                var key = FaceTypeKey(info);
+                if (!byKey.ContainsKey(key))
+                {
+                    byKey[key] = info;
+                    allKeys.Add(key);
+                }
+            }
+            var keys = new List<string>();
+            if (heads is string && (string)heads == "all")
+            {
+                keys = allKeys;
+            }
+            else if (heads is JsonArray)
+            {
+                foreach (var key in (JsonArray)heads)
+                {
+                    keys.Add((string)key);
+                }
+            }
+            else
+            {
+                Finish("\"heads\" must be \"all\" or a list of face type keys");
+                yield break;
+            }
+
+            var cha = MakerAPI.GetCharacterControl();
+            var output = (string)request["output"];
+            var done = new JsonArray();
+            int failed = 0;
+            foreach (var key in keys)
+            {
+                var entry = new JsonObject().Add("key", key);
+                done.Add(entry);
+                ListInfoBase info;
+                if (!byKey.TryGetValue(key, out info))
+                {
+                    entry.Add("name", null).Add("state", "failed").Add("error", "The game lists no face type " + key);
+                    failed++;
+                    continue;
+                }
+                int id = info.Id;
+                entry.Add("id", id).Add("name", info.Name);
+                Step("Face type " + key + " (" + info.Name + "), " + done.Count + " of " + keys.Count);
+                string error = null;
+                try
+                {
+                    cha.ChangeHead(id, true);
+                }
+                catch (Exception e)
+                {
+                    error = "The face type couldn't be put on: " + e.Message;
+                }
+                if (error == null)
+                {
+                    // As long as the auto-export waits for a loaded card to settle.
+                    yield return new WaitForSecondsRealtime(3f);
+                    if (cha.fileFace.headId != id)
+                    {
+                        error = "The game kept face type " + cha.fileFace.headId;
+                    }
+                }
+                BundleExport export = null;
+                if (error == null)
+                {
+                    yield return plugin.StartCoroutine(plugin.Export(Options(), Path.Combine(output, "head " + key), (e, a) => export = e));
+                    if (export == null || export.State != ExportState.Succeeded)
+                    {
+                        error = plugin.Status;
+                    }
+                }
+                if (export != null)
+                {
+                    entry.Add("bundle", export.BundlePath);
+                }
+                entry.Add("state", error == null ? "succeeded" : "failed").Add("error", error);
+                if (error != null)
+                {
+                    failed++;
+                    Plugin.Log.LogWarning("Face type " + key + " failed: " + error);
+                }
+            }
+            result.Add("heads", done);
+            Finish(failed == 0 ? null : failed + " of " + keys.Count + " face types failed");
         }
 
         private static void Step(string what)
