@@ -156,21 +156,38 @@ def build_parts(ctx):
 
 
 def order_material_slots(ctx):
-    """Puts each Part's material slots in the bundle's order, with the lower eyeline before the
-    upper ones, as the legacy importer did so the lower one draws first."""
+    """Puts each Part's material slots in the bundle's order, with the face first, the lower eyeline
+    before the upper ones, as the legacy importer did so the lower one draws first, and in KK and
+    KKS the eye whites before the eyes. Eevee draws one object's Blended materials in slot order,
+    and the game draws the eyes over the eye whites; a head mod can list the eyes first, and its eye
+    whites, a little in front of them, then hid the eyes."""
     bundle = ctx.bundle
     order = list(dict.fromkeys(m for p in bundle.passes for mesh in p.meshes for m in mesh.materials))
     roles = {m: bundle.material(m).role for m in order}
-    lower = [m for m in order if roles[m] == "eyeline_lower"]
-    upper = [m for m in order if roles[m] == "eyeline_upper"]
-    if lower and upper:
-        for m in lower:
-            order.remove(m)
-        at = order.index(upper[0])
-        order[at:at] = lower
+    _move_before(order, roles, ("eyeline_lower",), ("eyeline_upper",))
+    # KK and KKS draw the eye whites Blended (library/sets.py); SVS draws them Dithered, under the
+    # Blended eyes whatever their slot, and keeps its order.
+    if ctx.game != "SVS":
+        _move_before(order, roles, ("eye_white",), ("eye_l", "eye_r"), only_if_after=True)
+    # The face first: the Outlines Hook gives slot 0 the face's outline and the rest the body's, and
+    # a head mod can list its face after its eyes or eyelines. Drawn first, the face stays under them.
+    order.sort(key=lambda m: roles[m] != "face")
     rank = {m: i for i, m in enumerate(order)}
     for obj in _meshes(ctx.character):
         _sort_slots(obj, lambda mat: rank.get(material_id(mat), len(rank)))
+
+
+def _move_before(order, roles, first, then, only_if_after=False):
+    """Moves the materials with a role in `first` to just before the first with a role in `then`;
+    with `only_if_after`, only if one of them comes after it."""
+    moving = [m for m in order if roles[m] in first]
+    after = [m for m in order if roles[m] in then]
+    if not moving or not after or (only_if_after and order.index(moving[-1]) < order.index(after[0])):
+        return
+    for m in moving:
+        order.remove(m)
+    at = order.index(after[0])
+    order[at:at] = moving
 
 
 def order_shape_keys(ctx):

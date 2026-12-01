@@ -69,6 +69,24 @@ def test_the_rigify_hook_builds_a_male_rig(golden_import):
     assert names.BUTTOCKS_HANDLE_BONE in ch.rig.data.bones
 
 
+
+def test_a_face_skinned_only_to_the_face_root_gets_a_head(golden_import):
+    """A head mod (Loid (Twilight)) skins its whole face to cf_J_FaceRoot, leaving the groups the head's
+    height comes from empty; the Hook failed with a TypeError on the head's tail."""
+    _, ch = golden_import("kk")
+    body = ch.body
+    root = body.vertex_groups.get(names.ORIGINAL_FACE_ROOT_BONE) or body.vertex_groups.new(name=names.ORIGINAL_FACE_ROOT_BONE)
+    for group in (names.ORIGINAL_FACE_UP_DEFORM_BONE, names.ORIGINAL_FACE_BASE_DEFORM_BONE):
+        vg = body.vertex_groups[group]
+        members = [v.index for v in body.data.vertices if vg.index in [g.group for g in v.groups]]
+        root.add(members, 1.0, "ADD")
+        vg.remove(members)
+    top = max((v.co for v in body.data.vertices if root.index in [g.group for g in v.groups]), key=lambda co: co.z).copy()
+    rigify.rigify(fake_ctx(ch, kkbp.api.open_bundle(golden("kk"))))
+    assert ch.rig is not None
+    head = ch.rig.pose.bones[names.ORIGINAL_BONE_PREFIX + names.HEAD_BONE]
+    assert (ch.rig.matrix_world @ head.tail).z == pytest.approx((body.matrix_world @ top).z, abs=1e-4)
+
 # --- the hands without the joint-correction bones (SVS; ADR 0045) ---------------------------------
 
 FINGERS = ("IndexFinger", "MiddleFinger", "RingFinger", "LittleFinger")

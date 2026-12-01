@@ -1,0 +1,90 @@
+"""The order of the material slots: Eevee draws one object's Blended materials in slot order, so the
+lower eyeline goes before the upper ones and the eye whites before the eyes; and the face goes
+first, as the Outlines Hook gives slot 0 the face's outline."""
+
+from types import SimpleNamespace
+
+import bpy
+import pytest
+
+from conftest import submodule
+
+mesh_steps = submodule("steps.mesh")
+character = submodule("character")
+
+ROLES = {"face": "face", "iris_l": "eye_l", "iris_r": "eye_r", "white_l": "eye_white", "white_r": "eye_white",
+         "lower": "eyeline_lower", "upper": "eyeline_upper"}
+
+
+def _ordered(order):
+    order = list(order)
+    mesh_steps._move_before(order, ROLES, ("eyeline_lower",), ("eyeline_upper",))
+    mesh_steps._move_before(order, ROLES, ("eye_white",), ("eye_l", "eye_r"), only_if_after=True)
+    order.sort(key=lambda m: ROLES[m] != "face")
+    return order
+
+
+def test_a_head_mod_that_lists_the_eyes_first_gets_its_eye_whites_before_them():
+    """Seen on 80 headmods, whose eye whites, a little in front of the eyes, hid them."""
+    assert _ordered(["face", "iris_l", "iris_r", "white_l", "white_r"]) == \
+        ["face", "white_l", "white_r", "iris_l", "iris_r"]
+
+
+def test_eye_whites_already_before_the_eyes_stay_where_they_are():
+    assert _ordered(["face", "white_l", "white_r", "iris_l", "iris_r"]) == \
+        ["face", "white_l", "white_r", "iris_l", "iris_r"]
+
+
+def test_a_face_listed_after_the_eyes_goes_first():
+    """107 headmods; the Outlines Hook warned that Body's outline may use the wrong material."""
+    assert _ordered(["white_l", "iris_l", "lower", "upper", "face"]) == ["face", "white_l", "iris_l", "lower", "upper"]
+
+
+def test_the_lower_eyeline_still_goes_just_before_the_upper():
+    assert _ordered(["lower", "face", "upper"]) == ["face", "lower", "upper"]
+
+
+def _slots_after_the_step(game, order):
+    """Runs the Step on one mesh whose slots, and the bundle, list the materials in `order`."""
+    mesh = bpy.data.meshes.new("slots")
+    for m in order:
+        material = bpy.data.materials.new(m)
+        material["id"] = m
+        mesh.materials.append(material)
+    obj = bpy.data.objects.new("slots", mesh)
+    bundle = SimpleNamespace(passes=[SimpleNamespace(meshes=[SimpleNamespace(materials=list(order))])],
+                             material=lambda m: SimpleNamespace(role=ROLES[m]))
+    ctx = SimpleNamespace(bundle=bundle, character=SimpleNamespace(parts=lambda *a, **k: [obj]), game=game)
+    mesh_steps.order_material_slots(ctx)
+    return [s.material["id"] for s in obj.material_slots]
+
+
+def test_the_step_puts_a_kk_head_mods_eye_whites_before_its_eyes_and_its_face_first():
+    """016c4f27's order; KK's eye whites are Blended though the bundle calls them cutout."""
+    assert _slots_after_the_step("KK", ["iris_l", "iris_r", "white_l", "white_r", "face"]) == \
+        ["face", "white_l", "white_r", "iris_l", "iris_r"]
+
+
+def test_the_step_keeps_svs_eye_whites_where_they_are():
+    """SVS draws its eye whites Dithered, under the Blended eyes whatever their slot."""
+    assert _slots_after_the_step("SVS", ["iris_l", "iris_r", "white_l", "white_r", "face"]) == \
+        ["face", "iris_l", "iris_r", "white_l", "white_r"]
+
+
+@pytest.mark.parametrize("sample", ["kk", "kks", "svs"])
+def test_body_draws_its_blended_eye_whites_before_its_eyes(golden_import, sample):
+    """SVS's eye whites are opaque, which Eevee draws first whatever their slot."""
+    _, ch = golden_import(sample)
+    roles = [slot.material.get(character.ROLE) if slot.material.surface_render_method == "BLENDED" else None
+             for slot in ch.body.material_slots if slot.material]
+    eyes = [i for i, r in enumerate(roles) if r in ("eye_l", "eye_r")]
+    whites = [i for i, r in enumerate(roles) if r == "eye_white"]
+    if not eyes or not whites:
+        pytest.skip(f"{sample}'s Body has no Blended eye whites")
+    assert max(whites) < min(eyes)
+
+
+@pytest.mark.parametrize("sample", ["kk", "kks", "svs"])
+def test_body_has_its_face_first(golden_import, sample):
+    _, ch = golden_import(sample)
+    assert ch.body.material_slots[0].material.get(character.ROLE) == "face"

@@ -157,6 +157,50 @@ namespace KKBP.Exporter
                 r.Bone.Group = BoneRules.BodyGroup(r.Name, UnderFaceRoot(t));
                 r.Bone.GameScale = GameScale(t);
             }
+            KeepShallowestRoles(transforms);
+        }
+
+        /// <summary>
+        /// Some head mods (IseeU's) bring a copy of the face skeleton inside the head object, which the
+        /// game leaves in place, so two bones have a Bone Role's name (cf_J_FaceRoot). The body's own
+        /// bone is the one nearest the top; the copy stays, without the Role.
+        /// </summary>
+        private void KeepShallowestRoles(List<Transform> transforms)
+        {
+            var shallowest = new Dictionary<BoneRole, int>();
+            for (int i = 0; i < bodyBones.Count; i++)
+            {
+                var role = bodyBones[i].Bone.Role;
+                int kept;
+                if (!role.HasValue)
+                {
+                    continue;
+                }
+                if (!shallowest.TryGetValue(role.Value, out kept))
+                {
+                    shallowest[role.Value] = i;
+                }
+                else if (Depth(transforms[i]) < Depth(transforms[kept]))
+                {
+                    bodyBones[kept].Bone.Role = null;
+                    shallowest[role.Value] = i;
+                }
+                else if (Depth(transforms[i]) > Depth(transforms[kept]))
+                {
+                    bodyBones[i].Bone.Role = null;
+                }
+                // Two at one depth stay, for the Bundle Writer to refuse.
+            }
+        }
+
+        private static int Depth(Transform t)
+        {
+            int depth = 0;
+            for (; t.parent != null; t = t.parent)
+            {
+                depth++;
+            }
+            return depth;
         }
 
         /// <summary>
