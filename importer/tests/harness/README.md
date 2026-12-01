@@ -94,6 +94,30 @@ driver shows no difference; the driver itself is compared.
 
 `--jobs` sets how many Blender processes import at once (every command but `builds`). Each keeps about three CPU threads busy and needs up to about 1.3 GB, so the default is a quarter of the machine's threads, and at least 2.
 
+## Face types
+
+`scripts/export-heads.sh kk` exports the KK Sample Card once per face type (headmod) the game
+lists, into `batch_exporter_testing/heads/kk/` ([exporters/README.md](../../../exporters/README.md)).
+[heads.py](heads.py) then imports each bundle as a user would (every built-in Hook with its default)
+with [blender/head_report.py](blender/head_report.py), and writes
+`batch_exporter_testing/heads/kk/report/index.html`: each face type with renders at rest and with
+the jaw open, and what looks wrong, worst first:
+
+- the import failed, a Hook failed, or the log warned;
+- a spike: a face vertex more than 4 times its neighbours' edge length, and 3 mm, off the middle of
+  its neighbours, at rest or in an expression shape key (issue 7's lip was 6.4 times and 24 mm; the
+  game's own face reaches 3.4 times where a closed eye folds the lid);
+- the face rig off the face: the eye target more than 2 mm from the eyes' height, or a face control
+  more than 4 mm off its place on the skin.
+
+```bash
+python3 importer/tests/harness/heads.py                  # every exported head not reported yet
+python3 importer/tests/harness/heads.py --again --jobs 2 # all of them again
+```
+
+A head takes about 25 s on one Blender build (`--blender`, default `min`). It is a tool for finding
+problems, not a test: nothing fails.
+
 ## Scene summary
 
 [blender/scene_summary.py](blender/scene_summary.py) records, for one imported Character:

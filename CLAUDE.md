@@ -85,6 +85,7 @@ The user plays these games. Details are in "Working with the games" in [exporter
 | Export in a game from a script (card or folder) | `scripts/auto-export.sh <game> <card.png\|folder> <out>` |
 | Make the Golden Samples (first time, and after an exporter change), or one of them | `scripts/export-sample.sh` / `scripts/export-sample.sh <game>` |
 | Record a game's joint corrections for the tests (after a game update or a rule change; ADR 0038) | `scripts/probe-corrections.sh <game>` |
+| Export the Sample Card once per face type (headmod), then report what looks wrong on each (hours; in the background, with a memory watchdog) | `scripts/export-heads.sh kk`, then `python3 importer/tests/harness/heads.py` |
 | Check any bundle | `scripts/check-bundle.sh <bundle>` |
 | Set the KKBP Version for a release (both parts) | `scripts/set-version.sh [YYYY.MM.DD]` |
 | Package the importer zip | `scripts/package-importer.sh` |
