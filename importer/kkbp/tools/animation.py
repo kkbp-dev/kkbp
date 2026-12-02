@@ -120,8 +120,11 @@ def _retarget(rig, source, mapping, name, stretch_arms):
     for bone in rig.pose.bones:
         bone.matrix_basis = Matrix()
     bpy.context.view_layer.update()
+    # The source's changes are applied in the rig's own space, so the animation plays wherever the
+    # rig's object is and however it is turned or scaled (issue #17); the goals then go to world space.
     source_rest = {s: source.matrix_world @ source.data.bones[s].matrix_local for s, _ in mapping}
-    target_rest = {t: rig.matrix_world @ rig.data.bones[t].matrix_local for _, t in mapping}
+    target_rest = {t: rig.data.bones[t].matrix_local for _, t in mapping}
+    world, world_rotation = rig.matrix_world.copy(), rig.matrix_world.to_quaternion()
     hips = next((s for s, t in mapping if t == "torso"), None)
     ratio = target_rest["torso"].translation.z / source_rest[hips].translation.z if hips else 1.0
     controls = [t for _, t in mapping]
@@ -143,7 +146,8 @@ def _retarget(rig, source, mapping, name, stretch_arms):
                 pose = source.matrix_world @ source.pose.bones[s].matrix
                 rotation = pose.to_quaternion() @ source_rest[s].to_quaternion().inverted() @ target_rest[t].to_quaternion()
                 moved = (pose.translation - source_rest[s].translation) * ratio if t == "torso" else None
-                goals[t] = (rotation, target_rest[t].translation + moved if moved is not None else None)
+                goals[t] = (world_rotation @ rotation,
+                            world @ (target_rest[t].translation + moved) if moved is not None else None)
             while True:
                 _pose_at_once(rig, controls, anchors, goals, late)
                 missed = _missed(rig, goals)
