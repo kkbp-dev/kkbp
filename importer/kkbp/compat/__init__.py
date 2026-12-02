@@ -224,3 +224,55 @@ def render_still(scene, path):
         result = bpy.ops.render.render(write_still=True, scene=scene.name)
     if "FINISHED" not in result:
         raise RuntimeError(f"Blender couldn't render {scene.name}")
+
+
+def collapse_outliner_later(collection_name: str, delay: float = 0.2):
+    """collapse_outliner, once the Outliners have redrawn: an Outliner adds new Collections to its
+    tree only when it draws, open, so collapsing in the same operator that made them misses them."""
+    def run():
+        collection = bpy.data.collections.get(collection_name)
+        if collection is not None:
+            collapse_outliner(collection)
+        return None
+    bpy.app.timers.register(run, first_interval=delay)
+
+
+def collapse_outliner(collection, context=None):
+    """Closes everything in each Outliner that shows the View Layer, then opens it down to
+    `collection`'s contents, so the Character's own Collection is open and every Collection and
+    object inside it is closed. The Outliner's open/closed state has no data API: its own
+    `show_one_level` operator opens or closes one level of the whole tree, so whatever else was
+    open closes too, and other items as deep as `collection` open with it. An Outliner whose scene
+    doesn't hold `collection` is left alone; with no Outliner it does nothing."""
+    context = context or bpy.context
+    for window in context.window_manager.windows:
+        depth = _depth(window.scene.collection, collection)
+        if depth is None:
+            continue
+        for area in [a for a in window.screen.areas if a.type == "OUTLINER"]:
+            if area.spaces.active.display_mode != "VIEW_LAYER":
+                continue
+            region = next((r for r in area.regions if r.type == "WINDOW"), None)
+            if region is None:
+                continue
+            with context.temp_override(window=window, area=area, region=region):
+                for _ in range(_tree_depth(window.scene.collection) + 3):  # objects' children too
+                    bpy.ops.outliner.show_one_level(open=False)
+                for _ in range(depth + 1):  # the Scene Collection, then each Collection down to it
+                    bpy.ops.outliner.show_one_level(open=True)
+            area.tag_redraw()
+
+
+def _depth(parent, collection, level=1):
+    """How many Collections down from `parent` `collection` is (1 for a child), or None."""
+    for child in parent.children:
+        if child == collection:
+            return level
+        found = _depth(child, collection, level + 1)
+        if found is not None:
+            return found
+    return None
+
+
+def _tree_depth(parent) -> int:
+    return 1 + max((_tree_depth(c) for c in parent.children), default=0)

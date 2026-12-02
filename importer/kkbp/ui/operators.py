@@ -6,7 +6,8 @@ import os
 
 import bpy
 
-from .. import pillow, settings
+from .. import compat, pillow, settings
+from ..character import Character
 from ..bundle import BundleError
 from ..mesh_loader import MeshLoaderError
 from ..pipeline import import_bundle
@@ -57,6 +58,12 @@ class KKBP_OT_import_bundle(bpy.types.Operator):
             self.report({"ERROR"}, str(ex))
             return {"CANCELLED"}
         settings.last_result = result
+        if result.ok:
+            # The Character's Collection open, everything inside it closed, once the Outliner has
+            # drawn the new Collections.
+            collection = Character(result.character_key).collection
+            if collection is not None:
+                compat.collapse_outliner_later(collection.name)
         lines = result.summary()
         self.report({"INFO"} if result.ok else {"ERROR"}, lines[0])
         for line in lines[1:]:

@@ -217,3 +217,27 @@ def test_the_startup_check_runs_cleanly(tmp_path, clean):
     from conftest import kkbp
     assert kkbp._after_startup() is None  # run once
     assert settings.loaded_scripts[0].error == "the hooks folder doesn't exist"
+
+
+def test_the_outliner_helper_finds_how_deep_a_collection_is():
+    compat = submodule("compat")
+    scene = bpy.context.scene
+    outer = bpy.data.collections.new("Outer")
+    inner = bpy.data.collections.new("Inner")
+    scene.collection.children.link(outer)
+    outer.children.link(inner)
+    assert compat._depth(scene.collection, outer) == 1
+    assert compat._depth(scene.collection, inner) == 2
+    assert compat._depth(scene.collection, bpy.data.collections.new("Elsewhere")) is None
+    assert compat._tree_depth(scene.collection) == 3
+
+
+def test_collapsing_the_outliner_after_an_import_runs(build):
+    """The operator collapses every View Layer Outliner after an import; running it again on the
+    Character's Collection, or on one the scene doesn't hold, raises nothing."""
+    compat = submodule("compat")
+    path = build()
+    assert bpy.ops.kkbp.import_bundle(directory=str(path)) == {"FINISHED"}
+    ch = character.Character(settings.last_result.character_key)
+    compat.collapse_outliner(ch.collection)
+    compat.collapse_outliner(bpy.data.collections.new("Not in the scene"))

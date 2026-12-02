@@ -62,6 +62,8 @@ Together with the exporter's [folder export](exporting.md#exporting-a-folder-of-
 
 ## The Outliner and the Asset Browser
 
+After an import from the panel, the Outliner shows the character's collection open and everything inside it closed; whatever else was open in the Outliner closes too.
+
 Each character gets a collection named after it, and the collections inside it are coloured by what they hold:
 
 | Colour | Collection |
