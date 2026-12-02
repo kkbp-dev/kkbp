@@ -29,6 +29,7 @@ The options apply to the next import, so set them before clicking the button. In
 | Use Rigify armature | on | Generates a Rigify control rig for posing and animating in Blender. Off, the character keeps the plain armature, which is easier to export | [The rig](rig.md) |
 | Separate eyes | off | Moves the eyes and eyebrows into their own objects, so they can show through the hair with the compositor | [Expressions](expressions.md#separate-eyes) |
 | Low poly clothes and hair | Off | Adds a copy of each outfit's clothes and hair with fewer faces and no outline, in a hidden collection, for smoother playback. Light keeps half the faces, Medium a quarter, Strong a tenth | [Outfits](outfits.md#low-poly-clothes-and-hair) |
+| Sun | off | Gives the character a sun lamp of its own, strength 2, which lights only this character (light linking, in Eevee and Cycles) | |
 | Delete default scene | on | Deletes the startup file's cube, camera and light, if the file holds nothing else but imported characters | |
 
 Your own [Hooks](hooks.md) can add options to this list.

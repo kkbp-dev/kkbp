@@ -16,7 +16,7 @@ from .bundle import Bundle, open_bundle
 from .collection_colors import color
 
 PART_ROLES = ("body", "hair", "outfit", "alt_outfit", "tears", "gag_eyes", "armature", "rig", "face_card", "eyes",
-              "eyebrows", "low_poly")
+              "eyebrows", "low_poly", "sun")
 # Roles a Character has at most one of.
 SINGLE_ROLES = ("body", "armature", "rig", "tears", "gag_eyes")
 # Roles whose Parts must name their Outfit.

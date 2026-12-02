@@ -85,6 +85,8 @@ TRANSLATIONS = {
     "Generates a Rigify control rig, suitable for animating in Blender. Without it the Character keeps the FK armature, which is easier to export":
         "Gera um rig de controle Rigify, adequado para animar no Blender. Sem ele, o personagem mantém a armação FK, que é mais fácil de exportar",
     "Low poly clothes and hair": "Roupas e cabelo low poly",
+    "Sun": "Sol",
+    "Gives the character a sun lamp of its own, which lights only this character": "Dá ao personagem uma lâmpada de sol própria, que ilumina apenas este personagem",
     "Adds a copy of each Outfit's clothes and hair with fewer faces and no outline, in a hidden Collection beside the Outfit's, for smoother playback":
         "Adiciona uma cópia das roupas e do cabelo de cada traje com menos faces e sem contorno, numa coleção oculta ao lado da do traje, para uma reprodução mais fluida",
     "No low poly copies": "Sem cópias low poly",

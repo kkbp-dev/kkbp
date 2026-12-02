@@ -46,6 +46,7 @@ RUNS: list[Run] = [
     Run("Rigify", {"use_rigify": True}),
     Run("Separate Eyes", {"separate_eyes": True}),
     Run("Low poly", {"low_poly": "medium"}, "medium"),
+    Run("Sun", {"use_sun": True}),
 ]
 
 # Hook name -> the parts of the summary it may change.
@@ -86,6 +87,9 @@ OWNS: dict[str, tuple] = {
     "Low poly": (lambda d: d.path[0] == "objects" and len(d.path) == 2 and _role(d) == ["low_poly"],
                  lambda d: d.path[0] == "collections" and any(str(p).startswith("Low poly ") for p in d.path),
                  ("counts", "objects"), ("counts", "meshes")),
+    # The Character's sun: one new object, with its light, in the Character's Collection.
+    "Sun": (lambda d: d.path[0] == "objects" and len(d.path) == 2 and _role(d) == ["sun"],
+            ("collections", "**"), ("counts", "objects"), ("counts", "lights")),
 }
 FACE_CARDS = ("Face card", "Facecard-bone")
 CARD_MATERIALS = ("Eyeline card", "Eyewhite card", "Pupil L card", "Pupil R card", "Gag Mouth")
