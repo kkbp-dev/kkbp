@@ -35,9 +35,16 @@ def widget(build, rig, bone, shape, *, color=None, wire=1.5):
     """Draws `bone` with `shape`, (points, edges) in the bone's X/Y plane, kept in the Character's
     widget collection."""
     points, edges = shape
-    name = f"WGT-{rig.name}_{bone}"
-    mesh = bpy.data.meshes.new(name)
+    mesh = bpy.data.meshes.new(f"WGT-{rig.name}_{bone}")
     mesh.from_pydata([(p[0], p[1], 0.0) for p in points], edges, [])
+    return mesh_widget(build, rig, bone, mesh, color=color, wire=wire)
+
+
+def mesh_widget(build, rig, bone, mesh, *, color=None, wire=1.5):
+    """Draws `bone` with `mesh`, in the bone's space in metres, kept in the Character's widget
+    collection."""
+    name = f"WGT-{rig.name}_{bone}"
+    mesh.name = name
     obj = bpy.data.objects.new(name, mesh)
     build.widgets.objects.link(obj)
     pose_bone = rig.pose.bones[bone]

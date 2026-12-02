@@ -30,7 +30,7 @@ FOLLOW = {"Head": "head"}
 NSFW_COLLECTION, SFW_NAME = "NSFW", "Chest"
 # An empty collection beside NSFW in the Rig Layers panel, for bones the user adds.
 CUSTOM_COLLECTION = "Custom"
-JUNK = "Junk {name}"  # what the Bone Widgets collection becomes: the face board labels and WIDGETS
+JUNK = "Junk {name}"  # what the Bone Widgets collection becomes: it holds WIDGETS
 WIDGETS = "Widgets {name}"  # inside Junk, excluded from the view layer: the widgets and the metarig
 
 
@@ -107,10 +107,9 @@ def _move_onto(ch, metarig, rig):
 
 
 def _tidy(build, generated_from):
-    """The Bone Widgets collection becomes the Character's Junk collection. Junk stays in the view
-    layer for the face board labels, which show and hide with the board's bone collection; the
-    widgets, Rigify's widget collection and the metarig go in its Widgets collection, excluded from
-    the view layer as legacy excluded Bone Widgets."""
+    """The Bone Widgets collection becomes the Character's Junk collection. The widgets (the face
+    board's labels among them, a bone's custom shape), Rigify's widget collection and the metarig go
+    in its Widgets collection, excluded from the view layer as legacy excluded Bone Widgets."""
     ch, metarig = build.character, build.metarig
     junk = build.widgets
     junk.name = JUNK.format(name=ch.name)

@@ -453,6 +453,8 @@ LEFT_EYE_AIM_BONE = "MCH-Eye aim L"
 RIGHT_EYE_AIM_BONE = "MCH-Eye aim R"
 FACE_CONTROL_PREFIX = "Face "  # + the control: "Face lids", "Face brow L", "Face jaw"
 FACE_BOARD_BONE = "Face board"
+# Draws the board's labels: its custom shape is their text, so they hide with its bone collection.
+FACE_BOARD_LABELS_BONE = "Face board labels"
 # A hidden bone between each face control and its parent, whose tail is the control's head: Blender
 # draws a relationship line from a bone's head to its parent's tail, even to a hidden parent, so the
 # line has no length.

@@ -242,8 +242,6 @@ def test_the_layers_and_the_board(ch):
     tweak = collections[names.FACE_TWEAK_LAYER]
     assert not tweak.is_visible and "cf_J_Mayu_L" in [b.name for b in tweak.bones]
     assert ch.rig.data.bones[names.FACE_BOARD_BONE].hide_select
-    labels = [o for o in bpy.data.objects if o.parent == ch.rig and o.type == "FONT"]
-    assert len(labels) > 30 and all(o.hide_select and o.hide_render for o in labels)
     assert "Face" not in collections  # the face controls are in Emotions
     for old in ("Eyes handle", "Mouth Widget Controller", "Eyesx", "Eyeballs"):
         assert old not in ch.rig.data.bones, old
@@ -290,21 +288,28 @@ def test_no_face_control_draws_a_relationship_line(ch):
         assert (bone.head_local - bone.parent.tail_local).length < 1e-6, name
 
 
-def test_no_board_label_draws_a_relationship_line(ch):
-    """A label's line goes from its origin to the frame bone's tail: they are the same point."""
-    tail = ch.rig.matrix_world @ ch.rig.data.bones[names.FACE_BOARD_BONE].tail_local
-    labels = [o for o in bpy.data.objects if o.parent == ch.rig and o.type == "FONT"]
-    assert labels
-    for label in labels:
-        assert (label.matrix_world.translation - tail).length < 1e-5, label.name
+def test_the_board_labels_are_one_bone_shape_in_the_emotions_layer(ch):
+    """Issue #11: the labels are the text mesh a bone of the Emotions layer draws, so they hide with
+    it; there are no text objects, and so no drivers on their visibility and no NLA entries."""
+    bone = ch.rig.data.bones[names.FACE_BOARD_LABELS_BONE]
+    assert bone.hide_select and [c.name for c in bone.collections] == [names.EMOTIONS_LAYER]
+    shape = ch.rig.pose.bones[names.FACE_BOARD_LABELS_BONE].custom_shape
+    assert shape is not None and shape.type == "MESH" and len(shape.data.polygons) > 500
+    assert not [o.name for o in bpy.data.objects if o.type == "FONT"]
+    driven = [(o.name, d.data_path) for o in bpy.data.objects if o.animation_data
+              for d in o.animation_data.drivers if d.data_path == "hide_viewport"]
+    assert not driven
 
 
-def test_the_board_labels_hide_with_the_emotions_layer(ch):
-    emotions = ch.rig.data.collections_all[names.EMOTIONS_LAYER]
-    labels = [o for o in bpy.data.objects if o.parent == ch.rig and o.type == "FONT"]
-    emotions.is_visible = False
-    bpy.context.view_layer.update()
-    hidden = [o.visible_get() for o in labels]
-    emotions.is_visible = True
-    bpy.context.view_layer.update()
-    assert not any(hidden) and all(o.visible_get() for o in labels)
+def test_the_labels_sit_on_the_board(ch):
+    """The text lies in the board's plane, inside its frame."""
+    rig = ch.rig
+    frame = rig.pose.bones[names.FACE_BOARD_BONE].custom_shape.data.vertices
+    text = rig.pose.bones[names.FACE_BOARD_LABELS_BONE].custom_shape.data.vertices
+    labels, board_ = rig.data.bones[names.FACE_BOARD_LABELS_BONE], rig.data.bones[names.FACE_BOARD_BONE]
+    assert all(abs(a - b) < 1e-6 for ra, rb in zip(labels.matrix_local, board_.matrix_local) for a, b in zip(ra, rb))
+    xs, ys = [v.co.x for v in frame], [v.co.y for v in frame]
+    margin = 0.01
+    for v in text:
+        assert min(xs) - margin < v.co.x < max(xs) + margin and min(ys) - margin < v.co.y < max(ys) + 0.02, v.co
+        assert abs(v.co.z) < 0.003, v.co  # a little in front of the frame, as the labels always were
