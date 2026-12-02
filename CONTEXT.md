@@ -180,6 +180,10 @@ _Avoid_: object type, flag, tag
 A copy of an Outfit's clothes or hair with fewer faces and no outline, made by the Low poly Hook for faster playback, with Part Role `low_poly` and its Outfit (ADR 0059).
 _Avoid_: LOD, proxy mesh, decimated mesh
 
+**Export-ready Character**:
+A Character that Export Prep has readied for another program, in place: imported For FBX export, or an FK Character Export Prep ran on. Its skeleton is named and simplified for a target, and its materials become plain ones once its atlas is made (ADR 0063).
+_Avoid_: exportable model, export copy, prepped model
+
 **Material Template**:
 A KKBP shader material from the built-in library that bundle materials are rebuilt from.
 _Avoid_: shader template, template material
