@@ -10,7 +10,7 @@ import math
 
 import bpy
 import pytest
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 from conftest import submodule
 
@@ -140,6 +140,43 @@ def test_the_walk_drives_the_rig_like_the_game_bones(walked):
             axis = (rig.matrix_world @ rig.data.bones[deform].matrix_local).to_3x3() @ Vector((0.0, 1.0, 0.0))
             angle = math.degrees((want @ axis).angle(got @ axis))
             assert angle < 5, (frame, game, angle)
+
+
+def test_a_moved_and_rotated_rig_gets_the_same_animation(walked):
+    """Issue #17: the animation plays in the rig's own space, wherever its object is and however it
+    is turned. The walk onto the rig as imported, then onto the same rig turned 90 degrees about Z,
+    tipped 30 degrees about X and moved, gives every control the same pose in the rig's space."""
+    rigged, walk, _ = walked
+    rig = rigged.rig
+    controls = [t for _, t in animation.pairs(rigged.bundle().skeleton, _fbx_source(walk), rig)]
+    _remove_imported_source()
+    frames = (6, 15)
+    before = {}
+    for frame in frames:
+        bpy.context.scene.frame_set(frame)
+        before[frame] = {t: rig.pose.bones[t].matrix.copy() for t in controls}
+    rig.animation_data.action = None
+    rig.matrix_world = Matrix.Translation((1.0, -2.0, 0.5)) @ Matrix.Rotation(math.radians(90), 4, "Z") @ \
+        Matrix.Rotation(math.radians(30), 4, "X")
+    bpy.context.view_layer.update()
+    animation.import_animation(rigged, walk, log=lambda m: None)
+    for frame in frames:
+        bpy.context.scene.frame_set(frame)
+        for t in controls:
+            got, want = rig.pose.bones[t].matrix, before[frame][t]
+            angle = got.to_quaternion().rotation_difference(want.to_quaternion()).angle
+            angle = math.degrees(min(angle, 2 * math.pi - angle))  # q and -q are the same turn
+            assert angle < 0.1, (frame, t, angle)
+            assert (got.translation - want.translation).length < 1e-4, (frame, t, got.translation, want.translation)
+
+
+def _fbx_source(path):
+    return next(o for o in compat.import_fbx(path, animation.FBX_SCALE) if o.type == "ARMATURE")
+
+
+def _remove_imported_source():
+    for obj in [o for o in bpy.data.objects if o.type == "ARMATURE" and "kkbp_key" not in o]:
+        bpy.data.objects.remove(obj)
 
 
 def test_the_meshes_are_back_after_the_retarget(walked):
