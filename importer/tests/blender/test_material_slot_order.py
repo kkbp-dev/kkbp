@@ -11,6 +11,8 @@ from conftest import submodule
 
 mesh_steps = submodule("steps.mesh")
 character = submodule("character")
+STEPS = submodule("pipeline.steps").STEPS
+SLOT_STEPS = (mesh_steps.order_material_slots, mesh_steps.draw_eye_whites_before_eyes)
 
 ROLES = {"face": "face", "iris_l": "eye_l", "iris_r": "eye_r", "white_l": "eye_white", "white_r": "eye_white",
          "lower": "eyeline_lower", "upper": "eyeline_upper"}
@@ -45,7 +47,8 @@ def test_the_lower_eyeline_still_goes_just_before_the_upper():
 
 
 def _slots_after_the_step(game, order):
-    """Runs the Step on one mesh whose slots, and the bundle, list the materials in `order`."""
+    """Runs the slot Steps the Core Import runs for `game`, as its Step list says, on one mesh whose
+    slots, and the bundle, list the materials in `order`."""
     mesh = bpy.data.meshes.new("slots")
     for m in order:
         material = bpy.data.materials.new(m)
@@ -54,9 +57,16 @@ def _slots_after_the_step(game, order):
     obj = bpy.data.objects.new("slots", mesh)
     bundle = SimpleNamespace(passes=[SimpleNamespace(meshes=[SimpleNamespace(materials=list(order))])],
                              material=lambda m: SimpleNamespace(role=ROLES[m]))
-    ctx = SimpleNamespace(bundle=bundle, character=SimpleNamespace(parts=lambda *a, **k: [obj]), game=game)
-    mesh_steps.order_material_slots(ctx)
+    ctx = SimpleNamespace(bundle=bundle, character=SimpleNamespace(parts=lambda *a, **k: [obj]))
+    for step in [s for s in STEPS if s.fn in SLOT_STEPS]:
+        if step.runs_on(game):
+            step.fn(ctx)
     return [s.material["id"] for s in obj.material_slots]
+
+
+def test_only_kk_and_kks_move_the_eye_whites():
+    step = next(s for s in STEPS if s.fn is mesh_steps.draw_eye_whites_before_eyes)
+    assert step.games == ("KK", "KKS")
 
 
 def test_the_step_puts_a_kk_head_mods_eye_whites_before_its_eyes_and_its_face_first():
