@@ -192,8 +192,12 @@ class KKBP_OT_ik_snap(bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
+        # A poll that raises prints its error on every redraw; a Character with two rigs gets no button.
         ch = Character.of(context.active_object)
-        return ch is not None and ch.rig is not None
+        try:
+            return ch is not None and ch.rig is not None
+        except CharacterError:
+            return False
 
     def execute(self, context):
         animation.ik_snap(Character.of(context.active_object).rig)

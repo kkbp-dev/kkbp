@@ -238,3 +238,50 @@ def test_the_collection_is_the_characters_own_not_a_sub_collection():
     for _ in range(3):  # whatever order bpy.data.collections lists them in
         assert ch.collection == own
         sub.name = "A" + sub.name
+
+
+def _linked_and_overridden(tmp_path):
+    """Chika with a rig, saved and then linked into an empty file and overridden, as File > Link and
+    Make Library Override leave her (issue #12): the overrides, and the linked originals they stand
+    in for, all in bpy.data with the same Key. Returns her Key."""
+    ch = _chika()
+    ch.add_part(_obj("Rig", bpy.data.armatures.new("Rig")), "rig")
+    own = ch.add_collection(bpy.context.scene.collection)
+    for obj in ch.parts():
+        own.objects.link(obj)
+        bpy.context.scene.collection.objects.unlink(obj)
+    key, name, path = ch.key, own.name, tmp_path / "chika.blend"
+    bpy.ops.wm.save_as_mainfile(filepath=str(path))
+    bpy.ops.wm.read_homefile(use_empty=True)
+    with bpy.data.libraries.load(str(path), link=True) as (src, dst):
+        dst.collections = [name]
+    linked = dst.collections[0]
+    # Blender 5.3 makes no override of a Collection nothing uses yet; the linked one stays in the
+    # scene beside its override, as it does after Link and Make Library Override in the UI.
+    bpy.context.scene.collection.children.link(linked)
+    override = linked.override_hierarchy_create(bpy.context.scene, bpy.context.view_layer, do_fully_editable=True)
+    assert override is not None
+    return key
+
+
+def test_a_linked_and_overridden_character_is_its_overrides(tmp_path):
+    ch = Character(_linked_and_overridden(tmp_path))
+    linked = [o for o in bpy.data.objects if o.get(character.KEY) == ch.key and o.library]
+    assert len(linked) == 9, "the linked originals are still in the file"
+    assert ch.rig is not None and ch.rig.override_library is not None
+    assert ch.body.override_library is not None
+    assert all(o.library is None for o in ch.parts())
+    assert ch.collection.override_library is not None
+
+
+def test_panels_hide_for_a_character_with_two_rigs():
+    """A poll that raises prints its error on every redraw (issue #12)."""
+    face = submodule("ui.face")
+    tools = submodule("ui.tools")
+    ch = _chika()
+    rig = _obj("Rig", bpy.data.armatures.new("Rig"))
+    ch.add_part(rig, "rig")
+    ch.add_part(_obj("Rig.001", bpy.data.armatures.new("Rig.001")), "rig")
+    with bpy.context.temp_override(active_object=rig):
+        assert face._rig(bpy.context) is None
+        assert tools.KKBP_OT_ik_snap.poll(bpy.context) is False
