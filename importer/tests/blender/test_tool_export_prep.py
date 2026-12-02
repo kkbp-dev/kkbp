@@ -357,3 +357,19 @@ def test_the_armature_choice_switches_rigify_and_export_prep(golden_import):
     assert {h.name: h.status for h in result.hooks} == {"Rigify": "off", "Export Prep": "off"}
     assert ch.rig is None and not export_ready.is_ready(ch)
 
+
+@pytest.mark.parametrize("target", ["vrm", "vrc", "unreal", "koikatsu", "no_change"])
+def test_every_weight_is_on_a_bone(ch, target):
+    """No vertex weight is left on a group without a bone after the renames and merges, where it
+    would stop deforming in another program."""
+    export_prep.prep(ch, target, "very_simple", "later", log=lambda m: None)
+    bones = set(ch.armature.data.bones.keys())
+    orphans = {}
+    for obj in _meshes(ch):
+        names = {g.index: g.name for g in obj.vertex_groups}
+        for v in obj.data.vertices:
+            for g in v.groups:
+                if g.weight > 0 and names[g.group] not in bones:
+                    orphans.setdefault(f"{obj.name}: {names[g.group]}", 0)
+                    orphans[f"{obj.name}: {names[g.group]}"] += 1
+    assert not orphans, orphans

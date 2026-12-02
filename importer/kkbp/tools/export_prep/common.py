@@ -78,6 +78,20 @@ def hide_eye_uv_warps(ch):
                 modifier.show_viewport = False
 
 
+def move_weights(ch, source: str, target: str):
+    """Adds vertex group `source`'s weights to `target`'s on every mesh Part and removes `source`."""
+    for obj in [o for o in ch.parts() if o.type == "MESH"]:
+        group = obj.vertex_groups.get(source)
+        if group is None:
+            continue
+        into = obj.vertex_groups.get(target) or obj.vertex_groups.new(name=target)
+        for v in obj.data.vertices:
+            for g in v.groups:
+                if g.group == group.index and g.weight > 0.0:
+                    into.add([v.index], g.weight, "ADD")
+        obj.vertex_groups.remove(group)
+
+
 def remove_outlines(ch):
     """Takes the outlines off: their Solidify modifiers and the outline materials' slots."""
     for obj in [o for o in ch.parts() if o.type == "MESH"]:
