@@ -80,9 +80,15 @@ TRANSLATIONS = {
         "Добавляет перед лицом 2D-карточки глаз и рта с текстурами глаз персонажа. Их коллекция изначально скрыта",
     "SFW mode": "Режим SFW",
     "Attempts to cover up some NSFW things": "Пытается скрыть некоторые элементы NSFW",
-    "Use Rigify armature": "Использовать арматуру Rigify",
-    "Generates a Rigify control rig, suitable for animating in Blender. Without it the Character keeps the FK armature, which is easier to export":
-        "Создаёт управляющий риг Rigify, подходящий для анимации в Blender. Без него персонаж сохраняет FK-арматуру, которую проще экспортировать",
+    "Rigify (for Blender)": "Rigify (для Blender)",
+    "What the Character is for: animating in Blender, or another program":
+        "Для чего персонаж: анимация в Blender или другая программа",
+    "A Rigify control rig, for animating in Blender": "Риг управления Rigify, для анимации в Blender",
+    "For FBX export": "Для экспорта в FBX",
+    "The game's skeleton, named and simplified for another program, with an atlas and an FBX exporter on its Collection":
+        "Скелет игры, переименованный и упрощённый для другой программы, с атласом и экспортёром FBX в его коллекции",
+    "FK armature": "FK-скелет",
+    "The game's skeleton as a plain armature": "Скелет игры как простой скелет",
     "Low poly clothes and hair": "Низкополигональные одежда и волосы",
     "Sun": "Солнце",
     "Gives the character a sun lamp of its own, which lights only this character": "Даёт персонажу собственный солнечный свет, который освещает только этого персонажа",
@@ -111,8 +117,12 @@ TRANSLATIONS = {
     "Gives the selected bones' weights to their parents and deletes the bones":
         "Передаёт веса выбранных костей их родителям и удаляет эти кости",
     "Export Prep": "Подготовка к экспорту",
-    "Readies the Character for another program: bone names, a simpler skeleton, an atlas, and an FBX exporter on its Collection":
-        "Готовит персонажа для другой программы: имена костей, упрощённый скелет, атлас и экспортёр FBX на его коллекции",
+    "Readies a Character imported with the FK armature for another program, in place: bone names, a simpler skeleton, an atlas, and an FBX exporter on its Collection":
+        "Подготавливает на месте персонажа, импортированного с FK-скелетом, для другой программы: имена костей, упрощённый скелет, атлас и экспортёр FBX в его коллекции",
+    "Names and arranges the bones for this program": "Называет и выстраивает кости для этой программы",
+    "Make Atlas": "Создать атлас",
+    "Makes an Export-ready Character's materials for export: atlases, or a plain material each. The KK shaders are then gone, so colours can no longer be changed with Edit Material":
+        "Готовит материалы персонажа, подготовленного к экспорту: атласы или по простому материалу на каждый. Шейдеры KK после этого пропадают, и цвета уже нельзя менять через «Изменить материал»",
     "Atlas": "Атлас",
     "Largest atlas": "Наибольший атлас",
     "An object whose atlas would be wider than this gets several atlases. Nothing is scaled down":
@@ -132,7 +142,19 @@ TRANSLATIONS = {
     "As Atlas, with the detail, alpha and colour masks too":
         "Как «Атлас», но также с масками детализации, альфа и цвета",
     "No atlas": "Без атласа",
-    "The textures stay as they are": "Текстуры остаются как есть",
+    "Each material gets a plain material with its own light and normal textures":
+        "Каждый материал получает простой материал со своими светлой и нормальной текстурами",
+    "Later": "Позже",
+    "Keeps the KK shaders, so colours can still be changed; Make Atlas in the Tools panel makes the materials for export":
+        "Оставляет шейдеры KK, чтобы цвета ещё можно было менять; «Создать атлас» на панели инструментов готовит материалы к экспорту",
+    "Body mask": "Маска тела",
+    "Shown outfit": "Показанный наряд",
+    "The body atlas hides the skin under the shown outfit's clothes":
+        "Атлас тела скрывает кожу под одеждой показанного наряда",
+    "The body atlas shows the skin everywhere": "Атлас тела показывает кожу везде",
+    "Every outfit": "Каждый наряд",
+    "As Shown outfit, and a body atlas for each outfit is saved as a picture beside the FBX, to swap in":
+        "Как «Показанный наряд», и атлас тела для каждого наряда сохраняется картинкой рядом с FBX, для замены",
     "Run Hook": "Запустить хук",
     "Runs a Hook, such as Rigify, on a Character imported without it":
         "Запускает хук, например Rigify, на персонаже, импортированном без него",

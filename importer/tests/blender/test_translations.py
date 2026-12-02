@@ -132,7 +132,7 @@ def test_what_the_ui_shows_is_translated(language, locale):
     """Tells of the strings with no translation yet, which show in English. A warning, not a failure:
     new English text mustn't wait for someone who can write the other languages."""
     shown = _shown()
-    assert "Import Options" in shown and "Use Rigify armature" in shown and "Separate all clothing" in shown
+    assert "Import Options" in shown and "Rigify (for Blender)" in shown and "Separate all clothing" in shown
     language(locale)
     missing = sorted(text for text in shown if not _translated(text, translations.LANGUAGES[locale]))
     if missing:

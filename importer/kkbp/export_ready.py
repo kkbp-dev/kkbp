@@ -1,0 +1,51 @@
+"""The Armature Import Option and the Export-ready Character (ADR 0063).
+
+One choice picks what a Character is imported for: Rigify for animating in Blender, For FBX export,
+which runs Export Prep in the import, or the plain FK armature. It is the switch of both the Rigify
+Hook and the Export Prep Hook. A Character Export Prep has run on is an Export-ready Character; its
+armature records the target and, once its materials are made for export, the atlas mode."""
+
+from __future__ import annotations
+
+from .pipeline.options import Option
+
+RIGIFY, FBX_EXPORT, FK = "rigify", "fbx_export", "fk"
+ARMATURE = Option(
+    "armature", str, RIGIFY, "Armature",
+    description="What the Character is for: animating in Blender, or another program",
+    choices=((RIGIFY, "Rigify (for Blender)", "A Rigify control rig, for animating in Blender"),
+             (FBX_EXPORT, "For FBX export", "The game's skeleton, named and simplified for another program, "
+                                            "with an atlas and an FBX exporter on its Collection"),
+             (FK, "FK armature", "The game's skeleton as a plain armature")))
+
+# The built-in Hooks that don't run For FBX export, and whose options the panel hides then: an
+# Export-ready Character keeps the KK shaders until its atlas, has no outlines, and no low poly copies.
+NOT_FOR_FBX_EXPORT = ("Convert shaders", "Outlines", "Low poly")
+
+# On the armature of an Export-ready Character: the Export Prep target, and the atlas mode once its
+# materials are made for export.
+TARGET = "kkbp_export_target"
+ATLASED = "kkbp_atlased"
+
+
+def migrate_defaults(values: dict) -> dict:
+    """Saved option values with the old `use_rigify` switch turned into the Armature choice."""
+    values = dict(values)
+    old = values.pop("use_rigify", None)
+    if isinstance(old, bool) and ARMATURE.name not in values:
+        values[ARMATURE.name] = RIGIFY if old else FK
+    return values
+
+
+def for_fbx_export(options) -> bool:
+    return ARMATURE.name in options and options[ARMATURE.name] == FBX_EXPORT
+
+
+def is_ready(ch) -> bool:
+    """Whether Export Prep has run on the Character."""
+    return ch.armature is not None and TARGET in ch.armature
+
+
+def is_atlased(ch) -> bool:
+    """Whether the Character's materials are made for export (an atlas, or "No atlas")."""
+    return ch.armature is not None and ATLASED in ch.armature

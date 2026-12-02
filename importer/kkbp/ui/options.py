@@ -11,6 +11,7 @@ from __future__ import annotations
 import bpy
 
 from .. import settings
+from ..export_ready import ARMATURE, NOT_FOR_FBX_EXPORT, for_fbx_export, migrate_defaults
 from ..pipeline import hooks
 from ..pipeline.options import resolve
 from ..pipeline.run import declared_options
@@ -19,12 +20,32 @@ from ..pipeline.steps import BUILTIN_HOOKS, STEPS
 _registered = None  # (signature, class)
 
 
-def owners() -> list[tuple[str, list]]:
+def owners(values: dict | None = None) -> list[tuple[str, list]]:
     """[(owner, [Option, ...]), ...]: each Step's and Hook's options, for the panel. The built-in Hooks
-    come in the order they run (BUILTIN_HOOKS), then the user Hooks in the order they registered."""
+    come in the order they run (BUILTIN_HOOKS), then the user Hooks in the order they registered.
+
+    A choice several built-in Hooks share as their switch (Armature) is listed once, under its own
+    label, where the first of them runs, with the other options of every Hook it switches right
+    below it. Given the panel's current `values`, those show only while their Hook is on, and the
+    Hooks that don't run For FBX export show none then (ADR 0063)."""
     ordered = hooks.builtin_in_order(BUILTIN_HOOKS) + [h for h in hooks.registered() if not h.builtin]
     out = [(s.label or f"Step {s.name}", list(s.options)) for s in STEPS if s.options]
-    out += [(h.name, list(h.all_options)) for h in ordered if h.all_options]
+    done = set()
+    for h in ordered:
+        if h.switch_on:
+            if h.switch.name in done:
+                continue
+            done.add(h.switch.name)
+            out.append((h.switch.label, [h.switch]))
+            for shared in [g for g in ordered if g.switch is h.switch]:
+                options = list(shared.options)
+                if options and (values is None or shared.switched_on(values)):
+                    out.append((shared.name, options))
+            continue
+        if values is not None and h.builtin and h.name in NOT_FOR_FBX_EXPORT and for_fbx_export(values):
+            continue
+        if h.all_options:
+            out.append((h.name, list(h.all_options)))
     return out
 
 
@@ -54,9 +75,16 @@ def unregister():
 
 
 def scene_values(scene) -> dict:
-    """The options the user has set on this scene; the rest come from Preferences at import."""
+    """The options the user has set on this scene; the rest come from Preferences at import. A scene
+    saved with the old `use_rigify` switch set gives the Armature choice."""
     group = getattr(scene, "kkbp_options", None)
-    return {n: getattr(group, n) for n in _names() if group is not None and group.is_property_set(n)}
+    if group is None:
+        return {}
+    values = {n: getattr(group, n) for n in _names() if group.is_property_set(n)}
+    old = group.get("use_rigify")
+    if old is not None and ARMATURE.name in _names() and ARMATURE.name not in values:
+        values[ARMATURE.name] = migrate_defaults({"use_rigify": bool(old)})[ARMATURE.name]
+    return values
 
 
 def all_values(scene) -> dict:

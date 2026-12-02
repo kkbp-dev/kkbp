@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import bpy
 
+from .. import export_ready
 from ..character import Character, CharacterError
 from ..editing import switch
 from ..bundle import BundleError
@@ -51,16 +52,25 @@ class KKBP_OT_merge_weights(bpy.types.Operator):
         return {"FINISHED"}
 
 
+def _tool_character(context):
+    """The Character a tool works on, or None, for a poll: the error shows when the button is clicked."""
+    try:
+        return Character.for_tool(context)
+    except CharacterError:
+        return None
+
+
 class KKBP_OT_export_prep(bpy.types.Operator):
     bl_idname = "kkbp.export_prep"
     bl_label = "Export Prep"
-    bl_description = ("Readies the Character for another program: bone names, a simpler skeleton, an atlas, and "
-                      "an FBX exporter on its Collection")
+    bl_description = ("Readies a Character imported with the FK armature for another program, in place: bone "
+                      "names, a simpler skeleton, an atlas, and an FBX exporter on its Collection")
     bl_options = {"REGISTER", "UNDO"}
 
     target: bpy.props.EnumProperty(name="Target", items=[(k, label, "") for k, (label, _) in export_prep.TARGETS.items()])
     simplify: bpy.props.EnumProperty(name="Bones", items=export_prep.SIMPLIFY)
-    atlas: bpy.props.EnumProperty(name="Atlas", items=export_prep.ATLAS)
+    atlas: bpy.props.EnumProperty(name="Atlas", items=export_prep.ATLAS + export_prep.LATER)
+    body_mask: bpy.props.EnumProperty(name="Body mask", items=export_prep.BODY_MASK)
     atlas_size: bpy.props.EnumProperty(
         name="Largest atlas", default=str(export_prep.DEFAULT_ATLAS_SIZE),
         description="An object whose atlas would be wider than this gets several atlases. Nothing is scaled down",
@@ -68,7 +78,13 @@ class KKBP_OT_export_prep(bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
-        return context.mode == "OBJECT"
+        if context.mode != "OBJECT":
+            return False
+        ch = _tool_character(context)
+        reason = export_prep.cant_prep(ch) if ch is not None else None
+        if reason:
+            cls.poll_message_set(reason)
+        return not reason
 
     def invoke(self, context, event):
         return context.window_manager.invoke_props_dialog(self)
@@ -78,6 +94,58 @@ class KKBP_OT_export_prep(bpy.types.Operator):
         layout.use_property_split = True
         for name in ("target", "simplify", "atlas"):
             layout.prop(self, name)
+        if self.atlas != "later":
+            layout.prop(self, "body_mask")
+            if self.atlas != "none":
+                layout.prop(self, "atlas_size")
+
+    def execute(self, context):
+        ch = _character(self, context)
+        if ch is None:
+            return {"CANCELLED"}
+        try:
+            collection = export_prep.prep(ch, self.target, self.simplify, self.atlas,
+                                          log=lambda m: self.report({"INFO"}, m), max_atlas=int(self.atlas_size),
+                                          body_mask=self.body_mask)
+        except (CharacterError, BundleError) as ex:
+            self.report({"ERROR"}, str(ex))
+            return {"CANCELLED"}
+        self.report({"INFO"}, f"Ready to export {collection.name} (its Collection's FBX exporter)")
+        return {"FINISHED"}
+
+
+class KKBP_OT_make_atlas(bpy.types.Operator):
+    bl_idname = "kkbp.make_atlas"
+    bl_label = "Make Atlas"
+    bl_description = ("Makes an Export-ready Character's materials for export: atlases, or a plain material each. "
+                      "The KK shaders are then gone, so colours can no longer be changed with Edit Material")
+    bl_options = {"REGISTER", "UNDO"}
+
+    atlas: bpy.props.EnumProperty(name="Atlas", items=export_prep.ATLAS)
+    body_mask: bpy.props.EnumProperty(name="Body mask", items=export_prep.BODY_MASK)
+    atlas_size: bpy.props.EnumProperty(
+        name="Largest atlas", default=str(export_prep.DEFAULT_ATLAS_SIZE),
+        description="An object whose atlas would be wider than this gets several atlases. Nothing is scaled down",
+        items=[(str(n), f"{n} px", "") for n in export_prep.ATLAS_SIZES])
+
+    @classmethod
+    def poll(cls, context):
+        if context.mode != "OBJECT":
+            return False
+        ch = _tool_character(context)
+        reason = export_prep.cant_atlas(ch) if ch is not None else None
+        if reason:
+            cls.poll_message_set(reason)
+        return not reason
+
+    def invoke(self, context, event):
+        return context.window_manager.invoke_props_dialog(self)
+
+    def draw(self, context):
+        layout = self.layout
+        layout.use_property_split = True
+        layout.prop(self, "atlas")
+        layout.prop(self, "body_mask")
         if self.atlas != "none":
             layout.prop(self, "atlas_size")
 
@@ -86,12 +154,12 @@ class KKBP_OT_export_prep(bpy.types.Operator):
         if ch is None:
             return {"CANCELLED"}
         try:
-            collection = export_prep.prep(ch, self.target, self.simplify, self.atlas,
-                                          log=lambda m: self.report({"INFO"}, m), max_atlas=int(self.atlas_size))
+            export_prep.make_atlas(ch, self.atlas, log=lambda m: self.report({"INFO"}, m),
+                                   max_atlas=int(self.atlas_size), body_mask=self.body_mask)
         except (CharacterError, BundleError) as ex:
             self.report({"ERROR"}, str(ex))
             return {"CANCELLED"}
-        self.report({"INFO"}, f"Ready to export {collection.name} (its Collection's FBX exporter)")
+        self.report({"INFO"}, f"{ch.name}'s materials are made for export")
         return {"FINISHED"}
 
 
@@ -343,7 +411,12 @@ class KKBP_PT_tools(bpy.types.Panel):
         layout = self.layout
         layout.operator("kkbp.bulk_import", icon="FILE_FOLDER")
         layout.operator("kkbp.run_hook", icon="SCRIPT")
-        layout.operator("kkbp.export_prep", icon="EXPORT")
+        # One button that follows the Character (ADR 0063): Export Prep until it has run, then Make Atlas.
+        ch = _tool_character(context)
+        if ch is not None and export_ready.is_ready(ch):
+            layout.operator("kkbp.make_atlas", icon="TEXTURE")
+        else:
+            layout.operator("kkbp.export_prep", icon="EXPORT")
         layout.operator("kkbp.import_animation", icon="ARMATURE_DATA")
         layout.operator("kkbp.ik_snap", icon="LINKED")
 
@@ -381,7 +454,7 @@ class KKBP_PT_material(bpy.types.Panel):
                 row.prop(context.scene, "kkbp_edit_saturate", text=_MENU_LABELS[menu])
 
 
-operator_classes = (KKBP_OT_merge_weights, KKBP_OT_export_prep, KKBP_OT_run_hook, KKBP_OT_bulk_import,
+operator_classes = (KKBP_OT_merge_weights, KKBP_OT_export_prep, KKBP_OT_make_atlas, KKBP_OT_run_hook, KKBP_OT_bulk_import,
                     KKBP_OT_import_animation, KKBP_OT_ik_snap, KKBP_OT_edit_material,
                     KKBP_OT_cancel_material, KKBP_OT_reset_material, KKBP_OT_save_material, KKBP_OT_link_hair)
 panel_classes = (KKBP_PT_tools, KKBP_PT_material)

@@ -12,6 +12,7 @@ from . import model, reader, rules
 from .reader import _BAD
 
 CACHE_FOLDER = "kkbp_cache"
+BLENDER_EXPORT_FOLDER = "kkbp_blender_export"  # Export Prep's output for another program (ADR 0063)
 _CACHE_KIND = re.compile(r"^[a-z0-9_]+$")
 
 
@@ -80,6 +81,15 @@ class Bundle:
         if not _CACHE_KIND.match(kind):
             raise ValueError(f"cache kind {kind!r} should be lower-case letters, digits and underscores")
         path = self.path / CACHE_FOLDER / kind
+        path.mkdir(parents=True, exist_ok=True)
+        return path
+
+
+    def blender_export_dir(self) -> Path:
+        """The folder `kkbp_blender_export/` inside the bundle, created if needed: what Export Prep
+        makes for another program (the FBX, the atlases). Unlike the Cache, it isn't made again, so
+        it isn't safe to delete (ADR 0063)."""
+        path = self.path / BLENDER_EXPORT_FOLDER
         path.mkdir(parents=True, exist_ok=True)
         return path
 

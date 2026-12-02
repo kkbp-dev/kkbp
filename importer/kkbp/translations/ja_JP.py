@@ -82,11 +82,14 @@ TRANSLATIONS = {
         "キャラクターの目のテクスチャで、2Dの目と口のカードを顔の前に追加します。最初はカードのコレクションがシーンに除外される",
     "SFW mode": "エロ無しモード",
     "Attempts to cover up some NSFW things": "エロの部分をなるべく隠す",
-    "Use Rigify armature": "Rigifyアーマチュアにする",
-    "Generates a Rigify control rig, suitable for animating in Blender. Without it the Character keeps the FK "
-    "armature, which is easier to export":
-        "Blenderでのアニメーションに向いたRigifyのコントロールリグを生成します。無効にするとキャラクターはFKアーマチュアのままで、"
-        "エクスポートしやすくなります",
+    "Rigify (for Blender)": "Rigify（Blender用）",
+    "What the Character is for: animating in Blender, or another program": "キャラクターの用途：Blenderでのアニメーション、または他のプログラム",
+    "A Rigify control rig, for animating in Blender": "Blenderでアニメーションするための Rigify コントロールリグ",
+    "For FBX export": "FBXエクスポート用",
+    "The game's skeleton, named and simplified for another program, with an atlas and an FBX exporter on its Collection":
+        "他のプログラム向けに名前を付けて簡略化したゲームのスケルトン。アトラスとコレクションのFBXエクスポーター付き",
+    "FK armature": "FKアーマチュア",
+    "The game's skeleton as a plain armature": "ゲームのスケルトンをそのままのアーマチュアとして",
     "Low poly clothes and hair": "ローポリの服と髪",
     "Sun": "サン",
     "Gives the character a sun lamp of its own, which lights only this character": "キャラクター専用のサンライトを追加し、このキャラクターだけを照らします",
@@ -116,9 +119,12 @@ TRANSLATIONS = {
     "Gives the selected bones' weights to their parents and deletes the bones": #never displayed
         "選択したボーンのウェイトを親ボーンに渡し、そのボーンを削除する",
     "Export Prep": "エクスポートの準備",
-    "Readies the Character for another program: bone names, a simpler skeleton, an atlas, and an FBX exporter on "
-    "its Collection":
-        "キャラクターを他のソフト向けに準備します: ボーン名、簡略化したスケルトン、アトラス、コレクションのFBXエクスポーター",
+    "Readies a Character imported with the FK armature for another program, in place: bone names, a simpler skeleton, an atlas, and an FBX exporter on its Collection":
+        "FKアーマチュアでインポートしたキャラクターを、その場で他のプログラム向けに準備します：ボーン名、簡略化したスケルトン、アトラス、コレクションのFBXエクスポーター",
+    "Names and arranges the bones for this program": "このプログラム向けにボーンの名前と構成を整えます",
+    "Make Atlas": "アトラスを作成",
+    "Makes an Export-ready Character's materials for export: atlases, or a plain material each. The KK shaders are then gone, so colours can no longer be changed with Edit Material":
+        "エクスポート準備済みキャラクターのマテリアルをエクスポート用にします：アトラス、またはそれぞれシンプルなマテリアル。KKシェーダーはなくなるため、マテリアル編集で色を変えられなくなります",
     "Atlas": "アトラス",
     "Largest atlas": "アトラスの最大サイズ",
     "An object whose atlas would be wider than this gets several atlases. Nothing is scaled down":
@@ -135,7 +141,18 @@ TRANSLATIONS = {
     "Atlas of every texture": "すべてのテクスチャのアトラス",
     "As Atlas, with the detail, alpha and colour masks too": "アトラスと同じですが、ディテール、アルファ、カラーマスクも含める",
     "No atlas": "アトラスなし",
-    "The textures stay as they are": "テクスチャはそのままにする",
+    "Each material gets a plain material with its own light and normal textures":
+        "各マテリアルに、それ自身のライトとノーマルのテクスチャを使うシンプルなマテリアルを付けます",
+    "Later": "後で",
+    "Keeps the KK shaders, so colours can still be changed; Make Atlas in the Tools panel makes the materials for export":
+        "KKシェーダーを残すので色をまだ変えられます。ツールパネルの「アトラスを作成」でエクスポート用のマテリアルにします",
+    "Body mask": "体のマスク",
+    "Shown outfit": "表示中の衣装",
+    "The body atlas hides the skin under the shown outfit's clothes": "体のアトラスで、表示中の衣装の服の下の肌を隠します",
+    "The body atlas shows the skin everywhere": "体のアトラスで、肌をすべて表示します",
+    "Every outfit": "すべての衣装",
+    "As Shown outfit, and a body atlas for each outfit is saved as a picture beside the FBX, to swap in":
+        "「表示中の衣装」と同じで、さらに衣装ごとの体のアトラスを差し替え用の画像としてFBXの横に保存します",
     "Run Hook": "フックを実行",
     "Runs a Hook, such as Rigify, on a Character imported without it":
         "フックをインポートしたキャラクターに実行する",

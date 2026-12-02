@@ -319,6 +319,29 @@ def test_built_in_switches(build):
         kkbp.api.hook(name="mine", switch=outlines)(lambda ctx: None)
 
 
+def test_built_in_hooks_can_share_a_choice_as_their_switch(build):
+    """The Armature choice switches Rigify and Export Prep, each on for its own choice (ADR 0063)."""
+    ran = []
+    armature = Option("armature", str, "rigify", "Armature", choices=["rigify", "fbx_export", "fk"])
+    a = hooks.register_hook(lambda ctx: ran.append("rigify"), name="Rigify", source="kkbp.hooks.rigify",
+                            switch=armature, switch_on=("rigify",), builtin=True)
+    b = hooks.register_hook(lambda ctx: ran.append("prep"), name="Export Prep", source="kkbp.hooks.prep",
+                            switch=armature, switch_on=("fbx_export",), builtin=True)
+    assert run.declared_options([], [a, b]) == [armature]  # one declaration, shared
+    result = _run(build(), [], [a, b], options={"armature": "fbx_export"}, declared=[armature])
+    assert ran == ["prep"]
+    assert (result.hooks[0].status, result.hooks[0].reason) == ("off", "armature is fbx_export")
+    ran.clear()
+    _run(build(), [], [a, b], options={"armature": "fk"}, declared=[armature])
+    assert ran == []
+    assert a.on_value == "rigify" and b.on_value == "fbx_export"
+    with pytest.raises(ValueError, match="switch_on should name choices"):
+        hooks.register_hook(lambda ctx: None, name="x", source="kkbp.hooks.x", switch=armature,
+                            switch_on=("nope",), builtin=True)
+    with pytest.raises(ValueError, match="an 'off' choice or switch_on"):
+        hooks.register_hook(lambda ctx: None, name="x", source="kkbp.hooks.x", switch=armature, builtin=True)
+
+
 def test_hooks_switched_off_in_preferences(build):
     h = hooks.register_hook(lambda ctx: None, name="mine", source="tests")
     result = _run(build(), [], [(h, False)])
@@ -394,7 +417,7 @@ def test_folder_scripts_get_kkbp_and_run_on_import(build, tmp_path, monkeypatch)
 @pytest.mark.parametrize("rigify", [True, False], ids=["rigify", "no-rigify"])
 def test_the_hook_interface_docs_first_hook_runs_on_a_sample(tmp_path, monkeypatch, rigify):
     """The example in docs/hook-interface.md, run from a hooks folder on a copy of the KK sample after
-    the built-in Hooks, with Use Rigify armature on (the default) and off."""
+    the built-in Hooks, with the Rigify armature (the default) and the FK one."""
     from conftest import REPO, golden
 
     doc = (REPO / "docs" / "hook-interface.md").read_text(encoding="utf-8")
@@ -405,7 +428,7 @@ def test_the_hook_interface_docs_first_hook_runs_on_a_sample(tmp_path, monkeypat
     copy = tmp_path / "kk"
     copy_bundle(golden("kk"), copy)
     result = kkbp.api.import_bundle(copy, options={"portrait_camera_framing": "face", "portrait_camera_lens": 50.0,
-                                                   "use_rigify": rigify})  # every Hook, as the panel runs them
+                                                   "armature": "rigify" if rigify else "fk"})  # every Hook, as the panel runs them
     assert [(h.name, h.status) for h in result.hooks][-1] == ("Portrait camera", "ran"), result.hooks
     assert not [w for w in result.warnings if "Portrait camera" in w]
 

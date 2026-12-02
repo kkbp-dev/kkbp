@@ -1,4 +1,5 @@
-"""Export prep on a copy of the KK golden sample, imported without Rigify."""
+"""Export prep on a copy of the KK golden sample imported with the FK armature, and the import For
+FBX export (ADR 0063). It works on the Character itself."""
 
 import bpy
 import pytest
@@ -8,6 +9,8 @@ from conftest import submodule
 character = submodule("character")
 export_prep = submodule("tools.export_prep")
 atlas = submodule("tools.export_prep.atlas")
+export_ready = submodule("export_ready")
+joint_corrections = submodule("joint_corrections")
 settings = submodule("settings")
 templates = submodule("templates")
 
@@ -22,45 +25,67 @@ def ch(golden_import):
     return golden_import("kk", hooks=["Outlines"])[1]
 
 
+def _meshes(ch):
+    return [o for o in ch.parts() if o.type == "MESH"]
+
+
+def _faces(obj):
+    """The material on each face, before export prep changes the slots."""
+    return [obj.material_slots[p.material_index].material for p in obj.data.polygons]
+
+
 @pytest.mark.parametrize("target, bones", [
     ("vrm", {"Hips", "Spine", "Left arm", "Left ankle"}),
     ("unreal", {"pelvis", "spine_01", "upperarm_l", "calf_l", "foot_l"}),
     ("koikatsu", {"cf_j_hips", "cf_j_arm00_L", "cf_n_height"}),
 ])
 def test_targets_name_the_bones(ch, target, bones):
-    export_prep.prep(ch, target, "simple", "none", log=lambda m: None)
+    export_prep.prep(ch, target, "simple", "later", log=lambda m: None)
     assert bones <= set(ch.armature.data.bones.keys())
-    assert ch.collection.exporters and ch.collection.exporters[0].export_properties.filepath.endswith(".fbx")
+    path = ch.collection.exporters[0].export_properties.filepath
+    assert path.endswith(".fbx") and "kkbp_blender_export" in path
+    assert ch.armature[export_ready.TARGET] == target and not export_ready.is_atlased(ch)
 
 
 def test_very_simple_merges_the_face_and_vrm_drops_the_hips(ch):
     before = len(ch.armature.data.bones)
-    export_prep.prep(ch, "vrm", "very_simple", "none", log=lambda m: None)
+    export_prep.prep(ch, "vrm", "very_simple", "later", log=lambda m: None)
     bones = ch.armature.data.bones
     assert len(bones) < before and "cf_J_FaceBase" not in bones and "Left Eye" in bones
     assert bones["Hips"].parent is None and bones["Spine"].parent.name == "Hips"
 
 
-def test_the_atlas_copy_uses_one_atlas_per_object(ch):
+def test_the_atlas_is_made_on_the_character_one_per_object(ch):
+    assert any(m.type == "SOLIDIFY" for o in _meshes(ch) for m in o.modifiers)  # the Character has outlines
     collection = export_prep.prep(ch, "no_change", "none", "atlas", log=lambda m: None)
-    assert collection.name == f"{ch.name} export"
-    outfit = next(o for o in collection.objects if o.type == "MESH" and o.name.startswith("Outfit 00"))
+    assert collection == ch.collection and not bpy.data.collections.get(f"{ch.name} export")
+    outfit = ch.outfits[0]
     lights = {atlas.shown(s.material, "main.light") for s in outfit.material_slots
               if s.material and s.material.get(atlas.ATLAS_OF)}
     assert len(lights) == 1 and None not in lights
-    folder = ch.bundle().cache_dir("atlas")
-    assert folder.is_dir()
+    folder = ch.bundle().path / "kkbp_blender_export"
+    assert folder.is_dir() and not list(ch.bundle().cache_dir("atlas").glob("*.png"))
     # The dark atlas is a file for other programs; no atlas material shows it (ADR 0050).
     assert list(folder.glob("* main.dark.png")) and not [i for i in bpy.data.images if i.filepath.endswith("main.dark.png")]
-    # No outlines: no Solidify modifier, no outline material (the Character has both).
-    assert any(m.type == "SOLIDIFY" for o in ch.parts() for m in getattr(o, "modifiers", ()))
-    assert not any(m.type == "SOLIDIFY" for o in collection.objects for m in o.modifiers)
-    assert not any(s.material and s.material.get(atlas.OUTLINE) for o in collection.objects for s in o.material_slots)
-    assert ch.rig is None and "Outfit 00" in ch.outfits[0].name  # the original is untouched
+    # No outlines: no Solidify modifier, no outline material.
+    assert not any(m.type == "SOLIDIFY" for o in _meshes(ch) for m in o.modifiers)
+    assert not any(s.material and s.material.get(atlas.OUTLINE) for o in _meshes(ch) for s in o.material_slots)
+    assert export_ready.is_ready(ch) and ch.armature[export_ready.ATLASED] == "atlas"
+
+
+def test_the_joint_corrections_rig_comes_off_and_the_bones_stay(ch):
+    tagged = joint_corrections.tagged_bones(ch.armature)
+    assert tagged and joint_corrections.has_corrections(ch.armature)
+    export_prep.prep(ch, "koikatsu", "none", "later", log=lambda m: None)
+    bones = ch.armature.data.bones
+    assert not joint_corrections.has_corrections(ch.armature)
+    assert not [b for b in bones if b.name.startswith(joint_corrections.PREFIX)]
+    assert not [c for pb in ch.armature.pose.bones for c in pb.constraints]
+    assert set(tagged.values()) <= set(bones.keys())  # the koikatsu target keeps the game's names
 
 
 def _atlas_materials(collection):
-    return {s.material for o in collection.objects for s in o.material_slots
+    return {s.material for o in collection.all_objects if o.type == "MESH" for s in o.material_slots
             if s.material and s.material.get(atlas.ATLAS_OF)}
 
 
@@ -83,32 +108,25 @@ def test_an_atlas_material_is_a_principled_bsdf_the_fbx_exporter_reads(ch):
             with_normal += 1
             assert wrapper.normalmap_texture.image == normal and normal.colorspace_settings.name == "Non-Color"
     assert with_normal
-    for obj in [o for o in collection.objects if o.type == "MESH"]:
+    for obj in [o for o in collection.all_objects if o.type == "MESH"]:
         used = [s.material for s in obj.material_slots]
         assert len(used) == len(set(used)), obj.name  # one slot per material
-
-
-def _original_material(ch, obj, polygon):
-    """The Character's material on `polygon` of the atlas copy `obj` (the copy keeps the faces' order)."""
-    # obj.copy() names the copy after its original, with a number added
-    original = max((o for o in ch.parts() if o.type == "MESH" and obj.name.startswith(o.name)), key=lambda o: len(o.name))
-    return original.material_slots[original.data.polygons[polygon].material_index].material
 
 
 def test_the_materials_of_an_atlas_are_merged_by_render_method(ch):
     """An atlas gets one material for its dithered materials and one for its blended ones, and every
     face keeps its material's render method."""
-    collection = export_prep.prep(ch, "no_change", "none", "atlas", log=lambda m: None)
-    body = next(o for o in collection.objects if o.type == "MESH" and o.name.startswith("Body"))
+    body = ch.body
+    before = _faces(body)
+    export_prep.prep(ch, "no_change", "none", "atlas", log=lambda m: None)
     atlased = {s.material for s in body.material_slots if s.material and s.material.get(atlas.ATLAS_OF)}
     assert {m.surface_render_method for m in atlased} == {"DITHERED", "BLENDED"}
     assert len(atlased) == 2 and {m.name for m in atlased} == {f"{atlas._safe(body.name)} Atlas", f"{atlas._safe(body.name)} Atlas Blended"}
-    for polygon in body.data.polygons:
-        copy = body.material_slots[polygon.material_index].material
-        if copy in atlased:
-            original = _original_material(ch, body, polygon.index)
-            assert copy.surface_render_method == original.surface_render_method, original.name
-            assert original[character.ID] in atlas.sources(copy)
+    for polygon, original in zip(body.data.polygons, before):
+        now = body.material_slots[polygon.material_index].material
+        if now in atlased:
+            assert now.surface_render_method == original.surface_render_method, original.name
+            assert original[character.ID] in atlas.sources(now)
 
 
 def test_the_fbx_holds_the_atlases(ch, tmp_path):
@@ -156,8 +174,9 @@ def test_an_atlas_over_the_cap_is_split_into_several(ch):
     sizes = {m.name: tuple(m.node_tree.nodes["tex.main.light"].image.size) for m in bpy.data.materials
              if m.get("kkbp_id") and "tex.main.light" in m.node_tree.nodes and m.node_tree.nodes["tex.main.light"].image}
     said = []
-    collection = export_prep.prep(ch, "no_change", "none", "atlas", log=said.append, max_atlas=4096)
-    body = next(o for o in collection.objects if o.type == "MESH" and o.name.startswith("Body"))
+    body = ch.body
+    before = _faces(body)
+    export_prep.prep(ch, "no_change", "none", "atlas", log=said.append, max_atlas=4096)
     atlas_slots = {i: s.material for i, s in enumerate(body.material_slots)
                    if s.material and s.material.get(atlas.ATLAS_OF)}
     images = {atlas.shown(m, "main.light") for m in atlas_slots.values()}
@@ -168,7 +187,7 @@ def test_an_atlas_over_the_cap_is_split_into_several(ch):
     by_original = {}
     for p in body.data.polygons:
         if p.material_index in atlas_slots:
-            by_original.setdefault(_original_material(ch, body, p.index).name, []).extend(p.loop_indices)
+            by_original.setdefault(before[p.index].name, []).extend(p.loop_indices)
     for name, loops in by_original.items():
         if not name.startswith(("cf_m_face_00", "cf_m_body")):
             continue  # the tongue's UVs go below 0, which no atlas, split or not, makes room for
@@ -192,5 +211,149 @@ def test_the_operator_offers_the_atlas_sizes():
 def test_a_rigged_character_is_refused(ch):
     ch.add_part(bpy.data.objects.new("Rig", bpy.data.armatures.new("Rig")), "rig")
     bpy.context.scene.collection.objects.link(bpy.data.objects["Rig"])
-    with pytest.raises(character.CharacterError, match="needs a Character imported without Rigify"):
-        export_prep.prep(ch, "vrm", "simple", "none")
+    with pytest.raises(character.CharacterError, match="Import as For FBX export to export"):
+        export_prep.prep(ch, "vrm", "simple", "later")
+
+
+def test_export_prep_runs_once(ch):
+    export_prep.prep(ch, "vrm", "simple", "later", log=lambda m: None)
+    with pytest.raises(character.CharacterError, match="already"):
+        export_prep.prep(ch, "vrm", "simple", "later")
+
+
+def test_later_keeps_the_kk_shaders_until_make_atlas(ch):
+    export_prep.prep(ch, "vrm", "simple", "later", log=lambda m: None)
+    assert export_ready.is_ready(ch) and not export_ready.is_atlased(ch)
+    assert not _atlas_materials(ch.collection) and any(s.material.get(templates.TEMPLATE)
+                                                       for s in ch.body.material_slots if s.material)
+    export_prep.make_atlas(ch, "atlas", log=lambda m: None)
+    assert _atlas_materials(ch.collection) and export_ready.is_atlased(ch)
+    with pytest.raises(character.CharacterError, match="Already atlased"):
+        export_prep.make_atlas(ch, "atlas")
+
+
+def test_make_atlas_needs_export_prep_first(ch):
+    with pytest.raises(character.CharacterError, match="Run Export Prep first"):
+        export_prep.make_atlas(ch, "atlas")
+
+
+def test_no_atlas_gives_each_material_a_plain_one_of_its_own(ch):
+    """With "No atlas" the FBX still has textures: each material becomes a plain Principled BSDF with
+    its own light texture (ADR 0063)."""
+    from bpy_extras.node_shader_utils import PrincipledBSDFWrapper
+
+    export_prep.prep(ch, "no_change", "none", "none", log=lambda m: None)
+    plain = _atlas_materials(ch.collection)
+    assert plain and all(len(atlas.sources(m)) == 1 and m.name.endswith(" Simple") for m in plain)
+    for material in plain:
+        light = atlas.shown(material, "main.light")
+        assert light is not None and PrincipledBSDFWrapper(material, is_readonly=True).base_color_texture.image == light
+    assert not [s for o in _meshes(ch) for s in o.material_slots if s.material and s.material.get(templates.TEMPLATE)
+                and "main.light" in templates.template_of(s.material).textures]
+    assert ch.armature[export_ready.ATLASED] == "none"
+
+
+def _second_outfit_mask(ch):
+    """Makes the body's materials store an Outfit 01 mask beside Outfit 00's, as an import of a
+    Character with two Outfits does (ADR 0055); Outfit 01's hides every pixel. The Golden Samples
+    have one Outfit."""
+    outfit_textures = submodule("outfit_textures")
+    hidden = bpy.data.images.new("Outfit 01 mask", 4, 4, alpha=True)
+    hidden.pixels[:] = [0.0, 0.0, 0.0, 1.0] * 16
+    hidden.pack()
+    masked = []
+    for mat in ch.materials():
+        node = templates.texture_node(mat, "alpha_mask") if mat.get(templates.TEMPLATE) else None
+        if node is not None and node.image is not None and mat.get("kkbp_role") == "body":
+            outfit_textures.store(mat, ch.key, "alpha_mask", 0, node.image)
+            outfit_textures.store(mat, ch.key, "alpha_mask", 1, hidden)
+            masked.append(mat)
+    assert masked
+    return masked
+
+
+def test_every_outfits_body_atlas_is_saved_beside_the_fbx(ch):
+    from PIL import Image
+
+    _second_outfit_mask(ch)
+    export_prep.prep(ch, "no_change", "none", "atlas", log=lambda m: None, body_mask="every")
+    folder = ch.bundle().path / "kkbp_blender_export"
+    body = atlas._safe(ch.body.name)
+    saved = sorted(folder.glob(f"{body} main.light (Outfit *).png"))
+    assert [p.name for p in saved] == [f"{body} main.light (Outfit {n:02d}).png" for n in (0, 1)]
+    with Image.open(saved[0]) as first, Image.open(saved[1]) as second:
+        assert first.getchannel("A").tobytes() != second.getchannel("A").tobytes()
+        # Outfit 01's mask hides the body, so its atlas has more transparent pixels
+        assert sum(second.getchannel("A").histogram()[:128]) > sum(first.getchannel("A").histogram()[:128])
+    with Image.open(folder / f"{body} main.light.png") as shown, Image.open(saved[0]) as first:
+        assert shown.tobytes() == first.tobytes()  # the FBX's atlas is the shown Outfit's
+
+
+def test_the_fbx_takes_hidden_outfits_too(ch, tmp_path):
+    """One FBX holds every Outfit: an Outfit hidden in the Outliner is exported (ADR 0063)."""
+    export_prep.prep(ch, "no_change", "none", "later", log=lambda m: None)
+
+    def walk(layer):
+        if layer.collection.get(character.KEY) == ch.key and layer.collection.get(character.OUTFIT) is not None:
+            layer.hide_viewport = True
+        for child in layer.children:
+            walk(child)
+    walk(bpy.context.view_layer.layer_collection)
+    bpy.context.view_layer.update()
+    outfit = ch.outfits[0]
+    assert not outfit.visible_get()
+    exporter = ch.collection.exporters[0]
+    path = tmp_path / "model.fbx"
+    exporter.export_properties.filepath = str(path)
+    with bpy.context.temp_override(collection=ch.collection):
+        assert bpy.ops.collection.exporter_export(index=0) == {"FINISHED"}
+    assert outfit.name.encode() in path.read_bytes()
+
+
+def test_no_body_mask_shows_the_skin_under_the_clothes(ch, golden_import):
+    """The body's light atlas has no transparent pixels where the shown Outfit's mask hid skin."""
+    from PIL import Image
+
+    def body_alpha(c):
+        image = next(atlas.shown(s.material, "main.light") for s in c.body.material_slots
+                     if s.material and s.material.get(atlas.ATLAS_OF))
+        with Image.open(bpy.path.abspath(image.filepath)) as picture:
+            return sum(picture.getchannel("A").histogram()[:128])
+
+    export_prep.prep(ch, "no_change", "none", "atlas", log=lambda m: None, body_mask="none")
+    without = body_alpha(ch)
+    other = golden_import("kk", hooks=["Outlines"])[1]
+    export_prep.prep(other, "no_change", "none", "atlas", log=lambda m: None, body_mask="shown")
+    assert without < body_alpha(other)
+
+
+def test_separated_clothes_share_one_atlas_per_outfit(golden_import):
+    _, ch = golden_import("kk", hooks=["Separate meshes"], options={"separation_type": "by_material"})
+    pieces = ch.outfit(0)
+    pieces = [o for o in pieces if o.get("kkbp_role") == "outfit"]
+    assert len(pieces) > 1
+    export_prep.prep(ch, "no_change", "none", "atlas", log=lambda m: None)
+    lights = {atlas.shown(s.material, "main.light") for o in pieces for s in o.material_slots
+              if s.material and s.material.get(atlas.ATLAS_OF)}
+    assert len(lights) == 1 and None not in lights
+    assert next(iter(lights)).filepath.replace("\\", "/").rsplit("/", 1)[-1].startswith("Outfit 00 ")
+
+
+def test_the_import_for_fbx_export_makes_an_export_ready_character(golden_import):
+    result, ch = golden_import("kk", hooks=["Outlines", "Rigify", "Export Prep", "Low poly"],
+                               options={"armature": "fbx_export", "low_poly": "medium"})
+    statuses = {h.name: (h.status, h.reason) for h in result.hooks}
+    assert statuses["Export Prep"][0] == "ran" and statuses["Rigify"][0] == "off"
+    assert statuses["Outlines"] == ("off", "the Character is for FBX export")
+    assert statuses["Low poly"] == ("off", "the Character is for FBX export")
+    assert ch.rig is None and export_ready.is_ready(ch) and export_ready.is_atlased(ch)
+    assert "Hips" in ch.armature.data.bones  # the default target is VRM
+    assert not any(m.type == "SOLIDIFY" for o in _meshes(ch) for m in o.modifiers)
+    assert ch.collection.exporters
+
+
+def test_the_armature_choice_switches_rigify_and_export_prep(golden_import):
+    result, ch = golden_import("kk", hooks=["Rigify", "Export Prep"], options={"armature": "fk"})
+    assert {h.name: h.status for h in result.hooks} == {"Rigify": "off", "Export Prep": "off"}
+    assert ch.rig is None and not export_ready.is_ready(ch)
+

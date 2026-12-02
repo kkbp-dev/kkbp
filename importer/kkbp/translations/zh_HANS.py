@@ -81,10 +81,14 @@ TRANSLATIONS = {
         "在脸部前方添加使用角色眼睛贴图的 2D 眼睛和嘴巴卡片。它们的集合默认隐藏",
     "SFW mode": "和谐模式",
     "Attempts to cover up some NSFW things": "尝试遮盖一些不和谐的内容",
-    "Use Rigify armature": "使用Rigify骨架",
-    "Generates a Rigify control rig, suitable for animating in Blender. Without it the Character keeps the FK "
-    "armature, which is easier to export":
-        "生成适合在 Blender 中制作动画的 Rigify 控制绑定。禁用时角色保留 FK 骨架，更便于导出",
+    "Rigify (for Blender)": "Rigify（用于 Blender）",
+    "What the Character is for: animating in Blender, or another program": "角色的用途：在 Blender 中制作动画，或用于其他程序",
+    "A Rigify control rig, for animating in Blender": "Rigify 控制骨架，用于在 Blender 中制作动画",
+    "For FBX export": "用于 FBX 导出",
+    "The game's skeleton, named and simplified for another program, with an atlas and an FBX exporter on its Collection":
+        "游戏的骨架，为其他程序重命名并简化，带有图集和其集合上的 FBX 导出器",
+    "FK armature": "FK 骨架",
+    "The game's skeleton as a plain armature": "游戏的骨架，作为普通骨架",
     "Low poly clothes and hair": "低多边形服装和头发",
     "Sun": "日光",
     "Gives the character a sun lamp of its own, which lights only this character": "为角色添加一盏专属日光灯，只照亮这个角色",
@@ -114,9 +118,12 @@ TRANSLATIONS = {
     "Gives the selected bones' weights to their parents and deletes the bones":
         "将所选骨骼的权重交给其父骨骼，并删除这些骨骼",
     "Export Prep": "导出准备",
-    "Readies the Character for another program: bone names, a simpler skeleton, an atlas, and an FBX exporter on "
-    "its Collection":
-        "为其他软件准备角色: 骨骼名称、简化的骨架、图集，以及其集合上的 FBX 导出器",
+    "Readies a Character imported with the FK armature for another program, in place: bone names, a simpler skeleton, an atlas, and an FBX exporter on its Collection":
+        "就地为其他程序准备以 FK 骨架导入的角色：骨骼名称、更简单的骨架、图集，以及其集合上的 FBX 导出器",
+    "Names and arranges the bones for this program": "为此程序命名并整理骨骼",
+    "Make Atlas": "生成图集",
+    "Makes an Export-ready Character's materials for export: atlases, or a plain material each. The KK shaders are then gone, so colours can no longer be changed with Edit Material":
+        "将已准备导出的角色的材质做成导出用：图集，或每个材质一个简单材质。之后 KK 着色器会消失，因此无法再用编辑材质更改颜色",
     "Atlas": "图集",
     "Largest atlas": "最大图集尺寸",
     "An object whose atlas would be wider than this gets several atlases. Nothing is scaled down":
@@ -133,7 +140,17 @@ TRANSLATIONS = {
     "Atlas of every texture": "所有贴图的图集",
     "As Atlas, with the detail, alpha and colour masks too": "与图集相同，并包含细节、透明和颜色遮罩",
     "No atlas": "不生成图集",
-    "The textures stay as they are": "贴图保持原样",
+    "Each material gets a plain material with its own light and normal textures": "每个材质获得一个使用其自身亮部和法线纹理的简单材质",
+    "Later": "稍后",
+    "Keeps the KK shaders, so colours can still be changed; Make Atlas in the Tools panel makes the materials for export":
+        "保留 KK 着色器，以便仍可更改颜色；工具面板中的“生成图集”会将材质做成导出用",
+    "Body mask": "身体遮罩",
+    "Shown outfit": "显示的服装",
+    "The body atlas hides the skin under the shown outfit's clothes": "身体图集隐藏显示的服装下的皮肤",
+    "The body atlas shows the skin everywhere": "身体图集处处显示皮肤",
+    "Every outfit": "所有服装",
+    "As Shown outfit, and a body atlas for each outfit is saved as a picture beside the FBX, to swap in":
+        "同“显示的服装”，并在 FBX 旁为每套服装保存一张身体图集图片，以便替换",
     "Run Hook": "运行钩子",
     "Runs a Hook, such as Rigify, on a Character imported without it":
         "对导入时未使用某个钩子 (例如 Rigify) 的角色运行该钩子",

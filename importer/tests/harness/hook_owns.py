@@ -43,8 +43,9 @@ RUNS: list[Run] = [
     Run("Outlines", {"use_outlines": True}),
     Run("Face cards", {"use_face_cards": True}),
     Run("SFW", {"sfw_mode": True}),
-    Run("Rigify", {"use_rigify": True}),
+    Run("Rigify", {"armature": "rigify"}, "rigify"),
     Run("Separate Eyes", {"separate_eyes": True}),
+    Run("Export Prep", {"armature": "fbx_export"}, "fbx_export"),
     Run("Low poly", {"low_poly": "medium"}, "medium"),
     Run("Sun", {"use_sun": True}),
 ]
@@ -83,6 +84,11 @@ OWNS: dict[str, tuple] = {
     # Collection come, with keys driven from Body's. The eyebrows' materials are drawn Dithered (#14).
     "Separate Eyes": (("objects", "**"), ("collections", "**"), ("counts", "objects"), ("counts", "meshes"),
                       ("materials", "*", "surface_render_method")),
+    # The Character made ready for another program in place (ADR 0063): the bones renamed and merged,
+    # the joint corrections' rig off, the meshes' weights, UVs and slots, the atlas materials and their
+    # images, and the FBX exporter on the Character's Collection.
+    "Export Prep": (("objects", "**"), ("materials", "**"), ("images", "**"), ("collections", "**"),
+                    ("counts", "**")),
     # The low poly copies of the clothes and hair, and the Collections they go in. Nothing else changes.
     "Low poly": (lambda d: d.path[0] == "objects" and len(d.path) == 2 and _role(d) == ["low_poly"],
                  lambda d: d.path[0] == "collections" and any(str(p).startswith("Low poly ") for p in d.path),

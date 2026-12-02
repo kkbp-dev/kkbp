@@ -79,9 +79,15 @@ TRANSLATIONS = {
         "เพิ่มการ์ดตาและปากแบบ 2D ไว้หน้าใบหน้า โดยใช้เท็กซ์เจอร์ตาของตัวละคร คอลเลกชันของการ์ดจะถูกซ่อนไว้ตอนเริ่มต้น",
     "SFW mode": "โหมด SFW",
     "Attempts to cover up some NSFW things": "พยายามปกปิดสิ่งที่เป็น NSFW บางส่วน",
-    "Use Rigify armature": "ใช้โครงร่าง Rigify",
-    "Generates a Rigify control rig, suitable for animating in Blender. Without it the Character keeps the FK armature, which is easier to export":
-        "สร้างริกควบคุม Rigify ที่เหมาะกับการทำแอนิเมชันใน Blender หากไม่ใช้ ตัวละครจะคงโครงร่าง FK ไว้ ซึ่งส่งออกได้ง่ายกว่า",
+    "Rigify (for Blender)": "Rigify (สำหรับ Blender)",
+    "What the Character is for: animating in Blender, or another program":
+        "ตัวละครนี้ใช้ทำอะไร: แอนิเมชันใน Blender หรือโปรแกรมอื่น",
+    "A Rigify control rig, for animating in Blender": "ริกควบคุม Rigify สำหรับทำแอนิเมชันใน Blender",
+    "For FBX export": "สำหรับส่งออก FBX",
+    "The game's skeleton, named and simplified for another program, with an atlas and an FBX exporter on its Collection":
+        "โครงกระดูกของเกม ตั้งชื่อและทำให้ง่ายขึ้นสำหรับโปรแกรมอื่น พร้อมแอตลาสและตัวส่งออก FBX บนคอลเลกชันของมัน",
+    "FK armature": "อาร์มาเจอร์ FK",
+    "The game's skeleton as a plain armature": "โครงกระดูกของเกมเป็นอาร์มาเจอร์ธรรมดา",
     "Low poly clothes and hair": "เสื้อผ้าและผมแบบโลว์โพลี",
     "Sun": "ดวงอาทิตย์",
     "Gives the character a sun lamp of its own, which lights only this character": "ให้ตัวละครมีไฟดวงอาทิตย์ของตัวเอง ซึ่งส่องสว่างเฉพาะตัวละครนี้",
@@ -110,8 +116,12 @@ TRANSLATIONS = {
     "Gives the selected bones' weights to their parents and deletes the bones":
         "ย้ายน้ำหนักของกระดูกที่เลือกไปให้กระดูกแม่ แล้วลบกระดูกเหล่านั้น",
     "Export Prep": "เตรียมส่งออก",
-    "Readies the Character for another program: bone names, a simpler skeleton, an atlas, and an FBX exporter on its Collection":
-        "เตรียมตัวละครสำหรับโปรแกรมอื่น: ชื่อกระดูก โครงกระดูกที่เรียบง่ายขึ้น แอตลาส และตัวส่งออก FBX บนคอลเลกชันของตัวละคร",
+    "Readies a Character imported with the FK armature for another program, in place: bone names, a simpler skeleton, an atlas, and an FBX exporter on its Collection":
+        "เตรียมตัวละครที่นำเข้าด้วยอาร์มาเจอร์ FK สำหรับโปรแกรมอื่นในที่เดิม: ชื่อกระดูก โครงกระดูกที่ง่ายขึ้น แอตลาส และตัวส่งออก FBX บนคอลเลกชันของมัน",
+    "Names and arranges the bones for this program": "ตั้งชื่อและจัดเรียงกระดูกสำหรับโปรแกรมนี้",
+    "Make Atlas": "สร้างแอตลาส",
+    "Makes an Export-ready Character's materials for export: atlases, or a plain material each. The KK shaders are then gone, so colours can no longer be changed with Edit Material":
+        "ทำวัสดุของตัวละครที่พร้อมส่งออกให้ใช้ส่งออกได้: แอตลาส หรือวัสดุธรรมดาอย่างละหนึ่ง จากนั้นเชดเดอร์ KK จะหายไป จึงเปลี่ยนสีด้วยแก้ไขวัสดุไม่ได้อีก",
     "Atlas": "แอตลาส",
     "Largest atlas": "แอตลาสใหญ่สุด",
     "An object whose atlas would be wider than this gets several atlases. Nothing is scaled down":
@@ -130,7 +140,18 @@ TRANSLATIONS = {
     "Atlas of every texture": "แอตลาสของทุกเท็กซ์เจอร์",
     "As Atlas, with the detail, alpha and colour masks too": "เหมือนแอตลาส และรวมมาสก์รายละเอียด อัลฟา และสีด้วย",
     "No atlas": "ไม่ใช้แอตลาส",
-    "The textures stay as they are": "เท็กซ์เจอร์คงไว้ตามเดิม",
+    "Each material gets a plain material with its own light and normal textures":
+        "แต่ละวัสดุได้วัสดุธรรมดาที่ใช้เท็กซ์เจอร์สว่างและนอร์มอลของตัวเอง",
+    "Later": "ภายหลัง",
+    "Keeps the KK shaders, so colours can still be changed; Make Atlas in the Tools panel makes the materials for export":
+        "เก็บเชดเดอร์ KK ไว้ เพื่อให้ยังเปลี่ยนสีได้ ปุ่มสร้างแอตลาสในแผงเครื่องมือจะทำวัสดุสำหรับส่งออก",
+    "Body mask": "มาสก์ร่างกาย",
+    "Shown outfit": "ชุดที่แสดง",
+    "The body atlas hides the skin under the shown outfit's clothes": "แอตลาสร่างกายซ่อนผิวใต้เสื้อผ้าของชุดที่แสดง",
+    "The body atlas shows the skin everywhere": "แอตลาสร่างกายแสดงผิวทุกที่",
+    "Every outfit": "ทุกชุด",
+    "As Shown outfit, and a body atlas for each outfit is saved as a picture beside the FBX, to swap in":
+        "เหมือนชุดที่แสดง และบันทึกแอตลาสร่างกายของแต่ละชุดเป็นรูปภาพข้างไฟล์ FBX เพื่อสลับใช้",
     "Run Hook": "เรียกใช้ฮุก",
     "Runs a Hook, such as Rigify, on a Character imported without it":
         "เรียกใช้ฮุก เช่น Rigify กับตัวละครที่นำเข้าโดยไม่ได้ใช้ฮุกนั้น",

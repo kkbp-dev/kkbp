@@ -12,7 +12,7 @@ steps = submodule("pipeline.steps")
 character = submodule("character")
 
 HOOKS = ["Outlines", "Rigify", "Low poly"]
-OPTIONS = {"use_outlines": True, "use_rigify": True, "low_poly": "medium"}
+OPTIONS = {"use_outlines": True, "armature": "rigify", "low_poly": "medium"}
 
 
 @pytest.fixture

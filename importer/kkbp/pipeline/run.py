@@ -8,7 +8,7 @@ from pathlib import Path
 
 import bpy
 
-from .. import editing, mesh_loader, profiles, settings
+from .. import editing, export_ready, mesh_loader, profiles, settings
 from ..bundle import Bundle, BundleError, open_bundle
 from ..character import Character
 from . import hooks as hook_registry
@@ -159,7 +159,10 @@ def _run_hook(ctx, hook: Hook, switched_on: bool) -> HookOutcome:
     if not switched_on:
         return HookOutcome(hook.name, "off", reason="switched off in Preferences")
     if hook.builtin and not hook.switched_on(ctx.options):
-        return HookOutcome(hook.name, "off", reason=f"{hook.switch.name} is off")
+        value = ctx.options[hook.switch.name]
+        return HookOutcome(hook.name, "off", reason=f"{hook.switch.name} is {'off' if value is False else value}")
+    if hook.builtin and hook.name in export_ready.NOT_FOR_FBX_EXPORT and export_ready.for_fbx_export(ctx.options):
+        return HookOutcome(hook.name, "off", reason="the Character is for FBX export")
     mismatch = hook_registry.api_mismatch(hook)
     if mismatch:
         log.warning(f"Hook {hook.name} was skipped: {mismatch}")

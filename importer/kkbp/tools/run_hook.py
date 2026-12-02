@@ -18,8 +18,7 @@ def run_hook(ch, name: str, options: dict | None = None) -> ImportLog:
         raise ValueError(f"there is no registered Hook {name!r}")
     given = dict(options or {})
     if hook.switch is not None and hook.switch.name not in given:
-        given[hook.switch.name] = True if hook.switch.type is bool else next(
-            c for c in hook.switch.choice_ids if c != "off")
+        given[hook.switch.name] = hook.on_value
     resolved = resolve(declared_options(STEPS, registry.registered()), settings.option_defaults(), given)
     log = ImportLog()
     log.source = f"hook {hook.name}"

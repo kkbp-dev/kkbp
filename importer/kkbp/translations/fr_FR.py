@@ -81,9 +81,15 @@ TRANSLATIONS = {
         "Ajoute des cartes 2D d'yeux et de bouche devant le visage, avec les textures d'yeux du personnage. Leur collection est masquée au départ",
     "SFW mode": "Mode SFW",
     "Attempts to cover up some NSFW things": "Tente de masquer certains éléments NSFW",
-    "Use Rigify armature": "Utiliser l'armature Rigify",
-    "Generates a Rigify control rig, suitable for animating in Blender. Without it the Character keeps the FK armature, which is easier to export":
-        "Génère un rig de contrôle Rigify, adapté à l'animation dans Blender. Sans lui, le personnage garde l'armature FK, plus facile à exporter",
+    "Rigify (for Blender)": "Rigify (pour Blender)",
+    "What the Character is for: animating in Blender, or another program":
+        "À quoi sert le personnage : animer dans Blender, ou un autre programme",
+    "A Rigify control rig, for animating in Blender": "Un rig de contrôle Rigify, pour animer dans Blender",
+    "For FBX export": "Pour l'export FBX",
+    "The game's skeleton, named and simplified for another program, with an atlas and an FBX exporter on its Collection":
+        "Le squelette du jeu, renommé et simplifié pour un autre programme, avec un atlas et un exportateur FBX sur sa collection",
+    "FK armature": "Armature FK",
+    "The game's skeleton as a plain armature": "Le squelette du jeu en armature simple",
     "Low poly clothes and hair": "Vêtements et cheveux low poly",
     "Sun": "Soleil",
     "Gives the character a sun lamp of its own, which lights only this character": "Donne au personnage sa propre lampe soleil, qui n'éclaire que ce personnage",
@@ -112,8 +118,12 @@ TRANSLATIONS = {
     "Gives the selected bones' weights to their parents and deletes the bones":
         "Donne les poids des os sélectionnés à leurs parents et supprime ces os",
     "Export Prep": "Préparer l'export",
-    "Readies the Character for another program: bone names, a simpler skeleton, an atlas, and an FBX exporter on its Collection":
-        "Prépare le personnage pour un autre programme : noms des os, squelette simplifié, atlas et exporteur FBX sur sa collection",
+    "Readies a Character imported with the FK armature for another program, in place: bone names, a simpler skeleton, an atlas, and an FBX exporter on its Collection":
+        "Prépare sur place un personnage importé avec l'armature FK pour un autre programme : noms des os, un squelette plus simple, un atlas et un exportateur FBX sur sa collection",
+    "Names and arranges the bones for this program": "Nomme et organise les os pour ce programme",
+    "Make Atlas": "Créer l'atlas",
+    "Makes an Export-ready Character's materials for export: atlases, or a plain material each. The KK shaders are then gone, so colours can no longer be changed with Edit Material":
+        "Prépare les matériaux d'un personnage prêt à exporter : des atlas, ou un matériau simple chacun. Les shaders KK disparaissent alors : les couleurs ne peuvent plus être changées avec Modifier le matériau",
     "Atlas": "Atlas",
     "Largest atlas": "Atlas le plus grand",
     "An object whose atlas would be wider than this gets several atlases. Nothing is scaled down":
@@ -133,7 +143,19 @@ TRANSLATIONS = {
     "As Atlas, with the detail, alpha and colour masks too":
         "Comme Atlas, avec aussi les masques de détail, d'alpha et de couleur",
     "No atlas": "Pas d'atlas",
-    "The textures stay as they are": "Les textures restent telles quelles",
+    "Each material gets a plain material with its own light and normal textures":
+        "Chaque matériau reçoit un matériau simple avec ses propres textures claires et normales",
+    "Later": "Plus tard",
+    "Keeps the KK shaders, so colours can still be changed; Make Atlas in the Tools panel makes the materials for export":
+        "Garde les shaders KK, pour pouvoir encore changer les couleurs ; Créer l'atlas, dans le panneau Outils, prépare les matériaux pour l'export",
+    "Body mask": "Masque du corps",
+    "Shown outfit": "Tenue affichée",
+    "The body atlas hides the skin under the shown outfit's clothes":
+        "L'atlas du corps cache la peau sous les vêtements de la tenue affichée",
+    "The body atlas shows the skin everywhere": "L'atlas du corps montre la peau partout",
+    "Every outfit": "Chaque tenue",
+    "As Shown outfit, and a body atlas for each outfit is saved as a picture beside the FBX, to swap in":
+        "Comme Tenue affichée, et un atlas du corps pour chaque tenue est enregistré en image à côté du FBX, à échanger",
     "Run Hook": "Exécuter un hook",
     "Runs a Hook, such as Rigify, on a Character imported without it":
         "Exécute un hook, comme Rigify, sur un personnage importé sans lui",

@@ -1,13 +1,22 @@
-"""The atlas, in Blender: a copy of the Character whose meshes each use one atlas per texture kind
-(light, dark, normal; with "all_textures" the detail, alpha and colour masks too), or several where
-one would be over the size limit. The layout,
-the UV maths and the painting are kkbp/atlas, which has no bpy; this module reads the images,
-applies the UVs and makes the atlas materials.
+"""The atlas, in Blender, made on the Character itself (ADR 0063): its meshes use one atlas per
+texture kind (light, dark, normal; with "all_textures" the detail, alpha and colour masks too), or
+several where one would be over the size limit. The layout, the UV maths and the painting are
+kkbp/atlas, which has no bpy; this module reads the images, applies the UVs and makes the atlas
+materials.
+
+One atlas is made per Outfit and Part type: the body alone, each Outfit's clothes, each Outfit's
+alternates and each Outfit's hair, whether they are one object or several (Separate meshes). Every
+other Part gets its own. With "none" there is no atlas: each material gets a plain material of its
+own, from its own pictures.
 
 An atlas material is a plain Principled BSDF with the light atlas as its colour and alpha and the
 normal atlas as its normal map (ADR 0050): Blender's FBX exporter only finds the textures
 of such a material, and embeds them. The other atlases are files in the folder only. The materials
-of one atlas with the same render method become one material, and the copy has no outlines."""
+of one atlas with the same render method become one material.
+
+The body's alpha mask hides the skin under the shown Outfit's clothes (ADR 0055). `body_mask` folds
+in the shown Outfit's ("shown"), none ("none"), or the shown Outfit's and, saved beside it, a light
+atlas with each Outfit's ("every")."""
 
 from __future__ import annotations
 
@@ -17,13 +26,15 @@ from pathlib import Path
 import bpy
 
 from ... import templates
-from ...character import ID, KEY
-from ...collection_colors import color
+from ...character import ID, KEY, OUTFIT, ROLE
+from ...outfit_textures import TEXTURES
+from .common import OUTLINE, tidy_slots
 
 # The texture slots each atlas mode makes an atlas of.
 WITHOUT_EYESHADOW = {"main.light": "main.light_no_eyeshadow", "main.dark": "main.dark_no_eyeshadow"}
 SLOTS = {"atlas": ("main.light", "main.dark", "normal"),
          "skip_eyes": ("main.light", "main.dark", "normal"),
+         "none": ("main.light", "main.dark", "normal"),
          "all_textures": ("main.light", "main.dark", "normal", "detail_normal", "alpha_mask", "color_mask",
                           "detail_mask")}
 EYES = ("eye_l", "eye_r")  # "skip_eyes" leaves these with their own textures, so the eyes can still move
@@ -33,24 +44,39 @@ SHOWN = ("main.light", "normal")
 NORMALS = ("normal", "detail_normal")
 FLAT_NORMAL = (128, 128, 255, 255)  # what a material without a normal map gets in a normal atlas
 ATLAS_OF = "kkbp_atlas_of"  # on an atlas material: the bundle Ids of the materials it stands in for, one a line
-OUTLINE = "kkbp_outline"  # what the Outlines Hook tags its outline materials with
+# The Part Roles whose Parts share an atlas per Outfit, and what the atlas is called when they are several.
+BY_OUTFIT = {"outfit": "Outfit", "alt_outfit": "Alts", "hair": "Hair"}
+MASK = "alpha_mask"  # the slot of the Body Textures' mask that hides the skin under the clothes
 
 
-def build(ch, mode: str, folder: Path, log, max_side: int | None = None):
-    """The atlas copy of the Character in a "<name> export" Collection; returns the Collection. An
-    object whose atlas would be wider than `max_side` pixels gets several atlases.
+def build(ch, mode: str, folder: Path, log, max_side: int | None = None, body_mask: str = "shown"):
+    """Makes the Character's materials for export, in place: atlases, or with "none" a plain material
+    each. An atlas wider than `max_side` pixels is split into several.
     Pillow is required to import, so it is there; it is imported here, not when the add-on loads,
     because the add-on must load without it to offer installing it."""
     folder.mkdir(parents=True, exist_ok=True)
-    collection = color(bpy.data.collections.new(f"{ch.name} export"), "atlas")
-    bpy.context.scene.collection.children.link(collection)
-    copies = _copy(ch, collection)
-    for obj in [o for o in copies if o.type == "MESH"]:
-        for modifier in [m for m in obj.modifiers if m.type == "SOLIDIFY"]:  # the outlines
-            obj.modifiers.remove(modifier)
-        _atlas_object(ch, obj, mode, folder, log, max_side)
-        _tidy_slots(obj)
-    return collection
+    meshes = [o for o in ch.parts() if o.type == "MESH" and o.get(ROLE) != "low_poly"]
+    if mode == "skip_eyes":
+        for obj in meshes:
+            _simple_eyes(obj)
+    groups = {}  # key -> (label, [object, ...], [material, ...])
+    for obj in meshes:
+        if not obj.data.uv_layers:
+            log(f"{obj.name} has no UV map, so its materials are left as they are")
+            continue
+        for mat in _atlased(obj):
+            key = mat if mode == "none" else _group_key(obj)
+            _, objects, materials = groups.setdefault(key, (None, [], []))
+            if obj not in objects:
+                objects.append(obj)
+            if mat not in materials:
+                materials.append(mat)
+    for key, (_, objects, materials) in groups.items():
+        _atlas_group(ch, _label(key, objects), objects, materials, mode, folder, log, max_side, body_mask)
+    for obj in meshes:
+        tidy_slots(obj)
+    if mode == "none":
+        log(f"{len(groups)} materials made plain, each with its own pictures")
 
 
 def sources(material) -> list[str]:
@@ -58,92 +84,97 @@ def sources(material) -> list[str]:
     return material.get(ATLAS_OF, "").split("\n")
 
 
-def _tidy_slots(obj):
-    """Drops the outline materials' slots and gives each material one slot, moving the faces with
-    them. Only the outlines' Solidify modifier used the outline slots."""
-    mesh = obj.data
-    old = [s.material for s in obj.material_slots]
-    kept = list(dict.fromkeys(m for m in old if m is None or not m.get(OUTLINE)))
-    if kept == old:
-        return
-    index = [kept.index(m) if m in kept else 0 for m in old]
-    faces = [0] * len(mesh.polygons)
-    mesh.polygons.foreach_get("material_index", faces)
-    mesh.materials.clear()
-    for material in kept:
-        mesh.materials.append(material)
-    mesh.polygons.foreach_set("material_index", [index[min(i, len(index) - 1)] for i in faces])
-
-
-def _copy(ch, collection):
-    """Copies of the Character's armature and meshes, using each other as the originals did. The Low
-    poly Hook's copies are left out: the atlas copy is the Character as another program gets it."""
-    originals = [ch.armature] + [o for o in ch.parts() if o.type == "MESH" and o.get("kkbp_role") != "low_poly"]
-    copies = {}
-    for obj in originals:
-        copy = obj.copy()
-        copy.data = obj.data.copy()
-        for prop in (KEY, "kkbp_role", "kkbp_outfit"):  # the copy isn't a Part of the Character
-            copy.pop(prop, None)
-        collection.objects.link(copy)
-        copies[obj] = copy
-    for obj, copy in copies.items():
-        if obj.parent in copies:
-            copy.parent = copies[obj.parent]
-        for modifier in copy.modifiers:
-            if modifier.type == "ARMATURE" and modifier.object in copies:
-                modifier.object = copies[modifier.object]
-    return list(copies.values())
-
-
-def _atlas_object(ch, obj, mode, folder, log, max_side=None):
-    from ... import atlas
-
+def _atlased(obj) -> list:
+    """The object's materials an atlas takes: those with a light texture."""
     materials = [s.material for s in obj.material_slots
                  if s.material is not None and s.material.get(templates.TEMPLATE) and not s.material.get(OUTLINE)
                  and "main.light" in templates.template_of(s.material).textures]
-    materials = [m for m in dict.fromkeys(materials) if _image(m, "main.light") is not None]
-    if mode == "skip_eyes":
-        eyes = [m for m in materials if m.get("kkbp_role") in EYES]
-        materials = [m for m in materials if m not in eyes]
-        for slot in obj.material_slots:
-            if slot.material in eyes:  # their own texture, in a material the FBX exporter reads too
-                own = {"main.light": _image(slot.material, "main.light")}
-                slot.material = _simple_material(f"{slot.material.name} Simple", own, [slot.material])
-    if not materials:
-        return
-    uv = obj.data.uv_layers.get(UV_MAP) or obj.data.uv_layers.active
-    loops = {m: [] for m in materials}
-    for poly in obj.data.polygons:
-        mat = obj.material_slots[poly.material_index].material
-        if mat in loops:
-            loops[mat].extend(poly.loop_indices)
+    return [m for m in dict.fromkeys(materials) if _image(m, "main.light") is not None]
+
+
+def _group_key(obj):
+    role = obj.get(ROLE)
+    if role in BY_OUTFIT and obj.get(OUTFIT) is not None:
+        return (role, obj[OUTFIT])
+    return ("object", obj.name)
+
+
+def _label(key, objects) -> str:
+    if isinstance(key, bpy.types.Material):
+        return _safe(key.name)
+    if len(objects) == 1:
+        return _safe(objects[0].name)
+    role, outfit = key
+    return f"{BY_OUTFIT[role]} {outfit:02d}"
+
+
+def _simple_eyes(obj):
+    """"Atlas without the eyes": each eye gets a plain material with its own light texture, which the
+    FBX exporter reads too."""
+    for slot in obj.material_slots:
+        mat = slot.material
+        if mat is not None and mat.get(ROLE) in EYES and mat.get(templates.TEMPLATE) and _image(mat, "main.light"):
+            slot.material = _simple_material(f"{mat.name} Simple", {"main.light": _image(mat, "main.light")}, [mat])
+
+
+def _mask_materials(materials) -> set:
+    """The materials whose alpha mask is the Body Textures' one, which follows the shown Outfit: those
+    that store each Outfit's, or with one Outfit, the body's."""
+    stored = {m for m in materials if MASK in (m.get(TEXTURES) or {}).get("slots", {})}
+    return stored or {m for m in materials if m.get(ROLE) == "body"}
+
+
+def _outfit_masks(mat) -> dict[int, object]:
+    """Outfit -> the alpha mask image it puts in `mat`, for a material that stores them."""
+    by_outfit = (mat.get(TEXTURES) or {}).get("slots", {}).get(MASK, {})
+    return {int(n): entry.get("image") for n, entry in by_outfit.items()}
+
+
+def _pictures(group, slot, alpha):
+    """The pictures for one atlas of `slot`, with `alpha` (material name -> mask picture) folded into
+    the light and dark ones."""
+    from ... import atlas
+
+    pictures = {}
+    for mat in group:
+        image = _image(mat, slot)
+        picture = _pil(image) if image is not None else None
+        if picture is not None and slot in ("main.light", "main.dark") and alpha.get(mat.name) is not None \
+                and _keeps_alpha(mat):
+            inverted = templates.template_of(mat).inverted_masks is not None
+            picture = atlas.apply_alpha_mask(picture, alpha[mat.name], inverted)
+        blank = FLAT_NORMAL if slot in NORMALS else (0, 0, 0, 0)
+        pictures[mat.name] = picture if picture is not None else blank
+    return pictures
+
+
+def _atlas_group(ch, label, objects, materials, mode, folder, log, max_side, body_mask):
+    from ... import atlas
+
+    loops = {(obj, m): [] for obj in objects for m in materials}
+    for obj in objects:
+        for poly in obj.data.polygons:
+            mat = obj.material_slots[poly.material_index].material
+            if (obj, mat) in loops:
+                loops[(obj, mat)].extend(poly.loop_indices)
+    uvs = {obj: obj.data.uv_layers.get(UV_MAP) or obj.data.uv_layers.active for obj in objects}
     pieces = []
     for mat in materials:
-        coords = [uv.data[i].uv for i in loops[mat]]
+        coords = [uvs[obj].data[i].uv for obj in objects for i in loops[(obj, mat)]]
         max_uv = (max((c.x for c in coords), default=1.0), max((c.y for c in coords), default=1.0))
         pieces.append(atlas.Piece(mat.name, tuple(_image(mat, "main.light").size), max_uv))
     layouts = atlas.plan_split(pieces, max_side=max_side)
-    alpha = {m.name: _pil(_image(m, "alpha_mask")) for m in materials}
-    alpha = {k: v for k, v in alpha.items() if v is not None}
+    masked = _mask_materials(materials)
+    alpha = {m.name: _pil(_image(m, MASK)) for m in materials if body_mask != "none" or m not in masked}
     for number, layout in enumerate(layouts, 1):
         group = [m for m in materials if m.name in layout.pieces]
-        label = f"{_safe(obj.name)} {number}" if len(layouts) > 1 else _safe(obj.name)
+        name = f"{label} {number}" if len(layouts) > 1 else label
         atlas_images = {}
         for slot in SLOTS[mode]:
-            pictures = {}
-            for mat in group:
-                image = _image(mat, slot)
-                picture = _pil(image) if image is not None else None
-                if picture is not None and slot in ("main.light", "main.dark") and mat.name in alpha \
-                        and _keeps_alpha(mat):
-                    inverted = templates.template_of(mat).inverted_masks is not None
-                    picture = atlas.apply_alpha_mask(picture, alpha[mat.name], inverted)
-                blank = FLAT_NORMAL if slot in NORMALS else (0, 0, 0, 0)
-                pictures[mat.name] = picture if picture is not None else blank
+            pictures = _pictures(group, slot, alpha)
             if all(isinstance(p, tuple) for p in pictures.values()):
                 continue
-            path = folder / f"{label} {slot}.png"
+            path = folder / f"{name} {slot}.png"
             atlas.compose(layout, pictures).save(path)
             if slot not in SHOWN:
                 continue
@@ -153,28 +184,51 @@ def _atlas_object(ch, obj, mode, folder, log, max_side=None):
             image.pack()
             image[KEY] = ch.key
             atlas_images[slot] = image
-        for mat in group:
-            for i in loops[mat]:
-                u, v = uv.data[i].uv
-                uv.data[i].uv = atlas.remap(layout, mat.name, u, v)
+        if body_mask == "every":
+            _every_outfit(layout, group, masked, alpha, folder, name)
+        for obj in objects:
+            uv = uvs[obj]
+            for mat in group:
+                for i in loops[(obj, mat)]:
+                    u, v = uv.data[i].uv
+                    uv.data[i].uv = atlas.remap(layout, mat.name, u, v)
         # One material per render method: the materials of one atlas differ in nothing else.
         merged = {}
         for method in dict.fromkeys(m.surface_render_method for m in group):
-            name = f"{label} Atlas" + (" Blended" if method == "BLENDED" else "")
-            merged[method] = _simple_material(name, atlas_images, [m for m in group if m.surface_render_method == method])
-        for slot in obj.material_slots:
-            if slot.material in group:
-                slot.material = merged[slot.material.surface_render_method]
+            title = f"{name} Simple" if mode == "none" else f"{name} Atlas" + (" Blended" if method == "BLENDED" else "")
+            merged[method] = _simple_material(title, atlas_images, [m for m in group if m.surface_render_method == method])
+        for obj in objects:
+            for slot in obj.material_slots:
+                if slot.material in group:
+                    slot.material = merged[slot.material.surface_render_method]
+    if mode == "none":
+        return
     sizes = ", ".join(f"{l.size[0]} x {l.size[1]}" for l in layouts)
     if len(layouts) == 1:
-        log(f"{obj.name}: {len(materials)} materials in one atlas of {sizes}")
+        log(f"{label}: {len(materials)} materials in one atlas of {sizes}")
     else:
-        log(f"{obj.name}: {len(materials)} materials in {len(layouts)} atlases ({sizes}), split to stay within "
+        log(f"{label}: {len(materials)} materials in {len(layouts)} atlases ({sizes}), split to stay within "
             f"{max_side} px")
     for layout in layouts:
         if max_side is not None and layout.size[0] > max_side:
-            log(f"{obj.name}: {next(iter(layout.pieces))} alone is {layout.size[0]} px, over the {max_side} px "
+            log(f"{label}: {next(iter(layout.pieces))} alone is {layout.size[0]} px, over the {max_side} px "
                 f"limit; it isn't scaled down, so its atlas is that size")
+
+
+def _every_outfit(layout, group, masked, alpha, folder, name):
+    """With "every": a light atlas for each Outfit, with that Outfit's alpha mask in the body's
+    materials, saved as `<name> main.light (Outfit NN).png` to swap in another program."""
+    from ... import atlas
+
+    stored = {m: _outfit_masks(m) for m in group if m in masked}
+    outfits = sorted({n for masks in stored.values() for n in masks})
+    if len(outfits) < 2:
+        return
+    for outfit in outfits:
+        own = dict(alpha)
+        for mat, masks in stored.items():
+            own[mat.name] = _pil(masks.get(outfit))
+        atlas.compose(layout, _pictures(group, "main.light", own)).save(folder / f"{name} main.light (Outfit {outfit:02d}).png")
 
 
 def _simple_material(name, images, originals):

@@ -19,9 +19,12 @@ def preferences():
 
 
 def option_defaults() -> dict:
-    """The Import Option defaults set in Preferences, by name."""
+    """The Import Option defaults set in Preferences, by name. Defaults saved with the old
+    `use_rigify` switch give the Armature choice."""
+    from .export_ready import migrate_defaults
+
     prefs = preferences()
-    return prefs.option_defaults() if prefs is not None and hasattr(prefs, "option_defaults") else {}
+    return migrate_defaults(prefs.option_defaults()) if prefs is not None and hasattr(prefs, "option_defaults") else {}
 
 
 def hooks_folder() -> str | None:

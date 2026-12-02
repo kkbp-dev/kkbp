@@ -19,6 +19,7 @@ SIMPLIFY = {
     "simple": ("helper",),
     "none": (),
 }
+OUTLINE = "kkbp_outline"  # what the Outlines Hook tags its outline materials with
 EYELINE_NUDGE = 0.0001  # metres forward, so the eyeline's UVs don't fight the face's in an FBX
 
 
@@ -75,6 +76,47 @@ def hide_eye_uv_warps(ch):
         for modifier in obj.modifiers:
             if modifier.type == "UV_WARP":
                 modifier.show_viewport = False
+
+
+def remove_outlines(ch):
+    """Takes the outlines off: their Solidify modifiers and the outline materials' slots."""
+    for obj in [o for o in ch.parts() if o.type == "MESH"]:
+        for modifier in [m for m in obj.modifiers if m.type == "SOLIDIFY"]:
+            obj.modifiers.remove(modifier)
+        tidy_slots(obj)
+
+
+def tidy_slots(obj):
+    """Drops the outline materials' slots and gives each material one slot, moving the faces with
+    them. Only the outlines' Solidify modifier used the outline slots."""
+    mesh = obj.data
+    old = [s.material for s in obj.material_slots]
+    kept = list(dict.fromkeys(m for m in old if m is None or not m.get(OUTLINE)))
+    if kept == old:
+        return
+    index = [kept.index(m) if m in kept else 0 for m in old]
+    faces = [0] * len(mesh.polygons)
+    mesh.polygons.foreach_get("material_index", faces)
+    mesh.materials.clear()
+    for material in kept:
+        mesh.materials.append(material)
+    mesh.polygons.foreach_set("material_index", [index[min(i, len(index) - 1)] for i in faces])
+
+
+def remove_low_poly(ch) -> int:
+    """Removes the Low poly Hook's copies, which another program doesn't need, with their emptied
+    Collections. Returns how many."""
+    copies = ch.parts("low_poly")
+    collections = {c for o in copies for c in o.users_collection}
+    for obj in copies:
+        mesh = obj.data
+        bpy.data.objects.remove(obj)
+        if mesh.users == 0:
+            bpy.data.meshes.remove(mesh)
+    for collection in collections:
+        if not collection.all_objects:
+            bpy.data.collections.remove(collection)
+    return len(copies)
 
 
 def reparent(armature, parents: dict[str, str | None]):
