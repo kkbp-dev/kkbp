@@ -21,6 +21,7 @@ STEPS: list[Step] = [
     Step(mesh.add_tear_controls),
     Step(gag.combine_gag_keys),
     Step(mesh.order_material_slots),
+    Step(mesh.draw_eye_whites_before_eyes, games=["KK", "KKS"]),
     Step(mesh.order_shape_keys),
     Step(mesh.record_face_keys),
     Step(mesh.link_expression_keys),
