@@ -47,6 +47,14 @@ class BundleMissingError(CharacterError):
         super().__init__(f"{character_name}'s Export Bundle is no longer at {path}")
 
 
+def _overridden(ids) -> set[int]:
+    """The pointers of the linked IDs that a library override in this file stands in for. Linking a
+    Character and overriding it leaves both in bpy.data with the same Key; only the override is the
+    Character in this file."""
+    return {i.override_library.reference.as_pointer() for i in ids
+            if i.override_library is not None and i.override_library.reference is not None}
+
+
 class Character:
     """One imported Character, identified by its Character Key."""
 
@@ -126,7 +134,9 @@ class Character:
     # --- Parts ------------------------------------------------------------------------
 
     def _objects(self):
-        return [o for o in bpy.data.objects if o.get(KEY) == self.key and o.users_collection]
+        hidden = _overridden(bpy.data.objects)
+        return [o for o in bpy.data.objects
+                if o.get(KEY) == self.key and o.users_collection and o.as_pointer() not in hidden]
 
     def parts(self, roles=None, outfit: int | None = None) -> list:
         """This Character's Parts, optionally only those with one of `roles` or of Outfit `outfit`."""
@@ -208,7 +218,9 @@ class Character:
     def collection(self):
         """The Collection the import made for this Character, or None. It is there for tidiness;
         it doesn't decide which objects are Parts."""
-        return next((c for c in bpy.data.collections if c.get(KEY) == self.key and SUB_COLLECTION not in c), None)
+        hidden = _overridden(bpy.data.collections)
+        return next((c for c in bpy.data.collections
+                     if c.get(KEY) == self.key and SUB_COLLECTION not in c and c.as_pointer() not in hidden), None)
 
     def add_collection(self, parent):
         """Makes this Character's Collection, named after it, inside `parent`."""

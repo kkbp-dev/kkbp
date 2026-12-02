@@ -6,14 +6,19 @@ from __future__ import annotations
 import bpy
 
 from ..builtin.rigify import names
-from ..character import Character
+from ..character import Character, CharacterError
 from ..tools import face
 from ..translations import CONTEXT
 
 
 def _rig(context):
+    """The active Character's face rig, or None. A Character with two rigs gets no Face panel: a
+    poll that raises prints its error on every redraw."""
     ch = Character.of(context.active_object) if context.active_object is not None else None
-    rig = ch.rig if ch is not None else None
+    try:
+        rig = ch.rig if ch is not None else None
+    except CharacterError:
+        return None
     return rig if face.data(rig) else None
 
 
