@@ -121,6 +121,16 @@ Run the importer's host tests and pytest only on `importer/.venv/bin/python` (Bl
   3. Run `blender --command extension install-file --repo user_default --enable <zip>`, then restart Blender. The profile copy is in `~/.config/blender/5.2/extensions/user_default/kkbp`.
 - **A release:** set the date with `scripts/set-version.sh` (today by default; it writes `VERSION` and the manifest's unpadded copy, ADR 0060), re-record the snapshots, package both (`scripts/package-importer.sh`, `scripts/package-exporters.sh`), deploy, and tag `v<YYYY.MM.DD>`. At most one release a day.
 
+## Releases
+
+A release ships the importer and the exporters together as KKBP `<YYYY.MM.DD>` (ADR 0060), at most one a day. The user decides when to release, merges the release PR and publishes the release; everything below stays private until then.
+
+1. **Scope:** list the PRs merged into `main` since the last tag (`git log --first-parent --merges v<last>..origin/main`) and show the list to the user. Release from `main` only, with every PR meant for this release merged.
+2. **Version PR:** on `release/<YYYY.MM.DD>`, branched from `origin/main`, run `scripts/set-version.sh`, then `python3 importer/tests/harness/run.py core --update` and `hooks --update`. The six snapshots should change only in their `importer` version; any other change means `main` isn't green, so stop and report it. Run `importer/tests/host/test_kkbp_version.py`. Make one commit and a PR, both titled `KKBP <YYYY.MM.DD>`; the PR names the PRs it brings and what was tested.
+3. **Package** from the release branch: `scripts/package-importer.sh` and `scripts/package-exporters.sh` build `importer/dist/kkbp-<date>.zip` and `kkbp-exporters-<date>.zip`. Check that the importer zip's manifest reads the unpadded version.
+4. **Draft release:** `gh release create v<date> --draft --target main --title "KKBP <date>" --notes-file <notes> <both zips>`. For the notes, copy "Install" from the previous release with the date changed. Under "What's new", add one bullet per user-visible change, in the user's terms, ending with `(#N)`; say when Characters need re-exporting, and leave out test-only and internal changes.
+5. **Hand over:** give the user the PR and draft links. Nothing else merges into `main` between the release PR and publishing, so the tag lands on the commit the zips were built from.
+
 ## The machine
 
 The computer this repository is developed on. On another computer, follow "First-time setup" and adapt the paths below.
