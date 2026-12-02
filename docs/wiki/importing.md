@@ -26,11 +26,13 @@ The options apply to the next import, so set them before clicking the button. In
 | Use outlines | on | Gives the body, hair and clothes an outline | [Shaders](shaders.md#outlines) |
 | Face cards | off | Adds 2D eye and mouth cards in front of the face, in a hidden collection | [Expressions](expressions.md#face-cards) |
 | SFW mode | off | Attempts to cover up some NSFW things | [Outfits](outfits.md#sfw-mode) |
-| Use Rigify armature | on | Generates a Rigify control rig for posing and animating in Blender. Off, the character keeps the plain armature, which is easier to export | [The rig](rig.md) |
+| Armature | Rigify (for Blender) | **Rigify (for Blender)** generates a Rigify control rig for posing and animating in Blender. **For FBX export** readies the character for another program as it imports, and shows Export Prep's options below it. **FK armature** keeps the game's skeleton as a plain armature | [The rig](rig.md), [Export Prep](export-prep.md) |
 | Separate eyes | off | Moves the eyes and eyebrows into their own objects, so they can show through the hair with the compositor | [Expressions](expressions.md#separate-eyes) |
 | Low poly clothes and hair | Off | Adds a copy of each outfit's clothes and hair with fewer faces and no outline, in a hidden collection, for smoother playback. Light keeps half the faces, Medium a quarter, Strong a tenth | [Outfits](outfits.md#low-poly-clothes-and-hair) |
 | Sun | off | Gives the character a sun lamp of its own, strength 2, which lights only this character (light linking, in Eevee and Cycles) | |
 | Delete default scene | on | Deletes the startup file's cube, camera and light, if the file holds nothing else but imported characters | |
+
+With Armature set to For FBX export, Convert shaders, Use outlines and Low poly clothes and hair don't apply, and the panel hides them.
 
 Your own [Hooks](hooks.md) can add options to this list.
 
@@ -40,7 +42,7 @@ Your own [Hooks](hooks.md) can add options to this list.
 |---|---|
 | Pose and animate in Blender | The defaults |
 | Render in Cycles | Convert shaders: Cycles (toon) or Cycles (classic). Outlines are left out for these |
-| Send the character to VRM, VRChat or Unreal | Use Rigify armature off, then [Export Prep](export-prep.md) |
+| Send the character to Unity, VRM, VRChat or Unreal | Armature: For FBX export ([Export Prep](export-prep.md)) |
 | Hide or swap single pieces of clothing | Separate meshes: Separate all clothing |
 | Share the file or show your screen | SFW mode on |
 | Play animations smoothly on a slow computer | Low poly clothes and hair: Medium, then show the `Low poly` collections instead of the outfits |

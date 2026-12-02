@@ -61,9 +61,9 @@ def find_kkbp():
 
 ### Order and switching
 
-- Built-in Hooks run first, in a fixed order: shader conversion → separate meshes → outlines → face cards → SFW → Rigify → separate eyes → delete default scene.
+- Built-in Hooks run first, in a fixed order: shader conversion → separate meshes → outlines → face cards → SFW → Rigify → separate eyes → Export Prep → low poly → sun → delete default scene.
 - User Hooks run after them, in a list in Preferences that the user can reorder and switch on or off.
-- Each built-in Hook gets one automatic on/off Import Option (`use_rigify`, `use_outlines`, `sfw_mode`). The pipeline checks the switch, so Hooks don't return early themselves.
+- Each built-in Hook gets one automatic on/off Import Option (`use_outlines`, `sfw_mode`). The pipeline checks the switch, so Hooks don't return early themselves. Rigify and Export Prep share one choice, `armature`, each on for its own value (`switch_on`); the panel lists it once (ADR 0063).
 - The shader variants are one "convert shaders" Hook with a choice option.
 
 ### Hooks folder
@@ -99,7 +99,7 @@ def find_kkbp():
 
 ## Import Options
 
-- Each Step or Hook declares its own options, for example `use_rigify: bool = True`.
+- Each Step or Hook declares its own options, for example `use_outlines: bool = True`.
 - That one declaration produces the panel control, the Preferences default and `ctx.options.<name>`.
 - Types: bool, int, float, choice and text. Each has a default, a label and an optional description.
 - Defaults live in Preferences. Current values live on the scene, so a `.blend` remembers how it was imported.
