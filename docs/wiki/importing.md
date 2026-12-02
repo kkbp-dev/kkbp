@@ -70,7 +70,7 @@ Each character gets a collection named after it, and the collections inside it a
 | Orange | An outfit's variations (`Alts 00`, …) |
 | Yellow | An outfit's low poly copy (`Low poly 00`, …) |
 | Pink | The tears and gag eyes, the separated eyes and eyebrows, the face cards |
-| Red | `Junk`: the rig's widgets, its metarig and the face board's labels. Leave it alone |
+| Red | `Junk`: the rig's widgets and its metarig. Leave it alone |
 | Brown | Export Prep's atlas copy |
 
 The character's collection is also an asset, tagged with its game, with the card's picture as its thumbnail. Save the file inside a folder that Blender lists as an asset library (Preferences > File Paths > Asset Libraries), and the character shows in the Asset Browser of every file, ready to drag in. With [Bulk Import](#bulk-import), a folder of cards becomes a library of characters this way.

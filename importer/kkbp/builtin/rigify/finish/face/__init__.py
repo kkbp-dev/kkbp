@@ -54,7 +54,7 @@ def face_rig(build):
     resolved = presets.resolve(keys, reach, set(raw))
     controls_ = [b.name for b in build.rig.data.bones
                  if b.collections.get(names.EMOTIONS_LAYER)
-                 and b.name not in (names.FACE_BOARD_BONE, names.FACE_PROPERTIES_BONE)]
+                 and b.name not in (names.FACE_BOARD_BONE, names.FACE_BOARD_LABELS_BONE, names.FACE_PROPERTIES_BONE)]
     build.rig[names.FACE_DATA_PROPERTY] = json.dumps(
         {"presets": {p: r["ops"] for p, r in resolved.items()}, "expect": {p: r["expect"] for p, r in resolved.items()},
          "panel": panel, "controls": controls_ + [names.EYE_TARGET_BONE, names.LEFT_EYE_TARGET_BONE,

@@ -8,10 +8,10 @@
 - Sliders: the other eye, brow and open-mouth keys, the gag eyes (how much, and which gag) and the
   tears.
 
-The board's frame can't be selected; only its knobs and sliders move. Labels are text objects
-parented to the frame, in their own Collection, hidden in renders. Nothing on the board draws a
-relationship line: each control hangs from a pivot (face/__init__.py), and each label sits on the
-frame bone's tail.
+The board's frame can't be selected; only its knobs and sliders move. The labels are one mesh of
+text, the custom shape of a bone of their own in the board's bone collection, so they show and hide
+with it and with no driver (issue #11). Nothing on the board draws a relationship line: each
+control, and the label bone, hangs from a pivot (face/__init__.py).
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ from .....editing import editing
 from .....steps import gag
 from ... import names
 from . import controls, shapes
-from .terms import Term, axis, channel, driver, prop
+from .terms import Term, axis, channel, driver
 
 HEAD = names.ORIGINAL_BONE_PREFIX + names.HEAD_BONE
 SLIDE = 0.03  # a slider's travel
@@ -34,9 +34,9 @@ ROW, COLUMN, LABEL = 0.0115, 0.088, 0.04
 TEXT = 0.0052
 LOOK_GAIN = (0.07, 0.05)  # how far the look joystick moves the eye target, sideways and up
 FRAME_COLOR = (0.55, 0.55, 0.6)
+LABEL_COLOR = (0.9, 0.9, 0.92)
 COLORS = {"eyes": (0.95, 0.75, 0.2), "brows": (0.45, 0.8, 1.0), "mouth": (1.0, 0.45, 0.55),
           "mood": (0.6, 1.0, 0.55)}
-LABELS = "Face board labels {name}"
 GAG_TYPE = "gag type"
 # grid id, title, half size, colour, {direction: (Face Key Role, label)}
 GRIDS = (
@@ -103,6 +103,8 @@ def build(build, keys, eyes, terms, log) -> dict:
     with editing(rig, "EDIT"):
         edit = rig.data.edit_bones
         shapes.new_bone(edit, names.FACE_BOARD_BONE, (x0, y, top - height), parent=HEAD, length=0.02)
+        shapes.new_bone(edit, names.FACE_BOARD_LABELS_BONE, (x0, y, top - height), parent=names.FACE_BOARD_BONE,
+                        length=0.02)
         gx = x0 + 0.006
         for gid, _, half, _, _ in GRIDS:
             centre = Vector((gx + half + 0.008, y - 0.001, top - 0.022 - biggest))
@@ -122,8 +124,11 @@ def build(build, keys, eyes, terms, log) -> dict:
     rig.data.bones[names.FACE_BOARD_BONE].hide_select = True  # scenery: only its knobs and sliders move
     shapes.lock(rig.pose.bones[names.FACE_BOARD_BONE])
     shapes.put(rig, names.FACE_BOARD_BONE, names.EMOTIONS_LAYER)
+    rig.data.bones[names.FACE_BOARD_LABELS_BONE].hide_select = True
+    shapes.lock(rig.pose.bones[names.FACE_BOARD_LABELS_BONE])
+    shapes.put(rig, names.FACE_BOARD_LABELS_BONE, names.EMOTIONS_LAYER)
 
-    labels = _Labels(build, rig)
+    labels = _Labels()
     reach = {}
     rest = rig.data.bones[names.FACE_BOARD_BONE].matrix_local.inverted()
     frame = [shapes.rect(-0.002, -0.002, width, height)]
@@ -183,6 +188,9 @@ def build(build, keys, eyes, terms, log) -> dict:
         labels.add(title, Vector((x0 + 0.006 + ci * COLUMN, y - 0.0015, top - grid_height - 0.006)), size=0.0055)
     labels.add("FACE", Vector((x0 + width - 0.004, y - 0.0015, top + 0.007)), size=0.0072, align="RIGHT")
     shapes.widget(build, rig, names.FACE_BOARD_BONE, shapes.combine(*frame), color=FRAME_COLOR, wire=1.0)
+    shapes.mesh_widget(build, rig, names.FACE_BOARD_LABELS_BONE,
+                       labels.mesh(rig.data.bones[names.FACE_BOARD_LABELS_BONE].matrix_local.inverted()),
+                       color=LABEL_COLOR, wire=1.0)
     log.info(f"The face board has {len(GRIDS)} grids and {sum(1 for s in sliders if s[0])} sliders")
     return reach
 
@@ -257,33 +265,41 @@ def _gag_type(rig, bone, selection, count):
 
 
 class _Labels:
-    def __init__(self, build, rig):
-        ch = build.character
-        name = LABELS.format(name=ch.name)
-        # in Junk, which stays in the view layer while the widgets inside it are excluded (_tidy)
-        self.collection = next((c for c in build.widgets.children if c.name == name), None)
-        if self.collection is None:
-            self.collection = bpy.data.collections.new(name)
-            build.widgets.children.link(self.collection)
-        self.rig, self.count = rig, 0
+    """The board's labels, gathered and then made into one mesh of text."""
+
+    def __init__(self):
+        self.texts = []  # (text, where, size, align)
 
     def add(self, text, world, size=TEXT, align="LEFT"):
-        self.count += 1
-        curve = bpy.data.curves.new(f"Face board label {self.count}", "FONT")
-        curve.body, curve.size, curve.align_x, curve.align_y = text, size, align, "CENTER"
-        obj = bpy.data.objects.new(f"Face board label {self.count}", curve)
-        self.collection.objects.link(obj)
-        obj.parent, obj.parent_type, obj.parent_bone = self.rig, "BONE", names.FACE_BOARD_BONE
-        obj.hide_select = True
-        obj.hide_render = True
-        obj.show_in_front = True
-        # hidden with the board's bone collection
-        driver(obj, "hide_viewport", "not shown",
-               [("shown", prop(self.rig, f'data.collections_all["{names.EMOTIONS_LAYER}"].is_visible'))])
-        # The object sits on the frame bone's tail, where its relationship line goes, so the line has
-        # no length; the text moves to its place by its own offset (in the text's plane: x across, y up).
-        anchor = self.rig.matrix_world @ self.rig.data.bones[names.FACE_BOARD_BONE].tail_local
-        curve.offset_x, curve.offset_y = world.x - anchor.x, world.z - anchor.z
+        """A label at `world` in the rig's space, in the board's plane (x across, z up, facing -Y)."""
+        self.texts.append((text, world.copy(), size, align))
+
+    def mesh(self, to_bone):
+        """One mesh of every label's text, in the space `to_bone` takes the rig's space to. Each label
+        is a text object for a moment, so Blender lays out its letters, then becomes faces."""
+        scene = bpy.context.scene
+        verts, faces = [], []
+        made = []
+        for i, (text, world, size, align) in enumerate(self.texts):
+            curve = bpy.data.curves.new(f"Face board label {i}", "FONT")
+            curve.body, curve.size, curve.align_x, curve.align_y = text, size, align, "CENTER"
+            obj = bpy.data.objects.new(curve.name, curve)
+            obj.matrix_world = Matrix.Translation(world) @ Matrix.Rotation(math.radians(90), 4, "X")
+            scene.collection.objects.link(obj)
+            made.append((obj, curve))
         bpy.context.view_layer.update()
-        obj.matrix_world = Matrix.Translation(anchor) @ Matrix.Rotation(math.radians(90), 4, "X")
-        return obj
+        depsgraph = bpy.context.evaluated_depsgraph_get()
+        for obj, _ in made:
+            evaluated = obj.evaluated_get(depsgraph)
+            mesh = evaluated.to_mesh()
+            matrix = to_bone @ obj.matrix_world
+            base = len(verts)
+            verts.extend(matrix @ v.co for v in mesh.vertices)
+            faces.extend([base + i for i in p.vertices] for p in mesh.polygons)
+            evaluated.to_mesh_clear()
+        for obj, curve in made:
+            bpy.data.objects.remove(obj)
+            bpy.data.curves.remove(curve)
+        mesh = bpy.data.meshes.new("Face board labels")
+        mesh.from_pydata([tuple(v) for v in verts], [], faces)
+        return mesh

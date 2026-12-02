@@ -14,67 +14,6 @@
     "children": {
      "Junk {character}": {
       "children": {
-       "Face board labels {character}": {
-        "children": {},
-        "objects": [
-         "Face board label 1",
-         "Face board label 10",
-         "Face board label 11",
-         "Face board label 12",
-         "Face board label 13",
-         "Face board label 14",
-         "Face board label 15",
-         "Face board label 16",
-         "Face board label 17",
-         "Face board label 18",
-         "Face board label 19",
-         "Face board label 2",
-         "Face board label 20",
-         "Face board label 21",
-         "Face board label 22",
-         "Face board label 23",
-         "Face board label 24",
-         "Face board label 25",
-         "Face board label 26",
-         "Face board label 27",
-         "Face board label 28",
-         "Face board label 29",
-         "Face board label 3",
-         "Face board label 30",
-         "Face board label 31",
-         "Face board label 32",
-         "Face board label 33",
-         "Face board label 34",
-         "Face board label 35",
-         "Face board label 36",
-         "Face board label 37",
-         "Face board label 38",
-         "Face board label 39",
-         "Face board label 4",
-         "Face board label 40",
-         "Face board label 41",
-         "Face board label 42",
-         "Face board label 43",
-         "Face board label 44",
-         "Face board label 45",
-         "Face board label 46",
-         "Face board label 47",
-         "Face board label 48",
-         "Face board label 49",
-         "Face board label 5",
-         "Face board label 50",
-         "Face board label 51",
-         "Face board label 52",
-         "Face board label 53",
-         "Face board label 54",
-         "Face board label 55",
-         "Face board label 56",
-         "Face board label 6",
-         "Face board label 7",
-         "Face board label 8",
-         "Face board label 9"
-        ]
-       },
        "Widgets {character}": {
         "children": {
          "WGTS_Armature {character}": {
@@ -505,6 +444,7 @@
          "WGT-Rig {character}_Eye target R",
          "WGT-Rig {character}_Face Properties",
          "WGT-Rig {character}_Face board",
+         "WGT-Rig {character}_Face board labels",
          "WGT-Rig {character}_Face brow L",
          "WGT-Rig {character}_Face brow R",
          "WGT-Rig {character}_Face brow mid",
@@ -582,9 +522,9 @@
   "armatures": 3,
   "images": 77,
   "materials": 44,
-  "meshes": 423,
+  "meshes": 424,
   "node_groups": 14,
-  "objects": 523
+  "objects": 468
  },
  "images": [
   "KK OutlineMask.png",
@@ -1813,1014 +1753,6 @@
    "parent": null,
    "roles": [],
    "type": "MESH"
-  },
-  "Face board label 1": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 10": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 11": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 12": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 13": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 14": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 15": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 16": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 17": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 18": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 19": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 2": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 20": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 21": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 22": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 23": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 24": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 25": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 26": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 27": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 28": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 29": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 3": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 30": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 31": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 32": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 33": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 34": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 35": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 36": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 37": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 38": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 39": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 4": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 40": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 41": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 42": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 43": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 44": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 45": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 46": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 47": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 48": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 49": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 5": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 50": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 51": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 52": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 53": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 54": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 55": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 56": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 6": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 7": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 8": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
-  },
-  "Face board label 9": {
-   "constraints": 0,
-   "hidden": {
-    "hide_get": false,
-    "render": true,
-    "viewport": false
-   },
-   "id": null,
-   "location": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "modifiers": [],
-   "parent": "Rig {character}",
-   "roles": [],
-   "type": "FONT"
   },
   "Gag Eyes {character}": {
    "constraints": 0,
@@ -14471,7 +13403,7 @@
      ],
      [
       "Emotions",
-      45
+      46
      ],
      [
       "Eyes",
@@ -14531,7 +13463,7 @@
      ],
      [
       "MCH",
-      369
+      370
      ],
      [
       "NSFW",
@@ -14574,7 +13506,7 @@
       10
      ]
     ],
-    "bone_count": 1414,
+    "bone_count": 1416,
     "bones": {
      "Board Eye Angry": {
       "deform": false,
@@ -17244,6 +16176,20 @@
        1.2765
       ],
       "parent": "MCH-pivot Face board",
+      "tail": [
+       0.1247,
+       -0.0715,
+       1.2965
+      ]
+     },
+     "Face board labels": {
+      "deform": false,
+      "head": [
+       0.1247,
+       -0.0715,
+       1.2765
+      ],
+      "parent": "MCH-pivot Face board labels",
       "tail": [
        0.1247,
        -0.0715,
@@ -25728,6 +24674,20 @@
        1.2745
       ],
       "parent": "ORG-Head",
+      "tail": [
+       0.1247,
+       -0.0715,
+       1.2765
+      ]
+     },
+     "MCH-pivot Face board labels": {
+      "deform": false,
+      "head": [
+       0.1247,
+       -0.0715,
+       1.2745
+      ],
+      "parent": "Face board",
       "tail": [
        0.1247,
        -0.0715,
@@ -46583,6 +45543,35 @@
     "uv_maps": [],
     "vertex_groups": 0,
     "vertices": 232
+   },
+   "modifiers": [],
+   "parent": null,
+   "roles": [],
+   "type": "MESH"
+  },
+  "WGT-Rig {character}_Face board labels": {
+   "constraints": 0,
+   "hidden": {
+    "hide_get": false,
+    "render": false,
+    "viewport": false
+   },
+   "id": null,
+   "location": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "mesh": {
+    "color_attributes": [],
+    "edges": 45079,
+    "faces": 22439,
+    "material_slots": [],
+    "shape_key_drivers": 0,
+    "shape_keys": [],
+    "uv_maps": [],
+    "vertex_groups": 0,
+    "vertices": 22841
    },
    "modifiers": [],
    "parent": null,
