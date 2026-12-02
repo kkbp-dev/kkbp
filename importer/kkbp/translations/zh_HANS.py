@@ -86,6 +86,8 @@ TRANSLATIONS = {
     "armature, which is easier to export":
         "生成适合在 Blender 中制作动画的 Rigify 控制绑定。禁用时角色保留 FK 骨架，更便于导出",
     "Low poly clothes and hair": "低多边形服装和头发",
+    "Sun": "日光",
+    "Gives the character a sun lamp of its own, which lights only this character": "为角色添加一盏专属日光灯，只照亮这个角色",
     "Adds a copy of each Outfit's clothes and hair with fewer faces and no outline, in a hidden Collection beside the Outfit's, for smoother playback":
         "为每套服装的衣服和头发添加一个面数更少、没有轮廓线的副本，放在服装集合旁边的隐藏集合中，让播放更流畅",
     "No low poly copies": "无低多边形副本",

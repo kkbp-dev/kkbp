@@ -1,6 +1,6 @@
-# Hook interface 2.2
+# Hook interface 2.3
 
-How to write a Hook: a script that KKBP runs on each Character it imports, after the Core Import has rebuilt it. This is version **2.2** of the hook interface (`kkbp.HOOK_API_VERSION`). The design behind it is in [design/import-pipeline.md](design/import-pipeline.md#hooks); terms are defined in [CONTEXT.md](../CONTEXT.md).
+How to write a Hook: a script that KKBP runs on each Character it imports, after the Core Import has rebuilt it. This is version **2.3** of the hook interface (`kkbp.HOOK_API_VERSION`). The design behind it is in [design/import-pipeline.md](design/import-pipeline.md#hooks); terms are defined in [CONTEXT.md](../CONTEXT.md).
 
 ## A first Hook
 
@@ -145,7 +145,7 @@ A Hook doesn't get the Game Profile; what a Hook needs to know about the Charact
 | `ch.bundle()` | Reopens the Export Bundle the Character came from |
 | `kkbp.Character.of(obj)`, `kkbp.Character.all(scene)` | The Character an object belongs to, and every Character in a scene |
 
-Part Roles: `body`, `hair`, `outfit`, `alt_outfit`, `tears`, `gag_eyes`, `armature`, `rig`, `face_card`, `eyes`, `eyebrows`, `low_poly` (the Low poly Hook's copies of the clothes and hair, which carry their Outfit). The tongue is part of Body: find its faces by the `tongue` Material Role. The armature's bones are named by bundle Id, except that the Rigify Hook gives the rig and its metarig readable names (`Left arm`, `Head`); `ch.bone(id)` finds a bone either way.
+Part Roles: `body`, `hair`, `outfit`, `alt_outfit`, `tears`, `gag_eyes`, `armature`, `rig`, `face_card`, `eyes`, `eyebrows`, `low_poly` (the Low poly Hook's copies of the clothes and hair, which carry their Outfit), `sun` (the Sun Hook's sun lamp). The tongue is part of Body: find its faces by the `tongue` Material Role. The armature's bones are named by bundle Id, except that the Rigify Hook gives the rig and its metarig readable names (`Left arm`, `Head`); `ch.bone(id)` finds a bone either way.
 
 ## Bundle
 
@@ -202,3 +202,4 @@ Part Roles: `body`, `hair`, `outfit`, `alt_outfit`, `tears`, `gag_eyes`, `armatu
 - 2.0 removed the `tongue` Part Role and `ch.tongue`: the tongue is part of Body ([ADR 0039](adr/0039-the-tongue-is-part-of-body.md)). A 1.x Hook is skipped; one that used neither runs again once it declares 2.0.
 - 2.1 added `ch.bone(id)`.
 - 2.2 added the `low_poly` Part Role.
+- 2.3 added the `sun` Part Role.

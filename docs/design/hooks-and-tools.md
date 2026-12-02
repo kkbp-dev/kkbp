@@ -16,9 +16,10 @@ The built-in Hooks are modules in `importer/kkbp/builtin/`. They run in the orde
 | 6 | Rigify | `use_rigify` (bool) | on | `rigify.blend` |
 | 7 | Separate Eyes | `separate_eyes` (bool) | off | none |
 | 8 | Low poly | `low_poly` (choice): `off` "Off", `light` "Light (50%)", `medium` "Medium (25%)", `strong` "Strong (10%)" | `off` | none |
-| 9 | Delete default scene | `delete_default_scene` (bool) | on | none |
+| 9 | Sun | `use_sun` (bool) | off | none |
+| 10 | Delete default scene | `delete_default_scene` (bool) | on | none |
 
-The Core Import welds the copies of each vertex before any Hook runs ([ADR 0047](../adr/0047-the-exporter-makes-vertex-copies-one-and-mirrors-the-body.md)). SFW comes before Rigify so the rig is built without the bones it deletes. Separate Eyes comes after Rigify so the new Parts are made on the finished rig. Low poly copies the finished clothes and hair, so it comes after every Hook that changes them. Delete default scene runs last, once every object the other Hooks add is in the file.
+The Core Import welds the copies of each vertex before any Hook runs ([ADR 0047](../adr/0047-the-exporter-makes-vertex-copies-one-and-mirrors-the-body.md)). SFW comes before Rigify so the rig is built without the bones it deletes. Separate Eyes comes after Rigify so the new Parts are made on the finished rig. Low poly copies the finished clothes and hair, so it comes after every Hook that changes them. Sun comes after the Hooks that add Parts; its light reaches the whole Character Collection, so Parts added later are lit too. Delete default scene runs last, once every object the other Hooks add is in the file.
 
 ### Convert shaders (`shaders.py`)
 
@@ -70,7 +71,11 @@ A change to the Hook is checked with the rig fingerprint (`run.py fingerprint`, 
 
 ### Separate Eyes (`separate_eyes.py`)
 
-Moves the eye and eyebrow materials out of Body into new Parts with Part Roles `eyes` and `eyebrows`, in an `Eyes and Eyebrows <name>` Collection, parented to Body with their shape keys driven from Body's (D35, D60). The eyes Part takes the pupils, eye whites and eye lines: KK's and KKS's eyelines, and SVS's eyelash and eyelid materials. The Rigify eye UV-warp modifiers move with them. When it separates something, it also turns on the Cryptomatte Object and Material passes of every view layer of the scene, which the compositor needs to pick the Parts out; it never turns them off.
+Moves the eye and eyebrow materials out of Body into new Parts with Part Roles `eyes` and `eyebrows`, in an `Eyes and Eyebrows <name>` Collection, parented to Body with their shape keys driven from Body's (D35, D60). The eyes Part takes the pupils, eye whites and eye lines: KK's and KKS's eyelines, and SVS's eyelash and eyelid materials. The Rigify eye UV-warp modifiers move with them. When it separates something, it also turns on the Cryptomatte Object and Material passes of every view layer of the scene, which the compositor needs to pick the Parts out; it never turns them off. The eyebrows Part's materials are drawn Dithered: Cryptomatte leaves out Blended materials, and KK's and KKS's eyebrows are Blended (SVS's are Dithered already).
+
+### Sun (`sun.py`)
+
+Gives the Character a sun lamp of its own, strength 2, a Part with Part Role `sun` in the Character's Collection (issue #10). Its light linking receiver collection is the Character's Collection, so it lights only that Character, Parts added later included. It is parented to the rig (the armature without Rigify), so it turns with the Character. Run again, it first removes the Character's sun.
 
 ### Low poly (`low_poly.py`)
 

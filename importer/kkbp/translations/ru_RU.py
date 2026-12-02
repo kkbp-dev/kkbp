@@ -84,6 +84,8 @@ TRANSLATIONS = {
     "Generates a Rigify control rig, suitable for animating in Blender. Without it the Character keeps the FK armature, which is easier to export":
         "Создаёт управляющий риг Rigify, подходящий для анимации в Blender. Без него персонаж сохраняет FK-арматуру, которую проще экспортировать",
     "Low poly clothes and hair": "Низкополигональные одежда и волосы",
+    "Sun": "Солнце",
+    "Gives the character a sun lamp of its own, which lights only this character": "Даёт персонажу собственный солнечный свет, который освещает только этого персонажа",
     "Adds a copy of each Outfit's clothes and hair with fewer faces and no outline, in a hidden Collection beside the Outfit's, for smoother playback":
         "Добавляет копию одежды и волос каждого наряда с меньшим числом граней и без обводки, в скрытую коллекцию рядом с коллекцией наряда, для более плавного воспроизведения",
     "No low poly copies": "Без низкополигональных копий",

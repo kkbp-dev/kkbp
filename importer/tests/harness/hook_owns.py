@@ -46,6 +46,7 @@ RUNS: list[Run] = [
     Run("Rigify", {"use_rigify": True}),
     Run("Separate Eyes", {"separate_eyes": True}),
     Run("Low poly", {"low_poly": "medium"}, "medium"),
+    Run("Sun", {"use_sun": True}),
 ]
 
 # Hook name -> the parts of the summary it may change.
@@ -79,12 +80,16 @@ OWNS: dict[str, tuple] = {
     "Rigify": (("objects", "**"), ("collections", "**"), ("counts", "objects"), ("counts", "meshes"),
                ("counts", "armatures"), ("counts", "actions")),
     # Body loses the eye and eyebrow faces, their slots and its UV-warp modifiers; the new Parts and their
-    # Collection come, with keys driven from Body's.
-    "Separate Eyes": (("objects", "**"), ("collections", "**"), ("counts", "objects"), ("counts", "meshes")),
+    # Collection come, with keys driven from Body's. The eyebrows' materials are drawn Dithered (#14).
+    "Separate Eyes": (("objects", "**"), ("collections", "**"), ("counts", "objects"), ("counts", "meshes"),
+                      ("materials", "*", "surface_render_method")),
     # The low poly copies of the clothes and hair, and the Collections they go in. Nothing else changes.
     "Low poly": (lambda d: d.path[0] == "objects" and len(d.path) == 2 and _role(d) == ["low_poly"],
                  lambda d: d.path[0] == "collections" and any(str(p).startswith("Low poly ") for p in d.path),
                  ("counts", "objects"), ("counts", "meshes")),
+    # The Character's sun: one new object, with its light, in the Character's Collection.
+    "Sun": (lambda d: d.path[0] == "objects" and len(d.path) == 2 and _role(d) == ["sun"],
+            ("collections", "**"), ("counts", "objects"), ("counts", "lights")),
 }
 FACE_CARDS = ("Face card", "Facecard-bone")
 CARD_MATERIALS = ("Eyeline card", "Eyewhite card", "Pupil L card", "Pupil R card", "Gag Mouth")

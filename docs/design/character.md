@@ -11,7 +11,7 @@ How the importer and its tools find an imported Character's Blender objects. Ter
 
 ## Part Roles
 
-- Each Part carries exactly one Part Role from a closed set: `body`, `hair`, `outfit`, `alt_outfit`, `tears`, `gag_eyes`, `armature`, `rig`, `face_card`, `eyes`, `eyebrows` (the last two only after the Separate Eyes Hook), `low_poly` (only after the Low poly Hook).
+- Each Part carries exactly one Part Role from a closed set: `body`, `hair`, `outfit`, `alt_outfit`, `tears`, `gag_eyes`, `armature`, `rig`, `face_card`, `eyes`, `eyebrows` (the last two only after the Separate Eyes Hook), `low_poly` (only after the Low poly Hook), `sun` (only after the Sun Hook).
 - Outfit, alternate clothes and low poly Parts also carry their Outfit index.
 - `ch.add_part` is the only way to tag an object, so the tagging rules live in one place.
 

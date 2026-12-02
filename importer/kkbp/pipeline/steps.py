@@ -60,5 +60,6 @@ BUILTIN_HOOKS: list[str] = [
     "Rigify",
     "Separate Eyes",
     "Low poly",
+    "Sun",
     "Delete default scene",
 ]

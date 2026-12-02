@@ -88,6 +88,8 @@ TRANSLATIONS = {
         "Blenderでのアニメーションに向いたRigifyのコントロールリグを生成します。無効にするとキャラクターはFKアーマチュアのままで、"
         "エクスポートしやすくなります",
     "Low poly clothes and hair": "ローポリの服と髪",
+    "Sun": "サン",
+    "Gives the character a sun lamp of its own, which lights only this character": "キャラクター専用のサンライトを追加し、このキャラクターだけを照らします",
     "Adds a copy of each Outfit's clothes and hair with fewer faces and no outline, in a hidden Collection beside the Outfit's, for smoother playback":
         "各衣装の服と髪の、面を減らしアウトラインのないコピーを、衣装のコレクションの横の非表示のコレクションに追加し、再生を軽くします",
     "No low poly copies": "ローポリのコピーなし",
