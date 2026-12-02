@@ -2,7 +2,8 @@
 expression keys Body's drive, so they can be drawn through the hair with the compositor (legacy
 linkshapekeys, D35; now a Hook). On the data API: each new object is a copy of Body
 keeping only its faces. The new Parts go in an `Eyes and Eyebrows` Collection. The Hook also turns on
-the scene's Cryptomatte Object and Material passes, which the compositor needs to pick them out.
+the scene's Cryptomatte Object and Material passes, which the compositor needs to pick them out, and
+draws the eyebrows Dithered, as Cryptomatte leaves out Blended materials.
 """
 
 from __future__ import annotations
@@ -72,6 +73,12 @@ def separate(ch) -> list:
         if role != "eyes":
             for modifier in [m for m in part.modifiers if m.type == UV_WARP]:
                 part.modifiers.remove(modifier)
+        if role == "eyebrows":
+            # Cryptomatte leaves out Blended materials, so the compositor's picker couldn't find the
+            # eyebrows (issue #14); drawn on their own object, they no longer need Blended's order.
+            for slot in part.material_slots:
+                if slot.material is not None:
+                    slot.material.surface_render_method = "DITHERED"
         made.append(part)
     if any(p.get(ROLE) == "eyes" for p in made):
         for modifier in [m for m in body.modifiers if m.type == UV_WARP]:  # they move to the eyes

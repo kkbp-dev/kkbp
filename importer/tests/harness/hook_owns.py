@@ -79,8 +79,9 @@ OWNS: dict[str, tuple] = {
     "Rigify": (("objects", "**"), ("collections", "**"), ("counts", "objects"), ("counts", "meshes"),
                ("counts", "armatures"), ("counts", "actions")),
     # Body loses the eye and eyebrow faces, their slots and its UV-warp modifiers; the new Parts and their
-    # Collection come, with keys driven from Body's.
-    "Separate Eyes": (("objects", "**"), ("collections", "**"), ("counts", "objects"), ("counts", "meshes")),
+    # Collection come, with keys driven from Body's. The eyebrows' materials are drawn Dithered (#14).
+    "Separate Eyes": (("objects", "**"), ("collections", "**"), ("counts", "objects"), ("counts", "meshes"),
+                      ("materials", "*", "surface_render_method")),
     # The low poly copies of the clothes and hair, and the Collections they go in. Nothing else changes.
     "Low poly": (lambda d: d.path[0] == "objects" and len(d.path) == 2 and _role(d) == ["low_poly"],
                  lambda d: d.path[0] == "collections" and any(str(p).startswith("Low poly ") for p in d.path),

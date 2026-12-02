@@ -98,3 +98,14 @@ def test_svs_eyelashes_and_eyelids_go_with_the_eyes(golden_import):
     eyebrows, = ch.parts("eyebrows")
     assert roles(eyebrows) == {"eyebrow"}
     assert not roles(ch.body) & {"eye_l", "eye_r", "eye_white", "eyelash", "eyelid", "eyebrow"}
+
+
+def test_the_eyebrows_are_drawn_dithered_for_cryptomatte(golden_import):
+    """Issue #14: Cryptomatte leaves out Blended materials, and KK's eyebrows are Blended."""
+    _, plain = golden_import("kk")
+    assert {s.material.surface_render_method for s in plain.body.material_slots
+            if s.material and s.material.get("kkbp_role") == "eyebrow"} == {"BLENDED"}
+    result, ch = golden_import("kk", hooks=["Separate Eyes"], options={"separate_eyes": True})
+    assert result.hooks[0].status == "ran", result.hooks
+    eyebrows = ch.parts("eyebrows")
+    assert eyebrows and {s.material.surface_render_method for s in eyebrows[0].material_slots if s.material} == {"DITHERED"}

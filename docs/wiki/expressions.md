@@ -64,7 +64,7 @@ The cards sit in front of the character's blank face. Separate the eyes with [Se
 
 ## Separate eyes
 
-Separate eyes (off by default) moves the eyes and eyebrows out of the body into their own objects, in an `Eyes and Eyebrows` collection. Their shape keys follow the body's. Use it to draw the eyes and eyebrows over the hair with the compositor. It also turns on the Cryptomatte Object and Material passes in the View Layer properties, which the compositor needs for that.
+Separate eyes (off by default) moves the eyes and eyebrows out of the body into their own objects, in an `Eyes and Eyebrows` collection. Their shape keys follow the body's. Use it to draw the eyes and eyebrows over the hair with the compositor. It also turns on the Cryptomatte Object and Material passes in the View Layer properties, which the compositor needs for that, and draws the eyebrows Dithered so the Cryptomatte picker can find them.
 
 To do this on a character already imported, use Run Hook in the Tools panel and pick Separate Eyes.
 
