@@ -14246,7 +14246,7 @@
  "run": {
   "blender": "5.2.2 LTS",
   "hooks": {},
-  "importer": "2026.11.30",
+  "importer": "2026.12.2",
   "log_warnings": [],
   "result": "ok",
   "steps": {
@@ -14258,6 +14258,8 @@
    "bend_limbs_for_ik": "ran",
    "build_parts": "ran",
    "combine_gag_keys": "ran",
+   "draw_eye_whites_before_eyes": "ran",
+   "draw_face_parts_in_front": "ran",
    "drive_frames": "ran",
    "drive_gag_eyes": "ran",
    "drive_material_changes": "ran",
