@@ -24,7 +24,7 @@ The exporter writes to the game's BepInEx log (`BepInEx/LogOutput.log`, or `outp
 | The panel asks for Pillow again after an update | Click Download Pillow again |
 | The file browser shows no files | It shows only `manifest.json`. Open the export's own folder, the one named with the date and the character |
 | The import is refused | The export is incomplete (no `manifest.json` means the export didn't finish), or it was made by a newer exporter than the importer supports. The message says which |
-| Export Prep says the character has a Rigify rig | Import the character again with Use Rigify armature off |
+| There is no Export Prep, Make Atlas or Save FBX file button | They show at the bottom of the Tools panel only for a selected character they can run on. Export Prep can't run on a character with the Rigify rig: import it again with Import for set to FBX export. Make Atlas goes once the atlas is made |
 | There is no Edit Material button | It shows in Object Mode, in the Material tab, for an imported character's material. Tears, gag eyes, face cards, glasses and Summer Vacation Scramble's eyelids have none |
 | Edit Material or Export Prep can't find the export | They read the export folder again: put it back where it was imported from |
 | There are no outlines | Outlines are left out for the Cycles and Principled shaders |

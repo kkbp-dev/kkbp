@@ -48,17 +48,19 @@ STEPS: list[Step] = [
 
 # The built-in Hooks (builtin/) by name, in the fixed order they run after the Core Import.
 # SFW comes before Rigify so the rig is built without the bones it deletes. Separate Eyes comes after
-# Rigify so the new Parts are made on the finished rig. Low poly copies the finished clothes and hair,
+# Rigify so the new Parts are made on the finished rig. Export Prep runs instead of Rigify (they share
+# the Armature switch), after every Hook that changes the meshes it renames bones and atlases on. Low poly copies the finished clothes and hair,
 # so it comes after every Hook that changes them. Delete default scene runs last, once every object
 # the other Hooks add is in the file.
 BUILTIN_HOOKS: list[str] = [
     "Convert shaders",
-    "Separate meshes",
+    "Separate Clothing",
     "Outlines",
     "Face cards",
     "SFW",
     "Rigify",
     "Separate Eyes",
+    "Export Prep",
     "Low poly",
     "Sun",
     "Delete default scene",

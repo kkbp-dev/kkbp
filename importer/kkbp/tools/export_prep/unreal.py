@@ -1,23 +1,32 @@
-"""Export prep for Unreal: the bones Unreal's Mannequin retargeting recognises get its names, and the
-legs face one way so its IK works."""
+"""Export prep for Unreal: the skeleton takes the Mannequin's shape and names, so Unreal's retargeting
+recognises it: root > pelvis > spine_01..03 > neck_01 > head, the clavicles and arms off spine_03, and
+pelvis > thigh > calf > foot > ball. The legs face one way so its IK works.
+
+Unreal compares bone names without case, so the game's pelvis bone, which the readable names call
+"Pelvis", can't stay beside the Mannequin's "pelvis" (the hips): it is merged into it, which also puts
+the thighs straight under the pelvis. The lower shin bone between the calf and the foot is merged into
+the calf, so the foot chain has no extra bone."""
 
 from __future__ import annotations
 
 from mathutils import Vector
 
+from ...bone_names import EXACT_NAMES
 from ...editing import editing
+from .. import merge_weights
 from . import common
 
 # Bone Role -> the Mannequin's bone name.
 MANNEQUIN = {
-    "hips": "pelvis", "spine": "spine_01", "chest": "spine_02", "upper_chest": "spine_03", "neck": "neck",
-    "head": "head",
+    "body_root": "root", "hips": "pelvis", "spine": "spine_01", "chest": "spine_02", "upper_chest": "spine_03",
+    "neck": "neck_01", "head": "head",
     **{f"{side}_{part}": f"{name}_{s}" for side, s in (("left", "l"), ("right", "r")) for part, name in (
         ("shoulder", "clavicle"), ("upper_arm", "upperarm"), ("lower_arm", "lowerarm"), ("hand", "hand"),
-        ("upper_leg", "thigh"), ("lower_leg", "calf"), ("toes", "ball"))},
+        ("upper_leg", "thigh"), ("lower_leg", "calf"), ("foot", "foot"), ("toes", "ball"))},
 }
-# The legacy prep made the lower shin the Mannequin's foot; no Bone Role marks it.
-FEET = {"cf_j_leg03_L": "foot_l", "cf_j_leg03_R": "foot_r"}
+# Merged into their parents: the game's pelvis (into the hips, Unreal's pelvis) and the lower shins (into
+# the calves). No Bone Role marks them.
+MERGED = (EXACT_NAMES["cf_j_waist01"], "cf_j_leg03_L", "cf_j_leg03_R")
 
 
 def prepare(ch, skeleton, log):
@@ -25,8 +34,8 @@ def prepare(ch, skeleton, log):
     by_role = common.roles(skeleton)
     names = common.readable_names(armature, skeleton)
     names.update({by_role[r]: n for r, n in MANNEQUIN.items() if r in by_role})
-    names.update({old: new for old, new in FEET.items() if old in armature.data.bones})
     common.rename(armature, names)
+    merge_weights.merge_weights(ch, armature, [n for n in MERGED if n in armature.data.bones])
     with editing(armature, "EDIT"):
         bones = armature.data.edit_bones
         for s in "lr":

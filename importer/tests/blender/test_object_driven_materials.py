@@ -8,9 +8,9 @@ from conftest import submodule
 
 templates = submodule("templates")
 
-HOOKS = [("Convert shaders", {"convert_shaders": "cycles"}), ("Separate meshes", {"separation_type": "by_material"}),
+HOOKS = [("Convert shaders", {"convert_shaders": "cycles"}), ("Separate Clothing", {"separate_clothing": True}),
          ("Outlines", {"use_outlines": True}), ("Face cards", {"use_face_cards": True}), ("SFW", {"sfw_mode": True}),
-         ("Rigify", {"use_rigify": True}), ("Separate Eyes", {"separate_eyes": True})]
+         ("Rigify", {"armature": "rigify"}), ("Separate Eyes", {"separate_eyes": True})]
 
 
 @pytest.mark.parametrize("sample", ["kk", "svs"])  # KKS takes KK's path through every Hook

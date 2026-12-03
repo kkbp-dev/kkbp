@@ -28,6 +28,7 @@ class Hook:
     options: tuple[Option, ...] = ()
     switch: Option | None = None
     builtin: bool = False
+    switch_on: tuple[str, ...] = ()  # the switch's choices that turn it on; none: any but 'off'
 
     @property
     def key(self) -> str:
@@ -39,19 +40,30 @@ class Hook:
         return ((self.switch,) if self.switch else ()) + self.options
 
     def switched_on(self, options) -> bool:
-        """For a built-in Hook: whether its switch (a bool, or a choice whose 'off' means off) is on."""
+        """For a built-in Hook: whether its switch is on. A bool switch is on when true; a choice is on
+        when it is one of `switch_on`, or without those when it isn't 'off'."""
         if self.switch is None:
             return True
         value = options[self.switch.name]
-        return value if self.switch.type is bool else value != "off"
+        if self.switch.type is bool:
+            return value
+        return value in self.switch_on if self.switch_on else value != "off"
+
+    @property
+    def on_value(self):
+        """The switch's value that turns this Hook on, for Run Hook."""
+        if self.switch.type is bool:
+            return True
+        return self.switch_on[0] if self.switch_on else next(c for c in self.switch.choice_ids if c != "off")
 
 
 _registry: dict[str, Hook] = {}
 
 
 def register_hook(fn: Callable, *, name: str, requires_api: str | None = None, options=(), switch: Option | None = None,
-                  source: str | None = None, builtin: bool | None = None) -> Hook:
-    """Registers `fn(ctx)` as a Hook, replacing one with the same source and name."""
+                  source: str | None = None, builtin: bool | None = None, switch_on=()) -> Hook:
+    """Registers `fn(ctx)` as a Hook, replacing one with the same source and name. Several built-in
+    Hooks can share one choice as their switch, each on for its own `switch_on` choices."""
     source = source or fn.__module__
     if builtin is None:
         builtin = source == _ADDON or source.startswith(_ADDON + ".")
@@ -63,16 +75,21 @@ def register_hook(fn: Callable, *, name: str, requires_api: str | None = None, o
     if switch is not None:
         if not builtin:
             raise ValueError(f"Hook {name}: only built-in Hooks have a switch; users switch their own in Preferences")
-        if not (switch.type is bool or "off" in switch.choice_ids):
-            raise ValueError(f"Hook {name}: a switch is a bool, or a choice with an 'off' choice")
+        switch_on = tuple(switch_on)
+        if switch_on and not (switch.choices and set(switch_on) <= set(switch.choice_ids)):
+            raise ValueError(f"Hook {name}: switch_on should name choices of its switch")
+        if not (switch.type is bool or "off" in switch.choice_ids or switch_on):
+            raise ValueError(f"Hook {name}: a switch is a bool, or a choice with an 'off' choice or switch_on")
+    elif switch_on:
+        raise ValueError(f"Hook {name}: switch_on needs a switch")
     if requires_api is not None:
         _parse_version(requires_api)
-    hook = Hook(fn, name.strip(), source, requires_api, options, switch, builtin)
+    hook = Hook(fn, name.strip(), source, requires_api, options, switch, builtin, tuple(switch_on))
     _registry[hook.key] = hook
     return hook
 
 
-def hook(name: str, requires_api: str | None = None, options=(), switch: Option | None = None):
+def hook(name: str, requires_api: str | None = None, options=(), switch: Option | None = None, switch_on=()):
     """Decorator that registers the function as a Hook run after the Core Import.
 
         @kkbp.hook(name="Fix eyebrow color", requires_api="2.0",
@@ -80,11 +97,11 @@ def hook(name: str, requires_api: str | None = None, options=(), switch: Option 
         def after_import(ctx):
             ...
 
-    `switch` is for built-in Hooks only: the Import Option that turns the Hook on and off. Users
-    switch their own Hooks in Preferences.
+    `switch` (and `switch_on`) are for built-in Hooks only: the Import Option that turns the Hook on
+    and off. Users switch their own Hooks in Preferences.
     """
     def decorate(fn):
-        register_hook(fn, name=name, requires_api=requires_api, options=options, switch=switch)
+        register_hook(fn, name=name, requires_api=requires_api, options=options, switch=switch, switch_on=switch_on)
         return fn
     return decorate
 

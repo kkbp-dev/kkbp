@@ -14,16 +14,13 @@ import bpy
 
 from ... import compat, joint_corrections
 from ...collection_colors import color
+from ...export_ready import ARMATURE, RIGIFY
 from ...pipeline.hooks import hook
-from ...pipeline.options import Option
 from . import prepare
 from .finish import finish_rig
 from .metarig import build_metarig
 from .build import RigBuild
 
-SWITCH = Option("use_rigify", bool, True, "Use Rigify armature",
-                description="Generates a Rigify control rig, suitable for animating in Blender. Without it the "
-                            "Character keeps the FK armature, which is easier to export")
 
 # The rig's control that a bone-parented object follows, by the bone it was parented to.
 FOLLOW = {"Head": "head"}
@@ -34,7 +31,7 @@ JUNK = "Junk {name}"  # what the Bone Widgets collection becomes: it holds WIDGE
 WIDGETS = "Widgets {name}"  # inside Junk, excluded from the view layer: the widgets and the metarig
 
 
-@hook(name="Rigify", switch=SWITCH)
+@hook(name="Rigify", switch=ARMATURE, switch_on=(RIGIFY,))
 def rigify(ctx):
     ch = ctx.character
     if compat.enable_rigify():

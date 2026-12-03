@@ -50,7 +50,7 @@ class KKBP_PT_import_options(bpy.types.Panel):
     def draw(self, context):
         layout = self.layout
         group = getattr(context.scene, "kkbp_options", None)
-        owned = options.owners()
+        owned = options.owners(options.all_values(context.scene))
         if group is None or not owned:
             layout.label(text="No Step or Hook declares an option yet.")
             return

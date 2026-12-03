@@ -28,6 +28,10 @@ def prepare(ch, skeleton, log, extra_merged=()):
             parents.update({name[f"{s}_shoulder"]: name["upper_chest"] for s in ("left", "right")
                             if f"{s}_shoulder" in name})
         common.reparent(armature, {k: v for k, v in parents.items() if k})
+        # The hips' weights go to the pelvis before its bone goes, so the pelvis's rename to Hips takes
+        # its vertex group with it: a "Hips" group left behind would keep the rename from reaching the
+        # pelvis's group, whose weights would then have no bone.
+        common.move_weights(ch, name["hips"], pelvis)
         with editing(armature, "EDIT"):
             armature.data.edit_bones.remove(armature.data.edit_bones[name["hips"]])
         armature.data.bones[pelvis].name = "Hips"

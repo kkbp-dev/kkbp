@@ -66,11 +66,7 @@ TRANSLATIONS = {
     "Cycles (classic)": "Cycles (klasik)",
     "The classic shaders for Cycles": "Shader klasik untuk Cycles",
     "A very simple material setup": "Susunan material yang sangat sederhana",
-    "Separation type": "Jenis pemisahan",
-    "How the clothes are split into objects": "Cara pakaian dipisah menjadi objek",
-    "One object per outfit": "Satu objek per kostum",
-    "Each Outfit's clothes are one object": "Pakaian tiap kostum menjadi satu objek",
-    "Separate all clothing": "Pisahkan semua pakaian",
+    "Separate clothing": "Pisahkan pakaian",
     "Each piece of clothing is its own object, named by its material":
         "Tiap potong pakaian menjadi objek sendiri, dinamai menurut materialnya",
     "Use outlines": "Gunakan garis luar",
@@ -81,9 +77,17 @@ TRANSLATIONS = {
         "Menambahkan kartu mata dan mulut 2D di depan wajah, dengan tekstur mata Karakter. Koleksinya awalnya tersembunyi",
     "SFW mode": "Mode SFW",
     "Attempts to cover up some NSFW things": "Mencoba menutupi beberapa hal NSFW",
-    "Use Rigify armature": "Gunakan kerangka Rigify",
-    "Generates a Rigify control rig, suitable for animating in Blender. Without it the Character keeps the FK armature, which is easier to export":
-        "Membuat rig kontrol Rigify yang cocok untuk animasi di Blender. Tanpanya, Karakter tetap memakai kerangka FK, yang lebih mudah diekspor",
+    "Import for": "Impor untuk",
+    "Blender (Rigify)": "Blender (Rigify)",
+    "What the Character is for: animating in Blender, or another program":
+        "Untuk apa karakter ini: animasi di Blender, atau program lain",
+    "A Rigify control rig, for animating in Blender": "Rig kontrol Rigify, untuk animasi di Blender",
+    "FBX export": "Ekspor FBX",
+    "FBX options": "Opsi FBX",
+    "The game's skeleton, named and simplified for another program, with an atlas and an FBX exporter on its Collection":
+        "Kerangka game, dinamai dan disederhanakan untuk program lain, dengan atlas dan pengekspor FBX di koleksinya",
+    "Blender (FK armature)": "Blender (armature FK)",
+    "The game's skeleton as a plain armature": "Kerangka game sebagai armature biasa",
     "Low poly clothes and hair": "Pakaian dan rambut low poly",
     "Sun": "Matahari",
     "Gives the character a sun lamp of its own, which lights only this character": "Memberi karakter lampu matahari sendiri, yang hanya menerangi karakter ini",
@@ -104,7 +108,7 @@ TRANSLATIONS = {
     "Outlines": "Garis luar",
     "Low poly": "Low poly",
     "Separate Eyes": "Pisahkan Mata",
-    "Separate meshes": "Pisahkan mesh",
+    "Separate Clothing": "Pisahkan pakaian",
     "Convert shaders": "Konversi shader",
 
     # Tools
@@ -112,8 +116,15 @@ TRANSLATIONS = {
     "Gives the selected bones' weights to their parents and deletes the bones":
         "Memberikan bobot tulang terpilih ke induknya dan menghapus tulang tersebut",
     "Export Prep": "Persiapan Ekspor",
-    "Readies the Character for another program: bone names, a simpler skeleton, an atlas, and an FBX exporter on its Collection":
-        "Menyiapkan Karakter untuk program lain: nama tulang, kerangka yang lebih sederhana, atlas, dan pengekspor FBX pada Koleksinya",
+    "Readies a Character imported with the FK armature for another program, in place: bone names, a simpler skeleton, an atlas, and an FBX exporter on its Collection":
+        "Menyiapkan karakter yang diimpor dengan armature FK untuk program lain, langsung pada karakternya: nama tulang, kerangka yang lebih sederhana, atlas, dan pengekspor FBX di koleksinya",
+    "Names and arranges the bones for this program": "Menamai dan menata tulang untuk program ini",
+    "Make Atlas": "Buat Atlas",
+    "Save FBX file": "Simpan file FBX",
+    "Saves the Character's FBX with the exporters on its Collection (Export All), then opens the folder it is saved in":
+        "Menyimpan FBX karakter dengan pengekspor di koleksinya (Ekspor Semua), lalu membuka folder tempat file itu disimpan",
+    "Makes an Export-ready Character's materials for export: atlases, or a plain material each. The KK shaders are then gone, so colours can no longer be changed with Edit Material":
+        "Membuat material karakter siap ekspor untuk diekspor: atlas, atau satu material sederhana untuk masing-masing. Shader KK lalu hilang, jadi warna tidak bisa lagi diubah dengan Edit Material",
     "Atlas": "Atlas",
     "Largest atlas": "Atlas terbesar",
     "An object whose atlas would be wider than this gets several atlases. Nothing is scaled down":
@@ -132,7 +143,19 @@ TRANSLATIONS = {
     "Atlas of every texture": "Atlas semua tekstur",
     "As Atlas, with the detail, alpha and colour masks too": "Seperti Atlas, ditambah mask detail, alfa, dan warna",
     "No atlas": "Tanpa atlas",
-    "The textures stay as they are": "Tekstur dibiarkan apa adanya",
+    "Each material gets a plain material with its own light and normal textures. Make Atlas can still make an atlas later":
+        "Setiap material mendapat material sederhana dengan tekstur terang dan normalnya sendiri. Buat Atlas masih bisa membuat atlas nanti",
+    "Later": "Nanti",
+    "Keeps the KK shaders, so colours can still be changed; Make Atlas in the Tools panel makes the materials for export":
+        "Mempertahankan shader KK, agar warna masih bisa diubah; Buat Atlas di panel Alat membuat material untuk ekspor",
+    "Body mask": "Masker tubuh",
+    "Shown outfit": "Pakaian yang tampil",
+    "The body atlas hides the skin under the shown outfit's clothes":
+        "Atlas tubuh menyembunyikan kulit di bawah pakaian yang tampil",
+    "The body atlas shows the skin everywhere": "Atlas tubuh menampilkan kulit di mana-mana",
+    "Every outfit": "Setiap pakaian",
+    "As Shown outfit, and a body atlas for each outfit is saved as a picture beside the FBX, to swap in":
+        "Seperti Pakaian yang tampil, dan atlas tubuh untuk setiap pakaian disimpan sebagai gambar di samping FBX, untuk ditukar",
     "Run Hook": "Jalankan Hook",
     "Runs a Hook, such as Rigify, on a Character imported without it":
         "Menjalankan Hook, misalnya Rigify, pada Karakter yang diimpor tanpa Hook itu",

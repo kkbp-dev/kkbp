@@ -92,7 +92,7 @@ def _choice(name, c):
 
 
 class Options:
-    """The Import Options in effect: read-only, as attributes (`ctx.options.use_rigify`) or items."""
+    """The Import Options in effect: read-only, as attributes (`ctx.options.armature`) or items."""
 
     __slots__ = ("_values",)
 
@@ -129,6 +129,8 @@ def check_unique(owned: Iterable[tuple[str, Option]]) -> dict[str, tuple[str, Op
     out: dict[str, tuple[str, Option]] = {}
     for owner, option in owned:
         if option.name in out:
+            if out[option.name][1] is option:  # one declaration shared, such as a switch of several Hooks
+                continue
             raise OptionError(f"option {option.name} is declared by both {out[option.name][0]} and {owner}")
         out[option.name] = (owner, option)
     return out

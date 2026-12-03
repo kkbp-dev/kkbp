@@ -1,4 +1,4 @@
-"""Separate meshes on the builder's Character (golden samples: run.py hooks --each)."""
+"""Separate Clothing on the builder's Character (golden samples: run.py hooks --each)."""
 
 import bpy
 
@@ -19,8 +19,8 @@ def _two_outfits():
 
 
 def test_each_piece_of_clothing_is_its_own_part(build):
-    result = kkbp.api.import_bundle(build(_two_outfits()), options={"separation_type": "by_material"},
-                                    hooks=["Separate meshes"])
+    result = kkbp.api.import_bundle(build(_two_outfits()), options={"separate_clothing": True},
+                                    hooks=["Separate Clothing"])
     assert result.ok and result.hooks[0].status == "ran", result.hooks
     ch = character.Character.for_tool(bpy.context)
     pieces = {o.name: o for o in ch.outfits}
@@ -32,6 +32,6 @@ def test_each_piece_of_clothing_is_its_own_part(build):
 
 
 def test_off_is_one_object_per_outfit(build):
-    result = kkbp.api.import_bundle(build(_two_outfits()), hooks=["Separate meshes"])
+    result = kkbp.api.import_bundle(build(_two_outfits()), hooks=["Separate Clothing"])
     assert result.hooks[0].status == "off"
     assert len(character.Character.for_tool(bpy.context).outfits) == 2

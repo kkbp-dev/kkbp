@@ -10,7 +10,7 @@ steps = submodule("pipeline.steps")
 character = submodule("character")
 
 HOOKS = ["Rigify", "Sun"]
-OPTIONS = {"use_rigify": True, "use_sun": True}
+OPTIONS = {"armature": "rigify", "use_sun": True}
 
 
 @pytest.fixture
