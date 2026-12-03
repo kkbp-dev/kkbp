@@ -54,7 +54,7 @@ STEPS: list[Step] = [
 # the other Hooks add is in the file.
 BUILTIN_HOOKS: list[str] = [
     "Convert shaders",
-    "Separate meshes",
+    "Separate Clothing",
     "Outlines",
     "Face cards",
     "SFW",

@@ -1,4 +1,4 @@
-"""Export prep on a copy of the KK golden sample imported with the FK armature, and the import For
+"""Export prep on a copy of the KK golden sample imported with the FK armature, and the import for
 FBX export (ADR 0063). It works on the Character itself."""
 
 import bpy
@@ -63,7 +63,7 @@ def test_the_atlas_is_made_on_the_character_one_per_object(ch):
     lights = {atlas.shown(s.material, "main.light") for s in outfit.material_slots
               if s.material and s.material.get(atlas.ATLAS_OF)}
     assert len(lights) == 1 and None not in lights
-    folder = ch.bundle().path / "kkbp_blender_export"
+    folder = ch.bundle().path / "kkbp_blender_export" / "fbx_textures"
     assert folder.is_dir() and not list(ch.bundle().cache_dir("atlas").glob("*.png"))
     # The dark atlas is a file for other programs; no atlas material shows it (ADR 0050).
     assert list(folder.glob("* main.dark.png")) and not [i for i in bpy.data.images if i.filepath.endswith("main.dark.png")]
@@ -211,7 +211,7 @@ def test_the_operator_offers_the_atlas_sizes():
 def test_a_rigged_character_is_refused(ch):
     ch.add_part(bpy.data.objects.new("Rig", bpy.data.armatures.new("Rig")), "rig")
     bpy.context.scene.collection.objects.link(bpy.data.objects["Rig"])
-    with pytest.raises(character.CharacterError, match="Import as For FBX export to export"):
+    with pytest.raises(character.CharacterError, match="again for FBX export"):
         export_prep.prep(ch, "vrm", "simple", "later")
 
 
@@ -272,12 +272,30 @@ def _second_outfit_mask(ch):
     return masked
 
 
+def test_make_atlas_can_follow_no_atlas(ch):
+    """"No atlas" keeps the UVs and the KK materials, so Make Atlas can put them back and make an atlas."""
+    body = ch.body
+    uvs = [tuple(d.uv) for d in body.data.uv_layers["uv_main"].data]
+    kk = {s.material for s in body.material_slots if s.material}
+    export_prep.prep(ch, "no_change", "none", "none", log=lambda m: None)
+    assert [tuple(d.uv) for d in body.data.uv_layers["uv_main"].data] == uvs
+    plain = [s.material for s in body.material_slots if s.material and s.material.get(atlas.ATLAS_OF)]
+    kept = [ch.material(atlas.sources(m)[0]) for m in plain]
+    assert plain and all(m is not None and m in kk and m.use_fake_user for m in kept)  # kept for Make Atlas
+    assert export_prep.cant_atlas(ch) is None
+    export_prep.make_atlas(ch, "atlas", log=lambda m: None)
+    atlased = {s.material for s in body.material_slots if s.material and s.material.get(atlas.ATLAS_OF)}
+    assert {m.name for m in atlased} == {f"{atlas._safe(body.name)} Atlas", f"{atlas._safe(body.name)} Atlas Blended"}
+    assert ch.armature[export_ready.ATLASED] == "atlas" and export_prep.cant_atlas(ch) == "Already atlased"
+    assert not [m for m in ch.materials() if m.use_fake_user]
+
+
 def test_every_outfits_body_atlas_is_saved_beside_the_fbx(ch):
     from PIL import Image
 
     _second_outfit_mask(ch)
     export_prep.prep(ch, "no_change", "none", "atlas", log=lambda m: None, body_mask="every")
-    folder = ch.bundle().path / "kkbp_blender_export"
+    folder = ch.bundle().path / "kkbp_blender_export" / "fbx_textures"
     body = atlas._safe(ch.body.name)
     saved = sorted(folder.glob(f"{body} main.light (Outfit *).png"))
     assert [p.name for p in saved] == [f"{body} main.light (Outfit {n:02d}).png" for n in (0, 1)]
@@ -328,7 +346,7 @@ def test_no_body_mask_shows_the_skin_under_the_clothes(ch, golden_import):
 
 
 def test_separated_clothes_share_one_atlas_per_outfit(golden_import):
-    _, ch = golden_import("kk", hooks=["Separate meshes"], options={"separation_type": "by_material"})
+    _, ch = golden_import("kk", hooks=["Separate Clothing"], options={"separate_clothing": True})
     pieces = ch.outfit(0)
     pieces = [o for o in pieces if o.get("kkbp_role") == "outfit"]
     assert len(pieces) > 1
@@ -340,13 +358,16 @@ def test_separated_clothes_share_one_atlas_per_outfit(golden_import):
 
 
 def test_the_import_for_fbx_export_makes_an_export_ready_character(golden_import):
-    result, ch = golden_import("kk", hooks=["Outlines", "Rigify", "Export Prep", "Low poly"],
-                               options={"armature": "fbx_export", "low_poly": "medium"})
+    skipped = ["Outlines", "Face cards", "Separate Eyes", "Low poly", "Sun"]
+    result, ch = golden_import("kk", hooks=["Outlines", "Face cards", "Rigify", "Separate Eyes", "Export Prep",
+                                            "Low poly", "Sun"],
+                               options={"armature": "fbx_export", "low_poly": "medium", "use_face_cards": True,
+                                        "separate_eyes": True, "use_sun": True})
     statuses = {h.name: (h.status, h.reason) for h in result.hooks}
     assert statuses["Export Prep"][0] == "ran" and statuses["Rigify"][0] == "off"
-    assert statuses["Outlines"] == ("off", "the Character is for FBX export")
-    assert statuses["Low poly"] == ("off", "the Character is for FBX export")
-    assert ch.rig is None and export_ready.is_ready(ch) and export_ready.is_atlased(ch)
+    for name in skipped:
+        assert statuses[name] == ("off", "the Character is for FBX export"), name
+    assert ch.rig is None and export_ready.is_ready(ch) and ch.armature[export_ready.ATLASED] == "none"
     assert "Hips" in ch.armature.data.bones  # the default target is VRM
     assert not any(m.type == "SOLIDIFY" for o in _meshes(ch) for m in o.modifiers)
     assert ch.collection.exporters
@@ -373,3 +394,39 @@ def test_every_weight_is_on_a_bone(ch, target):
                     orphans.setdefault(f"{obj.name}: {names[g.group]}", 0)
                     orphans[f"{obj.name}: {names[g.group]}"] += 1
     assert not orphans, orphans
+
+
+def test_the_tools_panel_shows_only_the_export_buttons_that_can_run(ch):
+    tools = submodule("ui.tools")
+
+    def shown(c):
+        return [idname for idname, _ in tools.export_buttons(c)]
+
+    assert shown(None) == []
+    assert shown(ch) == ["kkbp.export_prep"]  # the FK armature
+    export_prep.prep(ch, "vrm", "simple", "later", log=lambda m: None)
+    assert shown(ch) == ["kkbp.make_atlas", "kkbp.save_fbx"]
+    export_prep.make_atlas(ch, "none", log=lambda m: None)
+    assert shown(ch) == ["kkbp.make_atlas", "kkbp.save_fbx"]  # an atlas can still follow No atlas
+    export_prep.make_atlas(ch, "atlas", log=lambda m: None)
+    assert shown(ch) == ["kkbp.save_fbx"]
+
+
+def test_a_rigify_character_shows_no_export_button(golden_import):
+    tools = submodule("ui.tools")
+    _, rigged = golden_import("kk", hooks=["Rigify"])
+    assert tools.export_buttons(rigged) == []
+
+
+def test_save_fbx_file_exports_and_opens_the_folder(ch, tmp_path, monkeypatch):
+    tools = submodule("ui.tools")
+    opened = []
+    monkeypatch.setattr(tools, "open_folder", opened.append)
+    export_prep.prep(ch, "vrm", "simple", "later", log=lambda m: None)
+    path = tmp_path / "out" / "model.fbx"
+    ch.collection.exporters[0].export_properties.filepath = str(path)
+    bpy.context.view_layer.objects.active = ch.body
+    assert bpy.ops.kkbp.save_fbx() == {"FINISHED"}
+    assert path.is_file() and path.stat().st_size > 0
+    assert opened == [path.parent]
+

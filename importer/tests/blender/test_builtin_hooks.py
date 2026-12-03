@@ -17,24 +17,29 @@ def test_every_built_in_hook_is_in_the_fixed_order_and_has_a_switch():
 
 
 def test_the_panel_lists_the_built_in_hooks_in_the_order_they_run():
-    """Rigify and Export Prep share the Armature choice, listed once where Rigify runs, with Export
-    Prep's options right below it (ADR 0063)."""
+    """The Import for choice comes first, with Export Prep's options right below it as "FBX options";
+    the other built-in Hooks follow in the order they run (ADR 0063)."""
     names = {h.name for h in hooks.registered() if h.builtin}
     owned = ui_options.owners()
-    listed = [owner for owner, _ in owned if owner in names | {"Armature"}]
-    expected = [n for n in steps.BUILTIN_HOOKS if n in names and n != "Export Prep"]
-    expected = [("Armature", "Export Prep") if n == "Rigify" else (n,) for n in expected]
-    assert listed == [n for group in expected for n in group]
+    assert [owner for owner, _ in owned[:2]] == ["Import for", "FBX options"]
+    assert [o.name for o in owned[0][1]] == ["armature"]
+    listed = [owner for owner, _ in owned[2:] if owner in names]
+    expected = [n for n in steps.BUILTIN_HOOKS if n in names and n not in ("Rigify", "Export Prep")]
+    expected.remove("Separate Clothing")  # it runs before Outlines, but the panel shows it below
+    expected.insert(expected.index("Outlines") + 1, "Separate Clothing")
+    assert listed == expected
     assert listed[-1] == "Delete default scene"
-    assert [o.name for owner, options in owned if owner == "Armature" for o in options] == ["armature"]
+    assert steps.BUILTIN_HOOKS.index("Separate Clothing") < steps.BUILTIN_HOOKS.index("Outlines")
 
 
-def test_the_panel_shows_export_prep_options_only_for_fbx_export():
+def test_the_panel_shows_the_fbx_options_only_for_fbx_export():
+    hidden = {"Convert shaders", "Outlines", "Face cards", "Separate Eyes", "Low poly", "Sun"}
+
     def owners(armature):
         return [owner for owner, _ in ui_options.owners({"armature": armature})]
 
-    assert "Export Prep" not in owners("rigify") and "Export Prep" not in owners("fk")
+    assert "FBX options" not in owners("rigify") and "FBX options" not in owners("fk")
     for_export = owners("fbx_export")
-    assert "Export Prep" in for_export
-    assert not {"Convert shaders", "Outlines", "Low poly"} & set(for_export)
-    assert {"Convert shaders", "Outlines", "Low poly"} <= set(owners("rigify"))
+    assert for_export[:2] == ["Import for", "FBX options"]
+    assert not hidden & set(for_export)
+    assert hidden <= set(owners("rigify"))

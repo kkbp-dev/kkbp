@@ -20,32 +20,44 @@ from ..pipeline.steps import BUILTIN_HOOKS, STEPS
 _registered = None  # (signature, class)
 
 
+# What the panel calls a built-in Hook's options, where it isn't the Hook's name.
+PANEL_LABELS = {"Export Prep": "FBX options"}
+# Built-in Hooks the panel lists after another, not in the order they run: Separate Clothing must
+# run before Outlines, which adds outline slots to the clothes, but its option reads better below.
+PANEL_AFTER = {"Separate Clothing": "Outlines"}
+
+
 def owners(values: dict | None = None) -> list[tuple[str, list]]:
     """[(owner, [Option, ...]), ...]: each Step's and Hook's options, for the panel. The built-in Hooks
-    come in the order they run (BUILTIN_HOOKS), then the user Hooks in the order they registered.
+    come in the order they run (BUILTIN_HOOKS) but for PANEL_AFTER, then the user Hooks in the order
+    they registered.
 
-    A choice several built-in Hooks share as their switch (Armature) is listed once, under its own
-    label, where the first of them runs, with the other options of every Hook it switches right
-    below it. Given the panel's current `values`, those show only while their Hook is on, and the
-    Hooks that don't run For FBX export show none then (ADR 0063)."""
+    A choice several built-in Hooks share as their switch (Import for) comes first, listed once under
+    its own label, with the other options of every Hook it switches right below it. Given the
+    panel's current `values`, those show only while their Hook is on, and the Hooks that don't run
+    for FBX export show none then (ADR 0063)."""
     ordered = hooks.builtin_in_order(BUILTIN_HOOKS) + [h for h in hooks.registered() if not h.builtin]
-    out = [(s.label or f"Step {s.name}", list(s.options)) for s in STEPS if s.options]
-    done = set()
+    out = []
+    for switch in dict.fromkeys(h.switch for h in ordered if h.switch_on):
+        out.append((switch.label, [switch]))
+        for shared in [g for g in ordered if g.switch is switch]:
+            options = list(shared.options)
+            if options and (values is None or shared.switched_on(values)):
+                out.append((PANEL_LABELS.get(shared.name, shared.name), options))
+    out += [(s.label or f"Step {s.name}", list(s.options)) for s in STEPS if s.options]
+    for name, after in PANEL_AFTER.items():
+        moved = next((h for h in ordered if h.builtin and h.name == name), None)
+        anchor = next((h for h in ordered if h.builtin and h.name == after), None)
+        if moved is not None and anchor is not None:
+            ordered.remove(moved)
+            ordered.insert(ordered.index(anchor) + 1, moved)
     for h in ordered:
         if h.switch_on:
-            if h.switch.name in done:
-                continue
-            done.add(h.switch.name)
-            out.append((h.switch.label, [h.switch]))
-            for shared in [g for g in ordered if g.switch is h.switch]:
-                options = list(shared.options)
-                if options and (values is None or shared.switched_on(values)):
-                    out.append((shared.name, options))
             continue
         if values is not None and h.builtin and h.name in NOT_FOR_FBX_EXPORT and for_fbx_export(values):
             continue
         if h.all_options:
-            out.append((h.name, list(h.all_options)))
+            out.append((PANEL_LABELS.get(h.name, h.name), list(h.all_options)))
     return out
 
 
@@ -76,14 +88,19 @@ def unregister():
 
 def scene_values(scene) -> dict:
     """The options the user has set on this scene; the rest come from Preferences at import. A scene
-    saved with the old `use_rigify` switch set gives the Armature choice."""
+    saved with the old `use_rigify` switch set gives the Import for choice."""
     group = getattr(scene, "kkbp_options", None)
     if group is None:
         return {}
     values = {n: getattr(group, n) for n in _names() if group.is_property_set(n)}
-    old = group.get("use_rigify")
-    if old is not None and ARMATURE.name in _names() and ARMATURE.name not in values:
-        values[ARMATURE.name] = migrate_defaults({"use_rigify": bool(old)})[ARMATURE.name]
+    old = {}
+    if group.get("use_rigify") is not None:
+        old["use_rigify"] = bool(group["use_rigify"])
+    if group.get("separation_type") is not None:  # an enum keeps its choice's index: 1 was by_material
+        old["separation_type"] = "by_material" if group["separation_type"] == 1 else "off"
+    for name, value in migrate_defaults(old).items():
+        if name in _names() and name not in values:
+            values[name] = value
     return values
 
 

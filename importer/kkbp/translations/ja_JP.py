@@ -67,11 +67,7 @@ TRANSLATIONS = {
     "Cycles (classic)": "Cycles (クラシック)",
     "The classic shaders for Cycles": "Cycles用のクラシックシェーダー",
     "A very simple material setup": "とても簡易なマテリアル設定",
-    "Separation type": "分離タイプ",
-    "How the clothes are split into objects": "服の分離方法", 
-    "One object per outfit": "1コーデにつき1オブジェクト",
-    "Each Outfit's clothes are one object": "コーデごとに服を1つのオブジェクトにする",
-    "Separate all clothing": "すべての服を別々にする",
+    "Separate clothing": "服を分離",
     "Each piece of clothing is its own object, named by its material": "服を1着ずつ別のオブジェクトにし、マテリアル名を付ける",
     "Use outlines": "アウトラインを使う",
     "Gives the body, hair and clothes an outline material for each of their materials":
@@ -82,13 +78,15 @@ TRANSLATIONS = {
         "キャラクターの目のテクスチャで、2Dの目と口のカードを顔の前に追加します。最初はカードのコレクションがシーンに除外される",
     "SFW mode": "エロ無しモード",
     "Attempts to cover up some NSFW things": "エロの部分をなるべく隠す",
-    "Rigify (for Blender)": "Rigify（Blender用）",
+    "Import for": "インポートの用途",
+    "Blender (Rigify)": "Blender（Rigify）",
     "What the Character is for: animating in Blender, or another program": "キャラクターの用途：Blenderでのアニメーション、または他のプログラム",
     "A Rigify control rig, for animating in Blender": "Blenderでアニメーションするための Rigify コントロールリグ",
-    "For FBX export": "FBXエクスポート用",
+    "FBX export": "FBXエクスポート",
+    "FBX options": "FBXオプション",
     "The game's skeleton, named and simplified for another program, with an atlas and an FBX exporter on its Collection":
         "他のプログラム向けに名前を付けて簡略化したゲームのスケルトン。アトラスとコレクションのFBXエクスポーター付き",
-    "FK armature": "FKアーマチュア",
+    "Blender (FK armature)": "Blender（FKアーマチュア）",
     "The game's skeleton as a plain armature": "ゲームのスケルトンをそのままのアーマチュアとして",
     "Low poly clothes and hair": "ローポリの服と髪",
     "Sun": "サン",
@@ -111,7 +109,7 @@ TRANSLATIONS = {
     "Outlines": "アウトライン",
     "Low poly": "ローポリ",
     "Separate Eyes": "目を分離",
-    "Separate meshes": "メッシュを分離",
+    "Separate Clothing": "服を分離",
     "Convert shaders": "シェーダーを変換",
 
     # Tools
@@ -123,6 +121,9 @@ TRANSLATIONS = {
         "FKアーマチュアでインポートしたキャラクターを、その場で他のプログラム向けに準備します：ボーン名、簡略化したスケルトン、アトラス、コレクションのFBXエクスポーター",
     "Names and arranges the bones for this program": "このプログラム向けにボーンの名前と構成を整えます",
     "Make Atlas": "アトラスを作成",
+    "Save FBX file": "FBXファイルを保存",
+    "Saves the Character's FBX with the exporters on its Collection (Export All), then opens the folder it is saved in":
+        "コレクションのエクスポーター（すべてエクスポート）でキャラクターのFBXを保存し、保存先のフォルダーを開きます",
     "Makes an Export-ready Character's materials for export: atlases, or a plain material each. The KK shaders are then gone, so colours can no longer be changed with Edit Material":
         "エクスポート準備済みキャラクターのマテリアルをエクスポート用にします：アトラス、またはそれぞれシンプルなマテリアル。KKシェーダーはなくなるため、マテリアル編集で色を変えられなくなります",
     "Atlas": "アトラス",
@@ -141,8 +142,8 @@ TRANSLATIONS = {
     "Atlas of every texture": "すべてのテクスチャのアトラス",
     "As Atlas, with the detail, alpha and colour masks too": "アトラスと同じですが、ディテール、アルファ、カラーマスクも含める",
     "No atlas": "アトラスなし",
-    "Each material gets a plain material with its own light and normal textures":
-        "各マテリアルに、それ自身のライトとノーマルのテクスチャを使うシンプルなマテリアルを付けます",
+    "Each material gets a plain material with its own light and normal textures. Make Atlas can still make an atlas later":
+        "各マテリアルに、それ自身のライトとノーマルのテクスチャを使うシンプルなマテリアルを付けます。「アトラスを作成」で後からアトラスにすることもできます",
     "Later": "後で",
     "Keeps the KK shaders, so colours can still be changed; Make Atlas in the Tools panel makes the materials for export":
         "KKシェーダーを残すので色をまだ変えられます。ツールパネルの「アトラスを作成」でエクスポート用のマテリアルにします",

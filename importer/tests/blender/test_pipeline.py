@@ -320,7 +320,7 @@ def test_built_in_switches(build):
 
 
 def test_built_in_hooks_can_share_a_choice_as_their_switch(build):
-    """The Armature choice switches Rigify and Export Prep, each on for its own choice (ADR 0063)."""
+    """The Import for choice switches Rigify and Export Prep, each on for its own choice (ADR 0063)."""
     ran = []
     armature = Option("armature", str, "rigify", "Armature", choices=["rigify", "fbx_export", "fk"])
     a = hooks.register_hook(lambda ctx: ran.append("rigify"), name="Rigify", source="kkbp.hooks.rigify",

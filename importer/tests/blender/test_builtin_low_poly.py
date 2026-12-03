@@ -30,7 +30,7 @@ def _original(ch, copy):
 def test_the_hook_is_off_by_default_and_runs_after_every_hook_that_changes_meshes():
     assert low_poly.SWITCH.default == "off"
     order = steps.BUILTIN_HOOKS
-    assert order.index("Low poly") > max(order.index(h) for h in ("Separate meshes", "Outlines", "SFW", "Rigify"))
+    assert order.index("Low poly") > max(order.index(h) for h in ("Separate Clothing", "Outlines", "SFW", "Rigify"))
     assert order[-1] == "Delete default scene"
 
 

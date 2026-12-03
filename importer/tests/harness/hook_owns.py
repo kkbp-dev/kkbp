@@ -39,7 +39,7 @@ class Run:
 RUNS: list[Run] = [
     Run("Delete default scene", {"delete_default_scene": True}),
     *[Run("Convert shaders", {"convert_shaders": c}, c) for c in ("eevee_mod", "cycles", "cycles_classic", "principled")],
-    Run("Separate meshes", {"separation_type": "by_material"}, "by_material"),
+    Run("Separate Clothing", {"separate_clothing": True}),
     Run("Outlines", {"use_outlines": True}),
     Run("Face cards", {"use_face_cards": True}),
     Run("SFW", {"sfw_mode": True}),
@@ -61,7 +61,7 @@ OWNS: dict[str, tuple] = {
                         ("objects", BODY, "modifiers", "**")),
     # The Outfits' clothes become one object each: the Outfit objects go, the pieces come, and the
     # Collections list them.
-    "Separate meshes": (lambda d: d.path[0] == "objects" and len(d.path) == 2 and _role(d) == ["outfit"],
+    "Separate Clothing": (lambda d: d.path[0] == "objects" and len(d.path) == 2 and _role(d) == ["outfit"],
                         ("collections", "**"), ("counts", "objects"), ("counts", "meshes")),
     # The Solidify modifiers, the outline materials and their slots (textured materials move first),
     # and Body's vertex group that thins the outline where the face mask hides it.

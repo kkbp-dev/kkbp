@@ -20,7 +20,7 @@ def preferences():
 
 def option_defaults() -> dict:
     """The Import Option defaults set in Preferences, by name. Defaults saved with the old
-    `use_rigify` switch give the Armature choice."""
+    `use_rigify` switch give the Import for choice."""
     from .export_ready import migrate_defaults
 
     prefs = preferences()

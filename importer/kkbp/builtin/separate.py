@@ -1,8 +1,8 @@
-"""Separate meshes: one object per piece of clothing (legacy `separate_meshes`, D17).
+"""Separate Clothing: one object per piece of clothing (legacy `separate_meshes`, D17).
 
-"One object per outfit" is what the Core Import makes, so it is this Hook's `off`. "Separate all
-clothing" splits each Outfit's clothes into one Part per material, named by the material's bundle Id.
-Hair and alternate clothes stay as they are, as in the legacy importer.
+The Core Import makes one object per Outfit. This Hook splits each Outfit's clothes into one Part per
+material, named by the material's bundle Id. Hair and alternate clothes stay as they are, as in the
+legacy importer.
 """
 
 from contextlib import contextmanager
@@ -14,15 +14,11 @@ from ..character import ID
 from ..pipeline.hooks import hook
 from ..pipeline.options import Option
 
-SWITCH = Option(
-    "separation_type", str, "off", "Separation type",
-    description="How the clothes are split into objects",
-    choices=(("off", "One object per outfit", "Each Outfit's clothes are one object"),
-             ("by_material", "Separate all clothing", "Each piece of clothing is its own object, named by its "
-                                                      "material")))
+SWITCH = Option("separate_clothing", bool, False, "Separate clothing",
+                description="Each piece of clothing is its own object, named by its material")
 
 
-@hook(name="Separate meshes", switch=SWITCH)
+@hook(name="Separate Clothing", switch=SWITCH)
 def separate_meshes(ctx):
     count = 0
     for outfit in ctx.character.outfits:

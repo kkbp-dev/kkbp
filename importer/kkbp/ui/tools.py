@@ -3,6 +3,8 @@ Character a tool works on"), calls its tool in kkbp/tools/ and reports."""
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import bpy
 
 from .. import export_ready
@@ -69,7 +71,7 @@ class KKBP_OT_export_prep(bpy.types.Operator):
 
     target: bpy.props.EnumProperty(name="Target", items=[(k, label, "") for k, (label, _) in export_prep.TARGETS.items()])
     simplify: bpy.props.EnumProperty(name="Bones", items=export_prep.SIMPLIFY)
-    atlas: bpy.props.EnumProperty(name="Atlas", items=export_prep.ATLAS + export_prep.LATER)
+    atlas: bpy.props.EnumProperty(name="Atlas", items=export_prep.ATLAS + export_prep.LATER, default="none")
     body_mask: bpy.props.EnumProperty(name="Body mask", items=export_prep.BODY_MASK)
     atlas_size: bpy.props.EnumProperty(
         name="Largest atlas", default=str(export_prep.DEFAULT_ATLAS_SIZE),
@@ -161,6 +163,49 @@ class KKBP_OT_make_atlas(bpy.types.Operator):
             return {"CANCELLED"}
         self.report({"INFO"}, f"{ch.name}'s materials are made for export")
         return {"FINISHED"}
+
+
+class KKBP_OT_save_fbx(bpy.types.Operator):
+    bl_idname = "kkbp.save_fbx"
+    bl_label = "Save FBX file"
+    bl_description = ("Saves the Character's FBX with the exporters on its Collection (Export All), then opens the "
+                      "folder it is saved in")
+    bl_options = {"REGISTER"}
+
+    @classmethod
+    def poll(cls, context):
+        if context.mode != "OBJECT":
+            return False
+        ch = _tool_character(context)
+        if ch is not None and not export_ready.is_ready(ch):
+            cls.poll_message_set("Run Export Prep first")
+            return False
+        return True
+
+    def execute(self, context):
+        ch = _character(self, context)
+        if ch is None:
+            return {"CANCELLED"}
+        collection = ch.collection
+        if collection is None or not collection.exporters:
+            self.report({"ERROR"}, f"{ch.name}'s Collection has no exporter; run Export Prep first")
+            return {"CANCELLED"}
+        paths = [Path(bpy.path.abspath(e.export_properties.filepath)) for e in collection.exporters]
+        for path in paths:
+            path.parent.mkdir(parents=True, exist_ok=True)
+        with context.temp_override(collection=collection):
+            result = bpy.ops.collection.export_all()
+        if "FINISHED" not in result:
+            self.report({"ERROR"}, f"Blender's Export All didn't finish for {collection.name}")
+            return {"CANCELLED"}
+        self.report({"INFO"}, f"Saved {paths[0]}")
+        open_folder(paths[0].parent)
+        return {"FINISHED"}
+
+
+def open_folder(folder):
+    """Shows `folder` in the system's file browser."""
+    bpy.ops.wm.path_open(filepath=str(folder))
 
 
 def _hook_items(self, context):
@@ -411,14 +456,26 @@ class KKBP_PT_tools(bpy.types.Panel):
         layout = self.layout
         layout.operator("kkbp.bulk_import", icon="FILE_FOLDER")
         layout.operator("kkbp.run_hook", icon="SCRIPT")
-        # One button that follows the Character (ADR 0063): Export Prep until it has run, then Make Atlas.
-        ch = _tool_character(context)
-        if ch is not None and export_ready.is_ready(ch):
-            layout.operator("kkbp.make_atlas", icon="TEXTURE")
-        else:
-            layout.operator("kkbp.export_prep", icon="EXPORT")
         layout.operator("kkbp.import_animation", icon="ARMATURE_DATA")
         layout.operator("kkbp.ik_snap", icon="LINKED")
+        for idname, icon in export_buttons(_tool_character(context)):
+            layout.operator(idname, icon=icon)
+
+
+def export_buttons(ch) -> list[tuple[str, str]]:
+    """The export buttons the Tools panel shows last for the selected Character, as (operator, icon):
+    only those that can run on it (ADR 0063). Export Prep on a Character imported with the FK
+    armature; Make Atlas and Save FBX file on an Export-ready Character, Make Atlas until it is atlased."""
+    if ch is None:
+        return []
+    buttons = []
+    if export_prep.cant_prep(ch) is None:
+        buttons.append(("kkbp.export_prep", "EXPORT"))
+    if export_prep.cant_atlas(ch) is None:
+        buttons.append(("kkbp.make_atlas", "TEXTURE"))
+    if export_ready.is_ready(ch):
+        buttons.append(("kkbp.save_fbx", "FILE_FOLDER"))
+    return buttons
 
 
 class KKBP_PT_material(bpy.types.Panel):
@@ -454,7 +511,7 @@ class KKBP_PT_material(bpy.types.Panel):
                 row.prop(context.scene, "kkbp_edit_saturate", text=_MENU_LABELS[menu])
 
 
-operator_classes = (KKBP_OT_merge_weights, KKBP_OT_export_prep, KKBP_OT_make_atlas, KKBP_OT_run_hook, KKBP_OT_bulk_import,
+operator_classes = (KKBP_OT_merge_weights, KKBP_OT_export_prep, KKBP_OT_make_atlas, KKBP_OT_save_fbx, KKBP_OT_run_hook, KKBP_OT_bulk_import,
                     KKBP_OT_import_animation, KKBP_OT_ik_snap, KKBP_OT_edit_material,
                     KKBP_OT_cancel_material, KKBP_OT_reset_material, KKBP_OT_save_material, KKBP_OT_link_hair)
 panel_classes = (KKBP_PT_tools, KKBP_PT_material)

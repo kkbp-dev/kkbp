@@ -66,11 +66,7 @@ TRANSLATIONS = {
     "Cycles (classic)": "Cycles (经典)",
     "The classic shaders for Cycles": "用于 Cycles 的经典着色器",
     "A very simple material setup": "非常简单的材质设置",
-    "Separation type": "分类类型",
-    "How the clothes are split into objects": "如何将衣服拆分为对象",
-    "One object per outfit": "每套服装一个对象",
-    "Each Outfit's clothes are one object": "每套服装的衣服合为一个对象",
-    "Separate all clothing": "分开所有衣服",
+    "Separate clothing": "分开衣服",
     "Each piece of clothing is its own object, named by its material": "每件衣服都是单独的对象，以其材质命名",
     "Use outlines": "使用轮廓线",
     "Gives the body, hair and clothes an outline material for each of their materials":
@@ -81,13 +77,15 @@ TRANSLATIONS = {
         "在脸部前方添加使用角色眼睛贴图的 2D 眼睛和嘴巴卡片。它们的集合默认隐藏",
     "SFW mode": "和谐模式",
     "Attempts to cover up some NSFW things": "尝试遮盖一些不和谐的内容",
-    "Rigify (for Blender)": "Rigify（用于 Blender）",
+    "Import for": "导入用于",
+    "Blender (Rigify)": "Blender（Rigify）",
     "What the Character is for: animating in Blender, or another program": "角色的用途：在 Blender 中制作动画，或用于其他程序",
     "A Rigify control rig, for animating in Blender": "Rigify 控制骨架，用于在 Blender 中制作动画",
-    "For FBX export": "用于 FBX 导出",
+    "FBX export": "FBX 导出",
+    "FBX options": "FBX 选项",
     "The game's skeleton, named and simplified for another program, with an atlas and an FBX exporter on its Collection":
         "游戏的骨架，为其他程序重命名并简化，带有图集和其集合上的 FBX 导出器",
-    "FK armature": "FK 骨架",
+    "Blender (FK armature)": "Blender（FK 骨架）",
     "The game's skeleton as a plain armature": "游戏的骨架，作为普通骨架",
     "Low poly clothes and hair": "低多边形服装和头发",
     "Sun": "日光",
@@ -110,7 +108,7 @@ TRANSLATIONS = {
     "Outlines": "轮廓线",
     "Low poly": "低多边形",
     "Separate Eyes": "分离眼睛",
-    "Separate meshes": "分离网格",
+    "Separate Clothing": "分开衣服",
     "Convert shaders": "转换着色器",
 
     # Tools
@@ -122,6 +120,9 @@ TRANSLATIONS = {
         "就地为其他程序准备以 FK 骨架导入的角色：骨骼名称、更简单的骨架、图集，以及其集合上的 FBX 导出器",
     "Names and arranges the bones for this program": "为此程序命名并整理骨骼",
     "Make Atlas": "生成图集",
+    "Save FBX file": "保存 FBX 文件",
+    "Saves the Character's FBX with the exporters on its Collection (Export All), then opens the folder it is saved in":
+        "用其集合上的导出器（全部导出）保存角色的 FBX，然后打开保存它的文件夹",
     "Makes an Export-ready Character's materials for export: atlases, or a plain material each. The KK shaders are then gone, so colours can no longer be changed with Edit Material":
         "将已准备导出的角色的材质做成导出用：图集，或每个材质一个简单材质。之后 KK 着色器会消失，因此无法再用编辑材质更改颜色",
     "Atlas": "图集",
@@ -140,7 +141,8 @@ TRANSLATIONS = {
     "Atlas of every texture": "所有贴图的图集",
     "As Atlas, with the detail, alpha and colour masks too": "与图集相同，并包含细节、透明和颜色遮罩",
     "No atlas": "不生成图集",
-    "Each material gets a plain material with its own light and normal textures": "每个材质获得一个使用其自身亮部和法线纹理的简单材质",
+    "Each material gets a plain material with its own light and normal textures. Make Atlas can still make an atlas later":
+        "每个材质获得一个使用其自身亮部和法线纹理的简单材质。之后仍可用“生成图集”生成图集",
     "Later": "稍后",
     "Keeps the KK shaders, so colours can still be changed; Make Atlas in the Tools panel makes the materials for export":
         "保留 KK 着色器，以便仍可更改颜色；工具面板中的“生成图集”会将材质做成导出用",

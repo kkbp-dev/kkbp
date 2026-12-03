@@ -66,11 +66,7 @@ TRANSLATIONS = {
     "Cycles (classic)": "Cycles (klassisch)",
     "The classic shaders for Cycles": "Die klassischen Shader für Cycles",
     "A very simple material setup": "Ein sehr einfacher Materialaufbau",
-    "Separation type": "Art der Trennung",
-    "How the clothes are split into objects": "Wie die Kleidung in Objekte aufgeteilt wird",
-    "One object per outfit": "Ein Objekt pro Outfit",
-    "Each Outfit's clothes are one object": "Die Kleidung jedes Outfits ist ein Objekt",
-    "Separate all clothing": "Alle Kleidungsstücke trennen",
+    "Separate clothing": "Kleidung trennen",
     "Each piece of clothing is its own object, named by its material":
         "Jedes Kleidungsstück ist ein eigenes Objekt, benannt nach seinem Material",
     "Use outlines": "Umrandungen verwenden",
@@ -81,14 +77,16 @@ TRANSLATIONS = {
         "Fügt vor dem Gesicht 2D-Karten für Augen und Mund hinzu, mit den Augentexturen des Charakters. Ihre Sammlung ist anfangs ausgeblendet",
     "SFW mode": "SFW-Modus",
     "Attempts to cover up some NSFW things": "Versucht, einige NSFW-Dinge zu verdecken",
-    "Rigify (for Blender)": "Rigify (für Blender)",
+    "Import for": "Import für",
+    "Blender (Rigify)": "Blender (Rigify)",
     "What the Character is for: animating in Blender, or another program":
         "Wofür der Charakter ist: Animieren in Blender oder ein anderes Programm",
     "A Rigify control rig, for animating in Blender": "Ein Rigify-Kontrollrig zum Animieren in Blender",
-    "For FBX export": "Für FBX-Export",
+    "FBX export": "FBX-Export",
+    "FBX options": "FBX-Optionen",
     "The game's skeleton, named and simplified for another program, with an atlas and an FBX exporter on its Collection":
         "Das Skelett des Spiels, für ein anderes Programm benannt und vereinfacht, mit einem Atlas und einem FBX-Exporter an seiner Sammlung",
-    "FK armature": "FK-Skelett",
+    "Blender (FK armature)": "Blender (FK-Skelett)",
     "The game's skeleton as a plain armature": "Das Skelett des Spiels als einfaches Skelett",
     "Low poly clothes and hair": "Low-Poly-Kleidung und -Haare",
     "Sun": "Sonne",
@@ -110,7 +108,7 @@ TRANSLATIONS = {
     "Outlines": "Umrandungen",
     "Low poly": "Low Poly",
     "Separate Eyes": "Augen trennen",
-    "Separate meshes": "Meshes trennen",
+    "Separate Clothing": "Kleidung trennen",
     "Convert shaders": "Shader umwandeln",
 
     # Tools
@@ -122,6 +120,9 @@ TRANSLATIONS = {
         "Bereitet einen mit dem FK-Skelett importierten Charakter direkt für ein anderes Programm vor: Knochennamen, ein einfacheres Skelett, ein Atlas und ein FBX-Exporter an seiner Sammlung",
     "Names and arranges the bones for this program": "Benennt und ordnet die Knochen für dieses Programm",
     "Make Atlas": "Atlas erstellen",
+    "Save FBX file": "FBX-Datei speichern",
+    "Saves the Character's FBX with the exporters on its Collection (Export All), then opens the folder it is saved in":
+        "Speichert die FBX des Charakters mit den Exportern seiner Sammlung (Alle exportieren) und öffnet dann den Ordner, in dem sie gespeichert ist",
     "Makes an Export-ready Character's materials for export: atlases, or a plain material each. The KK shaders are then gone, so colours can no longer be changed with Edit Material":
         "Erstellt die Materialien eines exportbereiten Charakters für den Export: Atlanten oder je ein einfaches Material. Die KK-Shader sind danach weg, Farben lassen sich also nicht mehr mit Material bearbeiten ändern",
     "Atlas": "Atlas",
@@ -143,8 +144,8 @@ TRANSLATIONS = {
     "As Atlas, with the detail, alpha and colour masks too":
         "Wie Atlas, zusätzlich mit den Detail-, Alpha- und Farbmasken",
     "No atlas": "Kein Atlas",
-    "Each material gets a plain material with its own light and normal textures":
-        "Jedes Material erhält ein einfaches Material mit seinen eigenen Hell- und Normaltexturen",
+    "Each material gets a plain material with its own light and normal textures. Make Atlas can still make an atlas later":
+        "Jedes Material erhält ein einfaches Material mit seinen eigenen Hell- und Normaltexturen. Atlas erstellen kann später noch einen Atlas erstellen",
     "Later": "Später",
     "Keeps the KK shaders, so colours can still be changed; Make Atlas in the Tools panel makes the materials for export":
         "Behält die KK-Shader, damit sich Farben noch ändern lassen; Atlas erstellen im Werkzeugbereich erstellt die Materialien für den Export",

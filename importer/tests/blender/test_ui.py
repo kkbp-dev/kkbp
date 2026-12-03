@@ -244,8 +244,10 @@ def test_collapsing_the_outliner_after_an_import_runs(build):
 
 
 def test_saved_use_rigify_defaults_give_the_armature_choice():
-    """Defaults saved before the Armature choice keep their meaning (ADR 0063)."""
+    """Defaults saved before the Import for choice keep their meaning (ADR 0063)."""
     export_ready = submodule("export_ready")
     assert export_ready.migrate_defaults({"use_rigify": False, "sfw_mode": True}) == {"armature": "fk", "sfw_mode": True}
     assert export_ready.migrate_defaults({"use_rigify": True}) == {"armature": "rigify"}
     assert export_ready.migrate_defaults({"use_rigify": False, "armature": "fbx_export"}) == {"armature": "fbx_export"}
+    assert export_ready.migrate_defaults({"separation_type": "by_material"}) == {"separate_clothing": True}
+    assert export_ready.migrate_defaults({"separation_type": "off"}) == {"separate_clothing": False}

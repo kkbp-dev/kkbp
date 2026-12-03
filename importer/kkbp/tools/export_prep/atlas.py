@@ -5,9 +5,10 @@ kkbp/atlas, which has no bpy; this module reads the images, applies the UVs and 
 materials.
 
 One atlas is made per Outfit and Part type: the body alone, each Outfit's clothes, each Outfit's
-alternates and each Outfit's hair, whether they are one object or several (Separate meshes). Every
+alternates and each Outfit's hair, whether they are one object or several (Separate Clothing). Every
 other Part gets its own. With "none" there is no atlas: each material gets a plain material of its
-own, from its own pictures.
+own, from its own pictures, with its UVs as they were; the KK materials are kept, so an atlas can
+still be made of them (`restore`).
 
 An atlas material is a plain Principled BSDF with the light atlas as its colour and alpha and the
 normal atlas as its normal map (ADR 0050): Blender's FBX exporter only finds the textures
@@ -59,14 +60,16 @@ def build(ch, mode: str, folder: Path, log, max_side: int | None = None, body_ma
     if mode == "skip_eyes":
         for obj in meshes:
             _simple_eyes(obj)
+    if mode == "none":
+        _plain(ch, meshes, folder, log, body_mask)
+        return
     groups = {}  # key -> (label, [object, ...], [material, ...])
     for obj in meshes:
         if not obj.data.uv_layers:
             log(f"{obj.name} has no UV map, so its materials are left as they are")
             continue
         for mat in _atlased(obj):
-            key = mat if mode == "none" else _group_key(obj)
-            _, objects, materials = groups.setdefault(key, (None, [], []))
+            _, objects, materials = groups.setdefault(_group_key(obj), (None, [], []))
             if obj not in objects:
                 objects.append(obj)
             if mat not in materials:
@@ -75,8 +78,64 @@ def build(ch, mode: str, folder: Path, log, max_side: int | None = None, body_ma
         _atlas_group(ch, _label(key, objects), objects, materials, mode, folder, log, max_side, body_mask)
     for obj in meshes:
         tidy_slots(obj)
-    if mode == "none":
-        log(f"{len(groups)} materials made plain, each with its own pictures")
+    for mat in [m for m in ch.materials() if m.use_fake_user]:
+        mat.use_fake_user = False  # kept by "none" for this; the atlas can't be undone but with Ctrl+Z
+
+
+def restore(ch) -> int:
+    """Puts back the KK materials that "none" made plain, so an atlas can be made of them. Returns how
+    many slots it changed."""
+    changed = 0
+    for obj in [o for o in ch.parts() if o.type == "MESH"]:
+        for slot in obj.material_slots:
+            ids = sources(slot.material) if slot.material is not None and slot.material.get(ATLAS_OF) else []
+            original = ch.material(ids[0]) if len(ids) == 1 else None
+            if original is not None and original.get(templates.TEMPLATE):
+                slot.material = original
+                changed += 1
+    return changed
+
+
+def _plain(ch, meshes, folder, log, body_mask):
+    """"none": each material gets a plain material showing its own light picture, with its alpha mask
+    folded in, and its normal map; the UVs stay as they are. The KK material is kept (a fake user),
+    so Make Atlas can put it back and make an atlas after all."""
+    done = {}
+    for obj in meshes:
+        for mat in _atlased(obj):
+            if mat in done:
+                continue
+            masked = _mask_materials([mat])
+            alpha = {mat.name: _pil(_image(mat, MASK))} if body_mask != "none" or mat not in masked else {}
+            label = _safe(mat.name)
+            images = {}
+            for slot in SLOTS["none"]:
+                picture = _pictures([mat], slot, alpha)[mat.name]
+                if isinstance(picture, tuple):
+                    continue
+                path = folder / f"{label} {slot}.png"
+                picture.save(path)
+                if slot in SHOWN:
+                    images[slot] = _load(ch, path, slot)
+            if body_mask == "every":
+                _every_outfit(None, [mat], masked, alpha, folder, label)
+            mat.use_fake_user = True
+            done[mat] = _simple_material(f"{label} Simple", images, [mat])
+    for obj in meshes:
+        for slot in obj.material_slots:
+            if slot.material in done:
+                slot.material = done[slot.material]
+        tidy_slots(obj)
+    log(f"{len(done)} materials made plain, each with its own pictures")
+
+
+def _load(ch, path, slot):
+    image = bpy.data.images.load(str(path), check_existing=False)
+    if slot in NORMALS:
+        image.colorspace_settings.name = "Non-Color"  # a Normal Map node reads the values as they are
+    image.pack()
+    image[KEY] = ch.key
+    return image
 
 
 def sources(material) -> list[str]:
@@ -176,14 +235,8 @@ def _atlas_group(ch, label, objects, materials, mode, folder, log, max_side, bod
                 continue
             path = folder / f"{name} {slot}.png"
             atlas.compose(layout, pictures).save(path)
-            if slot not in SHOWN:
-                continue
-            image = bpy.data.images.load(str(path), check_existing=False)
-            if slot in NORMALS:
-                image.colorspace_settings.name = "Non-Color"  # a Normal Map node reads the values as they are
-            image.pack()
-            image[KEY] = ch.key
-            atlas_images[slot] = image
+            if slot in SHOWN:
+                atlas_images[slot] = _load(ch, path, slot)
         if body_mask == "every":
             _every_outfit(layout, group, masked, alpha, folder, name)
         for obj in objects:
@@ -195,14 +248,12 @@ def _atlas_group(ch, label, objects, materials, mode, folder, log, max_side, bod
         # One material per render method: the materials of one atlas differ in nothing else.
         merged = {}
         for method in dict.fromkeys(m.surface_render_method for m in group):
-            title = f"{name} Simple" if mode == "none" else f"{name} Atlas" + (" Blended" if method == "BLENDED" else "")
+            title = f"{name} Atlas" + (" Blended" if method == "BLENDED" else "")
             merged[method] = _simple_material(title, atlas_images, [m for m in group if m.surface_render_method == method])
         for obj in objects:
             for slot in obj.material_slots:
                 if slot.material in group:
                     slot.material = merged[slot.material.surface_render_method]
-    if mode == "none":
-        return
     sizes = ", ".join(f"{l.size[0]} x {l.size[1]}" for l in layouts)
     if len(layouts) == 1:
         log(f"{label}: {len(materials)} materials in one atlas of {sizes}")
@@ -216,7 +267,7 @@ def _atlas_group(ch, label, objects, materials, mode, folder, log, max_side, bod
 
 
 def _every_outfit(layout, group, masked, alpha, folder, name):
-    """With "every": a light atlas for each Outfit, with that Outfit's alpha mask in the body's
+    """With "every": a light atlas (or with no `layout`, the one material's light picture) for each Outfit, with that Outfit's alpha mask in the body's
     materials, saved as `<name> main.light (Outfit NN).png` to swap in another program."""
     from ... import atlas
 
@@ -228,7 +279,9 @@ def _every_outfit(layout, group, masked, alpha, folder, name):
         own = dict(alpha)
         for mat, masks in stored.items():
             own[mat.name] = _pil(masks.get(outfit))
-        atlas.compose(layout, _pictures(group, "main.light", own)).save(folder / f"{name} main.light (Outfit {outfit:02d}).png")
+        pictures = _pictures(group, "main.light", own)
+        picture = atlas.compose(layout, pictures) if layout is not None else pictures[group[0].name]
+        picture.save(folder / f"{name} main.light (Outfit {outfit:02d}).png")
 
 
 def _simple_material(name, images, originals):

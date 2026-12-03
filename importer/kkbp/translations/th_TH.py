@@ -64,11 +64,7 @@ TRANSLATIONS = {
     "Cycles (classic)": "Cycles (คลาสสิก)",
     "The classic shaders for Cycles": "เชดเดอร์คลาสสิกสำหรับ Cycles",
     "A very simple material setup": "ชุดวัสดุแบบเรียบง่ายมาก",
-    "Separation type": "ประเภทการแยก",
-    "How the clothes are split into objects": "วิธีแยกเสื้อผ้าออกเป็นวัตถุ",
-    "One object per outfit": "หนึ่งวัตถุต่อหนึ่งชุด",
-    "Each Outfit's clothes are one object": "เสื้อผ้าของแต่ละชุดเป็นวัตถุเดียว",
-    "Separate all clothing": "แยกเสื้อผ้าทั้งหมด",
+    "Separate clothing": "แยกเสื้อผ้า",
     "Each piece of clothing is its own object, named by its material":
         "เสื้อผ้าแต่ละชิ้นเป็นวัตถุของตัวเอง ตั้งชื่อตามวัสดุ",
     "Use outlines": "ใช้เส้นขอบ",
@@ -79,14 +75,16 @@ TRANSLATIONS = {
         "เพิ่มการ์ดตาและปากแบบ 2D ไว้หน้าใบหน้า โดยใช้เท็กซ์เจอร์ตาของตัวละคร คอลเลกชันของการ์ดจะถูกซ่อนไว้ตอนเริ่มต้น",
     "SFW mode": "โหมด SFW",
     "Attempts to cover up some NSFW things": "พยายามปกปิดสิ่งที่เป็น NSFW บางส่วน",
-    "Rigify (for Blender)": "Rigify (สำหรับ Blender)",
+    "Import for": "นำเข้าสำหรับ",
+    "Blender (Rigify)": "Blender (Rigify)",
     "What the Character is for: animating in Blender, or another program":
         "ตัวละครนี้ใช้ทำอะไร: แอนิเมชันใน Blender หรือโปรแกรมอื่น",
     "A Rigify control rig, for animating in Blender": "ริกควบคุม Rigify สำหรับทำแอนิเมชันใน Blender",
-    "For FBX export": "สำหรับส่งออก FBX",
+    "FBX export": "ส่งออก FBX",
+    "FBX options": "ตัวเลือก FBX",
     "The game's skeleton, named and simplified for another program, with an atlas and an FBX exporter on its Collection":
         "โครงกระดูกของเกม ตั้งชื่อและทำให้ง่ายขึ้นสำหรับโปรแกรมอื่น พร้อมแอตลาสและตัวส่งออก FBX บนคอลเลกชันของมัน",
-    "FK armature": "อาร์มาเจอร์ FK",
+    "Blender (FK armature)": "Blender (อาร์มาเจอร์ FK)",
     "The game's skeleton as a plain armature": "โครงกระดูกของเกมเป็นอาร์มาเจอร์ธรรมดา",
     "Low poly clothes and hair": "เสื้อผ้าและผมแบบโลว์โพลี",
     "Sun": "ดวงอาทิตย์",
@@ -108,7 +106,7 @@ TRANSLATIONS = {
     "Outlines": "เส้นขอบ",
     "Low poly": "โลว์โพลี",
     "Separate Eyes": "แยกดวงตา",
-    "Separate meshes": "แยกเมช",
+    "Separate Clothing": "แยกเสื้อผ้า",
     "Convert shaders": "แปลงเชดเดอร์",
 
     # Tools
@@ -120,6 +118,9 @@ TRANSLATIONS = {
         "เตรียมตัวละครที่นำเข้าด้วยอาร์มาเจอร์ FK สำหรับโปรแกรมอื่นในที่เดิม: ชื่อกระดูก โครงกระดูกที่ง่ายขึ้น แอตลาส และตัวส่งออก FBX บนคอลเลกชันของมัน",
     "Names and arranges the bones for this program": "ตั้งชื่อและจัดเรียงกระดูกสำหรับโปรแกรมนี้",
     "Make Atlas": "สร้างแอตลาส",
+    "Save FBX file": "บันทึกไฟล์ FBX",
+    "Saves the Character's FBX with the exporters on its Collection (Export All), then opens the folder it is saved in":
+        "บันทึก FBX ของตัวละครด้วยตัวส่งออกบนคอลเลกชันของมัน (ส่งออกทั้งหมด) แล้วเปิดโฟลเดอร์ที่บันทึกไว้",
     "Makes an Export-ready Character's materials for export: atlases, or a plain material each. The KK shaders are then gone, so colours can no longer be changed with Edit Material":
         "ทำวัสดุของตัวละครที่พร้อมส่งออกให้ใช้ส่งออกได้: แอตลาส หรือวัสดุธรรมดาอย่างละหนึ่ง จากนั้นเชดเดอร์ KK จะหายไป จึงเปลี่ยนสีด้วยแก้ไขวัสดุไม่ได้อีก",
     "Atlas": "แอตลาส",
@@ -140,8 +141,8 @@ TRANSLATIONS = {
     "Atlas of every texture": "แอตลาสของทุกเท็กซ์เจอร์",
     "As Atlas, with the detail, alpha and colour masks too": "เหมือนแอตลาส และรวมมาสก์รายละเอียด อัลฟา และสีด้วย",
     "No atlas": "ไม่ใช้แอตลาส",
-    "Each material gets a plain material with its own light and normal textures":
-        "แต่ละวัสดุได้วัสดุธรรมดาที่ใช้เท็กซ์เจอร์สว่างและนอร์มอลของตัวเอง",
+    "Each material gets a plain material with its own light and normal textures. Make Atlas can still make an atlas later":
+        "แต่ละวัสดุได้วัสดุธรรมดาที่ใช้เท็กซ์เจอร์สว่างและนอร์มอลของตัวเอง ปุ่มสร้างแอตลาสยังสร้างแอตลาสภายหลังได้",
     "Later": "ภายหลัง",
     "Keeps the KK shaders, so colours can still be changed; Make Atlas in the Tools panel makes the materials for export":
         "เก็บเชดเดอร์ KK ไว้ เพื่อให้ยังเปลี่ยนสีได้ ปุ่มสร้างแอตลาสในแผงเครื่องมือจะทำวัสดุสำหรับส่งออก",

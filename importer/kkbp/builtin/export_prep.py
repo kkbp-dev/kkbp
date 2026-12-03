@@ -1,4 +1,4 @@
-"""Export Prep: the Hook that makes a Character imported For FBX export an Export-ready Character, in
+"""Export Prep: the Hook that makes a Character imported for FBX export an Export-ready Character, in
 place (ADR 0063). The work is the Export Prep tool's (tools/export_prep/), which the Tools panel also
 runs on a Character imported with the FK armature."""
 
@@ -12,7 +12,7 @@ from ..tools import export_prep
 TARGET = Option("export_target", str, "vrm", "Target", description="Names and arranges the bones for this program",
                 choices=tuple((k, label, "") for k, (label, _) in export_prep.TARGETS.items()))
 BONES = Option("export_bones", str, "very_simple", "Bones", choices=export_prep.SIMPLIFY)
-ATLAS = Option("export_atlas", str, "atlas", "Atlas", choices=export_prep.ATLAS + export_prep.LATER)
+ATLAS = Option("export_atlas", str, "none", "Atlas", choices=export_prep.ATLAS + export_prep.LATER)
 BODY_MASK = Option("export_body_mask", str, "shown", "Body mask", choices=export_prep.BODY_MASK)
 ATLAS_SIZE = Option("export_atlas_size", str, str(export_prep.DEFAULT_ATLAS_SIZE), "Largest atlas",
                     description="An object whose atlas would be wider than this gets several atlases. Nothing is "
