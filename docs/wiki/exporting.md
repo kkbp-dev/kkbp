@@ -44,7 +44,7 @@ Exports go to `KKBP Exports` in the game's main folder. Each is a folder named w
 | `.glb` files, `outfits/` | The body's meshes, and each outfit's |
 | `textures/` | The textures |
 | `kkbp_cache/` | Made by the importer, not the exporter: its log and the images it generates. Deleting it is always safe |
-| `kkbp_blender_export/` | Made by the importer's [Export Prep](export-prep.md): the FBX and the atlas pictures for another program. It isn't made again, so don't delete it while you need them |
+| `kkbp_blender_export/` | Made by the importer's [Export Prep](export-prep.md): the FBX for another program, and in `fbx_textures/` inside it the atlas pictures. It isn't made again, so don't delete it while you need them |
 
 To export somewhere else, set "Output folder" in the plugin's BepInEx settings.
 

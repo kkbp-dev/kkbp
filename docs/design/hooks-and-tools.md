@@ -9,18 +9,18 @@ The built-in Hooks are modules in `importer/kkbp/builtin/`. They run in the orde
 | Order | Hook (name in `BUILTIN_HOOKS`) | Options | Default | Asset file |
 |---|---|---|---|---|
 | 1 | Convert shaders | `convert_shaders` (choice): `off` "Eevee", `eevee_mod`, `cycles`, `cycles_classic`, `principled` | `off` | none: the variants are in `library.blend` |
-| 2 | Separate meshes | `separation_type` (choice): `off` "One object per outfit", `by_material` "Separate all clothing" | `off` | none |
+| 2 | Separate Clothing | `separate_clothing` (bool) "Separate clothing"; the panel shows it after Outlines (`PANEL_AFTER` in `ui/options.py`), since it must run before them | off | none |
 | 3 | Outlines | `use_outlines` (bool) | on | `outlines.blend` |
 | 4 | Face cards | `use_face_cards` (bool) | off | `face_cards.blend` |
 | 5 | SFW | `sfw_mode` (bool) | off | none |
-| 6 | Rigify | `armature` (choice, shared with Export Prep): on for `rigify` "Rigify (for Blender)"; `fbx_export` "For FBX export" and `fk` "FK armature" are off | `rigify` | `rigify.blend` |
+| 6 | Rigify | `armature` "Import for" (choice, shared with Export Prep): on for `rigify` "Blender (Rigify)"; `fbx_export` "FBX export" and `fk` "Blender (FK armature)" are off | `rigify` | `rigify.blend` |
 | 7 | Separate Eyes | `separate_eyes` (bool) | off | none |
 | 8 | Export Prep | `armature`: on for `fbx_export`. `export_target`, `export_bones`, `export_atlas` (with `later`), `export_body_mask`, `export_atlas_size` | off | none |
 | 9 | Low poly | `low_poly` (choice): `off` "Off", `light` "Light (50%)", `medium` "Medium (25%)", `strong` "Strong (10%)" | `off` | none |
 | 10 | Sun | `use_sun` (bool) | off | none |
 | 11 | Delete default scene | `delete_default_scene` (bool) | on | none |
 
-The Core Import welds the copies of each vertex before any Hook runs ([ADR 0047](../adr/0047-the-exporter-makes-vertex-copies-one-and-mirrors-the-body.md)). SFW comes before Rigify so the rig is built without the bones it deletes. Separate Eyes comes after Rigify so the new Parts are made on the finished rig. Export Prep runs instead of Rigify, after every Hook that changes the meshes it atlases; For FBX export, Convert shaders, Outlines and Low poly don't run (`export_ready.NOT_FOR_FBX_EXPORT`, [ADR 0063](../adr/0063-the-character-is-made-ready-for-fbx-export-at-import.md)), and the panel hides their options. Low poly copies the finished clothes and hair, so it comes after every Hook that changes them. Sun comes after the Hooks that add Parts; its light reaches the whole Character Collection, so Parts added later are lit too. Delete default scene runs last, once every object the other Hooks add is in the file.
+The Core Import welds the copies of each vertex before any Hook runs ([ADR 0047](../adr/0047-the-exporter-makes-vertex-copies-one-and-mirrors-the-body.md)). SFW comes before Rigify so the rig is built without the bones it deletes. Separate Eyes comes after Rigify so the new Parts are made on the finished rig. Export Prep runs instead of Rigify, after every Hook that changes the meshes it atlases; For an FBX export, Convert shaders, Outlines, Face cards, Separate Eyes, Low poly and Sun don't run (`export_ready.NOT_FOR_FBX_EXPORT`, [ADR 0063](../adr/0063-the-character-is-made-ready-for-fbx-export-at-import.md)), and the panel hides their options. The panel lists the Import for choice first, with Export Prep's options below it as "FBX options". Low poly copies the finished clothes and hair, so it comes after every Hook that changes them. Sun comes after the Hooks that add Parts; its light reaches the whole Character Collection, so Parts added later are lit too. Delete default scene runs last, once every object the other Hooks add is in the file.
 
 ### Convert shaders (`shaders.py`)
 
@@ -30,9 +30,9 @@ Swaps the materials of the body, hair, clothes and alternate clothes to another 
 - `cycles` and `cycles_classic`: the eyelines and eyebrows draw without shadows, and the eyelines move forward a little so they don't sink into the face.
 - `principled`: a `.Principled` variant group, a very simple material.
 
-### Separate meshes (`separate.py`)
+### Separate Clothing (`separate.py`)
 
-With `by_material`, splits each `outfit` Part into one Part per material, named by material Id (D17).
+When on, splits each `outfit` Part into one Part per material, named by material Id (D17).
 
 ### Outlines (`outlines.py`)
 
@@ -94,7 +94,7 @@ The tools are modules in `importer/kkbp/tools/`, with their operators in `ui/too
 |---|---|---|
 | Edit Material, with Cancel, Reset and Save | `edit_material.py`, `bake.py`, `kkbp/shading/` | Swaps a material for an editable one that rebuilds the game's colouring from the bundle's textures and colours, through the profile's `EDIT` tables (D37 to D41). Save bakes light and dark with Eevee, in a scene of its own, into the original Light Dark material (D44). The dark-texture and saturation maths is whole-array numpy with no `bpy` (D42). The templates made from KK's and KKS's shaders take Shown Colours unless the menu is Off; the panel labels it Shown colours or Saturate by the material's template (D70). SVS has its own templates (D46); its face's Save also bakes the face without its eyeshadow |
 | Link Hair | `link_hair.py` | Puts every hair material of the object into edit and copies the active one's light and dark settings to them (D45) |
-| Export Prep | `export_prep/` | Readies a Character without a rig for another program, in place, and makes it an Export-ready Character (ADR 0063): the joint corrections' rig, the outlines and the low poly copies come off; one module per target (VRM, VRChat, Unreal, Koikatsu, no change), built by Bone Role; simplification by Bone Group; an FBX exporter on the Character's Collection, writing to the bundle's `kkbp_blender_export/`. The import runs it For FBX export (the Export Prep Hook); the Tools panel runs it on an FK Character. Make Atlas makes the materials for export then, or later: atlases (D28), one per Outfit and Part type, or with No atlas a plain material each, all plain Principled BSDFs so that the FBX exporter embeds the light and normal pictures (ADR 0050). Body mask picks the body atlas's alpha mask. The Tools panel shows Export Prep until it has run, then Make Atlas |
+| Export Prep | `export_prep/` | Readies a Character without a rig for another program, in place, and makes it an Export-ready Character (ADR 0063): the joint corrections' rig, the outlines and the low poly copies come off; one module per target (VRM, VRChat, Unreal, Koikatsu, no change), built by Bone Role (VRChat merges every bone on the arms and legs but the next limb bone, for its IK; Unreal takes the Mannequin's names and shape, merging the game's pelvis and lower shins, and Save FBX file names its armature `Armature` while saving); simplification by Bone Group; an FBX exporter on the Character's Collection, writing to the bundle's `kkbp_blender_export/`, with every picture in its `fbx_textures/`. The import runs it for FBX export (the Export Prep Hook); the Tools panel runs it on an FK Character. Make Atlas makes the materials for export then, or later: atlases (D28), one per Outfit and Part type, or with No atlas (the default) a plain material each, which keeps the UVs and the KK materials so Make Atlas can still make an atlas, all plain Principled BSDFs so that the FBX exporter embeds the light and normal pictures (ADR 0050). Body mask picks the body atlas's alpha mask. At the bottom of the Tools panel, each export button shows only when it can run on the selected Character (`ui/tools.export_buttons`): Export Prep on an FK Character, Make Atlas until the atlas is made, and Save FBX file, which runs the Collection's Export All and opens the FBX's folder, on any Export-ready Character |
 | The atlas | `kkbp/atlas/` | Export Prep's atlas: a layout and compositing part with no `bpy` (Pillow, tested with pytest) and a thin Blender part |
 | Merge Weights | `merge_weights.py` | Gives the selected bones' weights to their parents and deletes the bones. In operator search, not on the panel |
 | Import Animation, Snap IKs | `animation.py` | Puts a Koikatsu `.fbx` animation on the Rigify rig with KKBP's own retargeting, mapped by Bone Role (D34). Snap IKs snaps the IK controls to the FK pose |

@@ -32,7 +32,7 @@ STEPS = [
 
 - Hooks run only **after the Core Import has finished**. There are no hook points between phases, and Hooks cannot replace built-in Steps.
 - Everything optional is a built-in Hook on that same hook point ([hooks-and-tools.md](hooks-and-tools.md)): the shader conversions, separating meshes, outlines, face cards, SFW, Rigify, separating the eyes and deleting the default scene.
-- A Hook's switch is a bool or a choice option: Convert shaders and Separate meshes (its **Separation type**) have a choice rather than an on/off switch.
+- A Hook's switch is a bool or a choice option: Convert shaders, Low poly and Armature (shared by Rigify and Export Prep) have a choice rather than an on/off switch.
 - A Hook owns its own asset file if it needs one (Rigify widgets, the face-card rig). User Hooks can bring their own `.blend` too, for example to replace the Material Templates after the import.
 - Registration: built-ins, add-ons and folder scripts all use one decorator, `kkbp.hook` (it calls the internal `register_hook`). A folder script is a `.py` file with one or more decorated functions, and loading the file registers them.
 - An extension's module name is `bl_ext.<repository>.kkbp` and differs between systems, so there is no `import kkbp`. The hooks-folder loader puts the public API into each script's namespace as `kkbp` before running it:

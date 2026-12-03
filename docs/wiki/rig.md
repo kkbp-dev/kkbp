@@ -41,7 +41,7 @@ Snap IKs, in the Tools panel, snaps the rig's IK controls to the current FK pose
 
 ## Without Rigify
 
-With Armature set to FK armature, the character keeps the game's own skeleton as a plain armature. To send the character to another program, set Armature to For FBX export instead: see [Export Prep](export-prep.md). The Rigify rig itself can't be exported.
+With Import for set to Blender (FK armature), the character keeps the game's own skeleton as a plain armature. To send the character to another program, set Import for to FBX export instead: see [Export Prep](export-prep.md). The Rigify rig itself can't be exported.
 
 To add the rig to a character imported with the FK armature, use Run Hook in the Tools panel and pick Rigify.
 
