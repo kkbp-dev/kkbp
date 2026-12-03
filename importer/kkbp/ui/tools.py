@@ -3,6 +3,7 @@ Character a tool works on"), calls its tool in kkbp/tools/ and reports."""
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 from pathlib import Path
 
 import bpy
@@ -193,14 +194,42 @@ class KKBP_OT_save_fbx(bpy.types.Operator):
         paths = [Path(bpy.path.abspath(e.export_properties.filepath)) for e in collection.exporters]
         for path in paths:
             path.parent.mkdir(parents=True, exist_ok=True)
-        with context.temp_override(collection=collection):
-            result = bpy.ops.collection.export_all()
+        with _armature_named_for(ch, self):
+            with context.temp_override(collection=collection):
+                result = bpy.ops.collection.export_all()
         if "FINISHED" not in result:
             self.report({"ERROR"}, f"Blender's Export All didn't finish for {collection.name}")
             return {"CANCELLED"}
         self.report({"INFO"}, f"Saved {paths[0]}")
         open_folder(paths[0].parent)
         return {"FINISHED"}
+
+
+# Unreal's FBX import turns the armature object into an extra root bone above the skeleton's own
+# root, unless the object is called exactly this.
+UNREAL_ARMATURE_NAME = "Armature"
+
+
+@contextmanager
+def _armature_named_for(ch, op):
+    """For the Unreal target, the Character's armature object is called "Armature" while the FBX is
+    written, then gets its name back. Another object of that name in the file keeps it from that."""
+    armature = ch.armature
+    if armature is None or armature.get(export_ready.TARGET) != "unreal":
+        yield
+        return
+    before = armature.name
+    armature.name = UNREAL_ARMATURE_NAME
+    if armature.name != UNREAL_ARMATURE_NAME:
+        armature.name = before
+        op.report({"WARNING"}, "Another object is called Armature, so Unreal will import this armature as an "
+                               "extra root bone; rename that object and save again")
+        yield
+        return
+    try:
+        yield
+    finally:
+        armature.name = before
 
 
 def open_folder(folder):

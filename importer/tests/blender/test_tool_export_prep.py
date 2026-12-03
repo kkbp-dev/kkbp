@@ -430,3 +430,59 @@ def test_save_fbx_file_exports_and_opens_the_folder(ch, tmp_path, monkeypatch):
     assert path.is_file() and path.stat().st_size > 0
     assert opened == [path.parent]
 
+
+@pytest.mark.parametrize("bones", ["very_simple", "none"])
+def test_the_unreal_skeleton_has_the_mannequins_shape(ch, bones):
+    """root > pelvis > spine_01..03 > neck_01 > head, the clavicles off spine_03, pelvis > thigh > calf >
+    foot > ball, and no two bone names that Unreal, which ignores case, would take for one. With "No
+    change" the game's extra bones may sit between them, as Unreal's retargeting allows: each bone's
+    nearest Mannequin bone above it is checked."""
+    unreal = submodule("tools.export_prep.unreal")
+    export_prep.prep(ch, "unreal", bones, "later", log=lambda m: None)
+    b = ch.armature.data.bones
+    mannequin = set(unreal.MANNEQUIN.values())
+
+    def parent(name):
+        up = b[name].parent
+        while up is not None and up.name not in mannequin:
+            up = up.parent
+        return up.name if up else None
+
+    assert parent("root") is None and parent("pelvis") == "root"
+    assert [parent(n) for n in ("spine_01", "spine_02", "spine_03", "neck_01", "head")] == \
+        ["pelvis", "spine_01", "spine_02", "spine_03", "neck_01"]
+    for s in "lr":
+        assert parent(f"clavicle_{s}") == "spine_03" and parent(f"upperarm_{s}") == f"clavicle_{s}"
+        assert [parent(n) for n in (f"thigh_{s}", f"calf_{s}", f"foot_{s}", f"ball_{s}")] == \
+            ["pelvis", f"thigh_{s}", f"calf_{s}", f"foot_{s}"]
+    lower = [n.lower() for n in b.keys()]
+    assert len(lower) == len(set(lower)), sorted(n for n in lower if lower.count(n) > 1)
+    assert "neck" not in b and "Center" not in b
+
+
+@pytest.mark.parametrize("bones", ["very_simple", "simple", "none"])
+def test_vrchats_limb_bones_have_only_the_next_bone_as_a_child(ch, bones):
+    """VRChat's IK reads the first child of the upper and lower arm and leg, and wants the neck and
+    shoulders to be the chest's children."""
+    export_prep.prep(ch, "vrc", bones, "later", log=lambda m: None)
+    b = ch.armature.data.bones
+    for side in ("Left", "Right"):
+        for bone, child in (("arm", "elbow"), ("elbow", "wrist"), ("leg", "knee"), ("knee", "ankle")):
+            assert [c.name for c in b[f"{side} {bone}"].children] == [f"{side} {child}"], (bones, side, bone)
+        assert b[f"{side} shoulder"].parent.name == "Chest"
+    assert b["Neck"].parent.name == "Chest" and b["Hips"].parent is None
+
+
+def test_save_fbx_file_names_an_unreal_armature_armature(ch, tmp_path, monkeypatch):
+    """Unreal makes the FBX's armature node an extra root bone unless it is called Armature."""
+    tools = submodule("ui.tools")
+    monkeypatch.setattr(tools, "open_folder", lambda folder: None)
+    export_prep.prep(ch, "unreal", "very_simple", "later", log=lambda m: None)
+    name = ch.armature.name
+    path = tmp_path / "model.fbx"
+    ch.collection.exporters[0].export_properties.filepath = str(path)
+    bpy.context.view_layer.objects.active = ch.body
+    assert bpy.ops.kkbp.save_fbx() == {"FINISHED"}
+    fbx = path.read_bytes()
+    assert b"Armature\x00\x01Model" in fbx and name.encode() not in fbx
+    assert ch.armature.name == name  # its own name back
