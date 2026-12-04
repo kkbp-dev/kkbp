@@ -89,6 +89,7 @@ ADRs:
 - [0061 The gag eyes and tears sit in front of Body for Eevee's sorting](../adr/0061-the-gag-eyes-and-tears-sit-in-front-of-body-for-eevees-sorting.md)
 - [0062 The adapters skin with weights that add up to 1](../adr/0062-the-adapters-skin-with-weights-that-add-up-to-1.md)
 - [0063 The Character is made ready for FBX export at import, in place](../adr/0063-the-character-is-made-ready-for-fbx-export-at-import.md)
+- [0064 Freeze Shape Keys keeps the maker's face](../adr/0064-freeze-shape-keys-keeps-the-makers-face.md)
 
 ## Decisions
 

@@ -146,16 +146,24 @@ namespace KKBP.Exporter
 
         private IEnumerator Prepare()
         {
+            if (Options.EnabledShapeKeys)
+            {
+                RefuseGagEyes();
+            }
             startFace = new FaceState(cha);
-            cha.ChangeEyesBlinkFlag(false);
+            // Turning blinking off opens the eyes all the way; when it is already off, the eyes stay as
+            // open as the maker set them.
+            if (cha.GetEyesBlinkFlag())
+            {
+                cha.ChangeEyesBlinkFlag(false);
+            }
             cha.ChangeLookEyesTarget(1, null, 0f);
             cha.ChangeLookNeckPtn(3);
-            cha.ChangeEyesPtn(0, false);
-            cha.ChangeEyebrowPtn(0, false);
-            cha.ChangeMouthPtn(0, false);
-            cha.ChangeEyesOpenMax(1f);
-            cha.ChangeEyebrowOpenMax(1f);
-            cha.ChangeMouthOpenMax(1f);
+            // Freeze Shape Keys keeps the maker's face for the meshes; CaptureBody makes it neutral after them.
+            if (!Options.EnabledShapeKeys)
+            {
+                NeutralFace();
+            }
             cha.ReleaseHitObject();
             if (Options.CurrentPose)
             {
@@ -169,6 +177,35 @@ namespace KKBP.Exporter
             yield return null;
             yield return null;
             yield return Settle();
+        }
+
+        /// <summary>
+        /// Pattern 0 on the eyes, eyebrows and mouth, each as open as it goes. Expressions bakes every
+        /// pattern at the controllers' open rates, so it needs these.
+        /// </summary>
+        private void NeutralFace()
+        {
+            cha.ChangeEyesPtn(0, false);
+            cha.ChangeEyebrowPtn(0, false);
+            cha.ChangeMouthPtn(0, false);
+            cha.ChangeEyesOpenMax(1f);
+            cha.ChangeEyebrowOpenMax(1f);
+            cha.ChangeMouthOpenMax(1f);
+        }
+
+        /// <summary>
+        /// Freeze Shape Keys keeps the maker's face, but a gag-eye pattern hides the eyes, and the capture
+        /// leaves hidden objects out.
+        /// </summary>
+        private void RefuseGagEyes()
+        {
+            var infos = cha.lstCtrl.GetCategoryInfo(ChaListDefine.CategoryNo.cha_eyeset);
+            ListInfoBase info;
+            if (infos.TryGetValue(cha.GetEyesPtn(), out info) && info.GetInfoInt(ChaListDefine.KeyType.EyeObjNo) > 0)
+            {
+                throw new ExportException("Freeze Shape Keys can't freeze the gag eyes \"" + info.Name
+                    + "\": they hide the eyes. Pick another eye pattern, or turn Freeze Shape Keys off.");
+            }
         }
 
         /// <summary>With physics, lets dynamic bones settle for two seconds; without, resets them.</summary>
@@ -287,6 +324,11 @@ namespace KKBP.Exporter
             if (riggedTongue != null && !seen.Contains(riggedTongue))
             {
                 Keep(captured, AddRenderer(sink, riggedTongue));
+            }
+            if (Options.EnabledShapeKeys)
+            {
+                // The meshes have frozen the maker's face; the expressions are baked from the neutral one.
+                NeutralFace();
             }
             new Expressions(cha, table, materials, captured, Warnings).Bake(sink);
             new Creates(cha, materials, Warnings).AttachBody(sink, captured);
