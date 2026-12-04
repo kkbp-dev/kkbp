@@ -94,10 +94,12 @@ namespace KKBP.Exporter
                 data.BoneKeys[i] = rig.BoneKey(bones[i] != null ? bones[i] : rig.Top);
             }
 
-            var basis = mesh.vertices;
+            // Managed arrays, copied from the game's once: passed as Vector3[], an IL2CPP array is copied
+            // again, and AddCurrentShapeKeys's changes would go into that copy and be lost.
+            Vector3[] basis = mesh.vertices;
             // As the mesh stores them, before any shape key or bone moves them (ADR 0052).
             data.UnposedPositions = Unposed(basis, renderer.transform.lossyScale);
-            var normals = mesh.normals;
+            Vector3[] normals = mesh.normals;
             var tangents = mesh.tangents;
             if (freezeShapeKeys && smr != null)
             {
