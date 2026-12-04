@@ -22,7 +22,7 @@ All five are off to begin with.
 | Export All Outfits | Exports every outfit on the card. Off, only the outfit being worn is exported | Whenever you want 🙂|
 | Export Variations | Also exports the half-off versions of the clothes, such as an unbuttoned shirt. The export is larger | Whenever you want 🙂 |
 | Freeze Current Pose | Keeps the pose the character is in. Off, the character is exported in a T-pose | 3D printing, still renders, etc |
-| Freeze Shape Keys | Bakes the current facial expression into the mesh | 3D printing, still renders, etc |
+| Freeze Shape Keys | Bakes the facial expression the maker shows into the mesh. Gag eyes (such as heart or swirl eyes) can't be frozen: the export stops and asks for another eye pattern | 3D printing, still renders, etc |
 | Disable Physics | Exports the hair and skirt in their neutral shape. Off, the exporter waits two seconds for them to settle under gravity | Good when you want to apply blender physics or game engine physics to these bones. Also good if you plan on re-weighting or re-rigging the character|
 
 ## Exporting a folder of cards
