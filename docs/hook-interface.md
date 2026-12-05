@@ -1,6 +1,6 @@
-# Hook interface 2.3
+# Hook interface 2.4
 
-How to write a Hook: a script that KKBP runs on each Character it imports, after the Core Import has rebuilt it. This is version **2.3** of the hook interface (`kkbp.HOOK_API_VERSION`). The design behind it is in [design/import-pipeline.md](design/import-pipeline.md#hooks); terms are defined in [CONTEXT.md](../CONTEXT.md).
+How to write a Hook: a script that KKBP runs on each Character it imports, after the Core Import has rebuilt it. This is version **2.4** of the hook interface (`kkbp.HOOK_API_VERSION`). The design behind it is in [design/import-pipeline.md](design/import-pipeline.md#hooks); terms are defined in [CONTEXT.md](../CONTEXT.md).
 
 ## A first Hook
 
@@ -194,6 +194,16 @@ Part Roles: `body`, `hair`, `outfit`, `alt_outfit`, `tears`, `gag_eyes`, `armatu
 
 `kkbp.import_bundle(path, options=None, hooks=None)` imports a bundle without the UI and returns a `kkbp.ImportResult`: `ok`, `character_key`, `character_name`, `game`, `failed_step` and `error`, the `steps` and `hooks` that ran (`kkbp.StepOutcome` and `kkbp.HookOutcome`, each with a `name`, `status` and `reason`), `warnings` and `log_path`. `options` overrides Import Options by name; `hooks` overrides which Hooks run (`[]` for none).
 
+## Retargeting an animation
+
+`kkbp.retarget(ch, source, name=None, stretch_arms=False, log=None)` puts the animation of `source` on the Character's Rigify rig as a new action, makes it the rig's active action and returns it. This is the retarget Import Animation uses, for an animation that doesn't come from an FBX file.
+
+- `source` is an armature object whose bones carry the game's names (the bundle's bone Ids, such as `cf_j_hips`) and stand in the game's rest pose, in the same units as the Character. The bones may have parents or not; only the bones the rig follows are read, so a source with only a hand's bones drives only that hand's fingers.
+- The source's pose is read at every frame of its action's frame range, and the new action has a key on each of those frames. Each rig control takes its source bone's change of world rotation from rest, applied in the rig's own space, so the animation plays wherever the rig is. The torso moves the game's hips joint as the source moves its hips, scaled by the two hips' heights ([ADR 0065](adr/0065-the-retarget-moves-the-games-hips-joint.md)).
+- The limbs are switched to FK. The scene's frame range isn't changed.
+- Both armatures must be evaluated by the scene: in the view layer and not disabled in viewports. Hidden with the eye icon is fine. Otherwise, and when the Character has no Rigify rig or `source` isn't an armature with an action, it raises `ValueError`.
+- `name` is the action's name; by default the source action's, which Blender numbers (`.001`) while the source action exists. `stretch_arms` keys the arms 5% longer, as Import Animation's "Lengthen arms" does. `log` gets progress lines.
+
 ## Versions
 
 - The hook interface has its own `major.minor` version, separate from KKBP's. Everything on this page is the interface: the names in `kkbp`, `ctx`, the starting state, Character, Bundle and `kkbp.templates`. Anything else in KKBP's modules is internal and may change in any release.
@@ -203,3 +213,4 @@ Part Roles: `body`, `hair`, `outfit`, `alt_outfit`, `tears`, `gag_eyes`, `armatu
 - 2.1 added `ch.bone(id)`.
 - 2.2 added the `low_poly` Part Role.
 - 2.3 added the `sun` Part Role.
+- 2.4 added `kkbp.retarget`.
