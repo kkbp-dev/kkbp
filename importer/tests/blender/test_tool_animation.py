@@ -251,6 +251,7 @@ def test_the_hips_joint_follows_the_source_hips(golden_import):
     # The joint, found here from the spine bone, which the Rigify Hook moves only to the floor with the rest
     joint = game[hips.id] + (rig.data.bones[rigged.bone(spine.id)].head_local - game[spine.id])
     assert (animation.hips_joint(rigged) - joint).length < 1e-4
+    assert api.hips_joint is animation.hips_joint  # public since hook interface 2.5
     turn, move = Quaternion((1.0, 0.0, 0.0), math.radians(90)), Vector((0.0, 0.2, -0.6))
     source = _hips_source(rigged, joint, turn, move)
     assert [t for _, t in animation.pairs(skeleton, source, rig)] == ["torso"]

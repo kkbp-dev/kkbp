@@ -1,6 +1,6 @@
-# Hook interface 2.4
+# Hook interface 2.5
 
-How to write a Hook: a script that KKBP runs on each Character it imports, after the Core Import has rebuilt it. This is version **2.4** of the hook interface (`kkbp.HOOK_API_VERSION`). The design behind it is in [design/import-pipeline.md](design/import-pipeline.md#hooks); terms are defined in [CONTEXT.md](../CONTEXT.md).
+How to write a Hook: a script that KKBP runs on each Character it imports, after the Core Import has rebuilt it. This is version **2.5** of the hook interface (`kkbp.HOOK_API_VERSION`). The design behind it is in [design/import-pipeline.md](design/import-pipeline.md#hooks); terms are defined in [CONTEXT.md](../CONTEXT.md).
 
 ## A first Hook
 
@@ -204,6 +204,8 @@ Part Roles: `body`, `hair`, `outfit`, `alt_outfit`, `tears`, `gag_eyes`, `armatu
 - Both armatures must be evaluated by the scene: in the view layer and not disabled in viewports. Hidden with the eye icon is fine. Otherwise, and when the Character has no Rigify rig or `source` isn't an armature with an action, it raises `ValueError`.
 - `name` is the action's name; by default the source action's, which Blender numbers (`.001`) while the source action exists. `stretch_arms` keys the arms 5% longer, as Import Animation's "Lengthen arms" does. `log` gets progress lines.
 
+`kkbp.hips_joint(ch)` is where the game's hips joint is, the point the retarget moves the torso about, as a `mathutils.Vector` in the space of the Character's Rigify rig at rest. The rig's torso control and its Hips bone sit elsewhere, so a tool that changes the torso's movement afterwards, such as fitting it to another Character's size, needs this point. It is `None` when the Character has no Rigify rig or its skeleton has no `hips` Bone Role, and it reads the Character's Export Bundle, so it raises `kkbp.CharacterError` when the bundle is gone.
+
 ## Versions
 
 - The hook interface has its own `major.minor` version, separate from KKBP's. Everything on this page is the interface: the names in `kkbp`, `ctx`, the starting state, Character, Bundle and `kkbp.templates`. Anything else in KKBP's modules is internal and may change in any release.
@@ -214,3 +216,4 @@ Part Roles: `body`, `hair`, `outfit`, `alt_outfit`, `tears`, `gag_eyes`, `armatu
 - 2.2 added the `low_poly` Part Role.
 - 2.3 added the `sun` Part Role.
 - 2.4 added `kkbp.retarget`.
+- 2.5 added `kkbp.hips_joint`.
