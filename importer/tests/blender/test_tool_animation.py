@@ -10,7 +10,7 @@ import math
 
 import bpy
 import pytest
-from mathutils import Matrix, Vector
+from mathutils import Matrix, Quaternion, Vector
 
 from conftest import submodule
 
@@ -214,6 +214,55 @@ def test_a_frame_the_quick_way_misses_is_posed_level_by_level(golden_import, tmp
                     rig.matrix_world @ rig.data.bones[deform].matrix_local)
         axis = (rig.matrix_world @ rig.data.bones[deform].matrix_local).to_3x3() @ Vector((0.0, 1.0, 0.0))
         assert math.degrees((want @ axis).angle(got @ axis)) < 5, game
+
+
+def _hips_source(rigged, joint, turn, move):
+    """A source armature with only the game's hips bone, at `joint` in the rig's space; at frame 2 the
+    hips turn by `turn` about their head and move by `move`."""
+    hips = rigged.bundle().skeleton.by_role("hips")
+    data = bpy.data.armatures.new("Hips source")
+    source = bpy.data.objects.new("Hips source", data)
+    bpy.context.scene.collection.objects.link(source)
+    source.matrix_world = rigged.rig.matrix_world
+    with editing.editing(source):
+        eb = data.edit_bones.new(hips.id)
+        eb.head, eb.tail = joint, joint + Vector((0.0, 0.0, 0.1))
+    source.animation_data_create()
+    source.animation_data.action = bpy.data.actions.new("lie down")
+    pb = source.pose.bones[hips.id]
+    pb.rotation_mode = "QUATERNION"
+    about_joint = Matrix.Translation(joint + move) @ turn.to_matrix().to_4x4() @ Matrix.Translation(-joint)
+    for frame, basis in ((1, Matrix()), (2, about_joint)):
+        pb.matrix = basis @ pb.bone.matrix_local
+        pb.keyframe_insert("rotation_quaternion", frame=frame)
+        pb.keyframe_insert("location", frame=frame)
+    return source
+
+
+def test_the_hips_joint_follows_the_source_hips(golden_import):
+    """ADR 0065: a source that lays its hips down and moves them moves the game's hips joint the same
+    way. The torso control sits below the joint, and turning the body about the control shifted a
+    lying Character by several centimetres."""
+    result, rigged = golden_import("kk", hooks=["Rigify"])
+    rig, skeleton = rigged.rig, rigged.bundle().skeleton
+    game = animation.game_heads(skeleton)
+    hips, spine = skeleton.by_role("hips"), skeleton.by_role("spine")
+    # The joint, found here from the spine bone, which the Rigify Hook moves only to the floor with the rest
+    joint = game[hips.id] + (rig.data.bones[rigged.bone(spine.id)].head_local - game[spine.id])
+    assert (animation.hips_joint(rigged) - joint).length < 1e-4
+    turn, move = Quaternion((1.0, 0.0, 0.0), math.radians(90)), Vector((0.0, 0.2, -0.6))
+    source = _hips_source(rigged, joint, turn, move)
+    mapping = animation.pairs(skeleton, source, rig)
+    assert [t for _, t in mapping] == ["torso"]
+    with animation._meshes_set_aside(rigged):
+        animation._retarget(rig, source, mapping, "lie down", False, animation.hips_joint(rigged))
+    bpy.data.objects.remove(source)
+    bpy.context.scene.frame_set(2)
+    torso = rig.pose.bones["torso"]
+    moved = torso.matrix @ torso.bone.matrix_local.inverted() @ joint
+    assert (moved - (joint + move)).length < 1e-3, (moved, joint + move)
+    angle = torso.matrix.to_quaternion().rotation_difference(turn @ torso.bone.matrix_local.to_quaternion()).angle
+    assert math.degrees(min(angle, 2 * math.pi - angle)) < 0.1
 
 
 def test_ik_snap_switches_the_limbs_to_ik(walked):

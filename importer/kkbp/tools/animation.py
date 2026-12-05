@@ -4,9 +4,12 @@ the bundle's bone Ids, so each rig control is found from a Bone Role (or, for bo
 the game name), with no retargeting add-on.
 
 Each frame, every mapped control takes its source bone's change of world rotation from its rest
-pose, applied to the control's own rest; the torso also follows the source hips' movement, scaled by
-the ratio of the two hips' heights. Controls are posed parents first, with one or two scene updates a
-frame (`_pose_at_once`), and the Character's meshes are kept out of the evaluation meanwhile.
+pose, applied to the control's own rest, so each deform bone turns as the game bone does. The torso
+also moves the game's hips joint as the source moves its hips, scaled by the ratio of the two hips'
+heights: the Rigify Hook's torso control sits below that joint, and turning the body about the
+control instead shifted a lying Character by several centimetres (ADR 0065). Controls are posed
+parents first, with one or two scene updates a frame (`_pose_at_once`), and the Character's meshes
+are kept out of the evaluation meanwhile.
 """
 
 from __future__ import annotations
@@ -17,10 +20,11 @@ from contextlib import contextmanager
 from pathlib import Path
 
 import bpy
-from mathutils import Matrix
+from mathutils import Matrix, Quaternion, Vector
 
 from .. import compat
 from ..bone_names import ROLE_NAMES
+from ..character import RIGIFY_ORIGINAL_PREFIX
 
 FBX_SCALE = 96  # the legacy import's global scale for the game's FBX animations
 # Bone Role -> the rig control it drives. FK controls are the legacy rig names plus "_fk".
@@ -68,7 +72,7 @@ def import_animation(ch, path, stretch_arms: bool = True, log=print):
         mapping = pairs(ch.bundle().skeleton, source, rig)
         log(f"{len(mapping)} rig controls follow the animation")
         with _meshes_set_aside(ch):
-            action, slow = _retarget(rig, source, mapping, _name(path), stretch_arms)
+            action, slow = _retarget(rig, source, mapping, _name(path), stretch_arms, hips_joint(ch))
         if slow:
             log(f"{slow} frames were posed the slower way, one update for each bone depth")
     finally:
@@ -95,6 +99,51 @@ def ik_snap(rig):
         rig.pose.bones[f"{limb}_parent"]["IK_FK"] = 0
 
 
+def hips_joint(ch):
+    """Where the game's hips joint is in the space of the Character's rig at rest, or None.
+
+    Neither the rig's torso control nor its Hips bone is at the joint, and the Rigify Hook moves every
+    bone when it stands the rig on the floor (ADR 0027). So this is the bundle's rest position of the
+    `hips` bone, moved by the median offset between the bundle's rest positions and the rig's own
+    copies of the same bones, most of which the Rigify Hook doesn't move."""
+    rig = ch.rig
+    skeleton = ch.bundle().skeleton
+    hips = skeleton.by_role("hips")
+    if rig is None or hips is None:
+        return None
+    game = game_heads(skeleton)
+    offsets = [b.head_local - game[b["id"]] for b in rig.data.bones
+               if b.get("id") in game and b.name in (RIGIFY_ORIGINAL_PREFIX + b["id"], b["id"])]
+    if not offsets:
+        return None
+    middle = len(offsets) // 2
+    return game[hips.id] + Vector([sorted(o[i] for o in offsets)[middle] for i in range(3)])
+
+
+def game_heads(skeleton) -> dict:
+    """Bundle Id -> the bone's rest position in Blender's space, from skeleton.json's local
+    translations and rotations (glTF space, no scale: ADR 0008)."""
+    by_id = {b.id: b for b in skeleton.bones}
+    rotation, position = {}, {}
+
+    def place(bone_id):
+        if bone_id in position:
+            return
+        b = by_id[bone_id]
+        x, y, z, w = b.rotation
+        local, offset = Quaternion((w, x, y, z)), Vector(b.translation)
+        if b.parent in by_id:
+            place(b.parent)
+            rotation[bone_id] = rotation[b.parent] @ local
+            position[bone_id] = position[b.parent] + rotation[b.parent] @ offset
+        else:
+            rotation[bone_id], position[bone_id] = local, offset
+
+    for b in skeleton.bones:
+        place(b.id)
+    return {i: Vector((p.x, -p.z, p.y)) for i, p in position.items()}
+
+
 @contextmanager
 def _meshes_set_aside(ch):
     """Keeps the Character's meshes out of the scene's evaluation while the retarget poses the rig: every
@@ -109,8 +158,9 @@ def _meshes_set_aside(ch):
             obj.hide_viewport = False
 
 
-def _retarget(rig, source, mapping, name, stretch_arms):
-    """The new action, and how many frames had to be posed level by level."""
+def _retarget(rig, source, mapping, name, stretch_arms, joint=None):
+    """The new action, and how many frames had to be posed level by level. `joint` is where the
+    game's hips joint is in the rig's space (`hips_joint`); without one, the torso control stands in."""
     scene = bpy.context.scene
     start, end = (int(round(f)) for f in source.animation_data.action.frame_range)
     for limb in LIMBS:  # FK, as the animation drives the FK controls
@@ -126,7 +176,8 @@ def _retarget(rig, source, mapping, name, stretch_arms):
     target_rest = {t: rig.data.bones[t].matrix_local for _, t in mapping}
     world, world_rotation = rig.matrix_world.copy(), rig.matrix_world.to_quaternion()
     hips = next((s for s, t in mapping if t == "torso"), None)
-    ratio = target_rest["torso"].translation.z / source_rest[hips].translation.z if hips else 1.0
+    joint = joint if joint is not None or hips is None else target_rest["torso"].translation
+    ratio = joint.z / source_rest[hips].translation.z if hips else 1.0
     controls = [t for _, t in mapping]
     anchors = {t: _control_above(rig.pose.bones[t], set(controls)) for t in controls}
     levels = defaultdict(list)
@@ -145,9 +196,12 @@ def _retarget(rig, source, mapping, name, stretch_arms):
             for s, t in mapping:
                 pose = source.matrix_world @ source.pose.bones[s].matrix
                 rotation = pose.to_quaternion() @ source_rest[s].to_quaternion().inverted() @ target_rest[t].to_quaternion()
-                moved = (pose.translation - source_rest[s].translation) * ratio if t == "torso" else None
-                goals[t] = (world_rotation @ rotation,
-                            world @ (target_rest[t].translation + moved) if moved is not None else None)
+                location = None
+                if t == "torso":  # the hips joint moves as the source's hips do; the torso turns about it
+                    moved = (pose.translation - source_rest[s].translation) * ratio
+                    turn = pose.to_quaternion() @ source_rest[s].to_quaternion().inverted()
+                    location = world @ (joint + moved + turn @ (target_rest[t].translation - joint))
+                goals[t] = (world_rotation @ rotation, location)
             while True:
                 _pose_at_once(rig, controls, anchors, goals, late)
                 missed = _missed(rig, goals)
