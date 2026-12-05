@@ -130,7 +130,8 @@ def ik_snap(rig):
 
 
 def hips_joint(ch):
-    """Where the game's hips joint is in the space of the Character's rig at rest, or None.
+    """Where the game's hips joint is in the space of the Character's rig at rest, or None. Public:
+    kkbp.hips_joint.
 
     Neither the rig's torso control nor its Hips bone is at the joint, and the Rigify Hook moves every
     bone when it stands the rig on the floor (ADR 0027). So this is the bundle's rest position of the
