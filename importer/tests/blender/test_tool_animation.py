@@ -17,6 +17,7 @@ from conftest import submodule
 ROOT = "p_cf_body_bone"  # the root bone of every FBX animation the game's exporter writes
 character = submodule("character")
 animation = submodule("tools.animation")
+api = submodule("api")
 bone_names = submodule("bone_names")
 compat = submodule("compat")
 editing = submodule("editing")
@@ -252,17 +253,44 @@ def test_the_hips_joint_follows_the_source_hips(golden_import):
     assert (animation.hips_joint(rigged) - joint).length < 1e-4
     turn, move = Quaternion((1.0, 0.0, 0.0), math.radians(90)), Vector((0.0, 0.2, -0.6))
     source = _hips_source(rigged, joint, turn, move)
-    mapping = animation.pairs(skeleton, source, rig)
-    assert [t for _, t in mapping] == ["torso"]
-    with animation._meshes_set_aside(rigged):
-        animation._retarget(rig, source, mapping, "lie down", False, animation.hips_joint(rigged))
+    assert [t for _, t in animation.pairs(skeleton, source, rig)] == ["torso"]
+    scene = bpy.context.scene
+    scene.frame_start, scene.frame_end = 10, 20
+    action = api.retarget(rigged, source)  # the public retarget, from a source no FBX made
     bpy.data.objects.remove(source)
+    assert action.name.startswith("lie down") and rig.animation_data.action == action
+    assert tuple(action.frame_range) == (1, 2) and (scene.frame_start, scene.frame_end) == (10, 20)
     bpy.context.scene.frame_set(2)
     torso = rig.pose.bones["torso"]
     moved = torso.matrix @ torso.bone.matrix_local.inverted() @ joint
     assert (moved - (joint + move)).length < 1e-3, (moved, joint + move)
     angle = torso.matrix.to_quaternion().rotation_difference(turn @ torso.bone.matrix_local.to_quaternion()).angle
     assert math.degrees(min(angle, 2 * math.pi - angle)) < 0.1
+
+
+def test_retarget_needs_armatures_the_scene_evaluates(golden_import):
+    """A rig or source that isn't evaluated keeps the pose it had, and the retarget would read stale
+    bones: kkbp.retarget refuses them. Hidden with the eye icon, an armature is still evaluated."""
+    result, rigged = golden_import("kk", hooks=["Rigify"])
+    rig = rigged.rig
+    source = _hips_source(rigged, animation.hips_joint(rigged), Quaternion(), Vector((0.0, 0.0, -0.1)))
+    for obj in (rig, source):
+        obj.hide_viewport = True
+        with pytest.raises(ValueError, match="isn't evaluated"):
+            api.retarget(rigged, source)
+        obj.hide_viewport = False
+    hidden = bpy.data.collections.new("Disabled")
+    bpy.context.scene.collection.children.link(hidden)
+    hidden.objects.link(source)
+    bpy.context.scene.collection.objects.unlink(source)
+    hidden.hide_viewport = True
+    with pytest.raises(ValueError, match="isn't evaluated"):
+        api.retarget(rigged, source)
+    hidden.hide_viewport = False
+    rig.hide_set(True)
+    assert api.retarget(rigged, source).name.startswith("lie down")
+    with pytest.raises(ValueError, match="not an armature"):
+        api.retarget(rigged, rigged.body)
 
 
 def test_ik_snap_switches_the_limbs_to_ik(walked):

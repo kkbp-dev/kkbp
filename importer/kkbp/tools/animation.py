@@ -60,23 +60,53 @@ def pairs(skeleton, source, rig) -> list[tuple[str, str]]:
 
 
 def import_animation(ch, path, stretch_arms: bool = True, log=print):
-    """Retargets the FBX animation at `path` onto the Character's rig as a new action; returns it."""
-    rig = ch.rig
-    if rig is None:
+    """Retargets the FBX animation at `path` onto the Character's rig as a new action, and sets the
+    scene's frame range to it; returns the action."""
+    if ch.rig is None:
         raise ValueError(f"{ch.name} has no Rigify rig; import the animation onto a Character with Rigify")
     imported = compat.import_fbx(path, FBX_SCALE)
     source = next((o for o in imported if o.type == "ARMATURE"), None)
     try:
         if source is None or source.animation_data is None or source.animation_data.action is None:
             raise ValueError(f"{Path(path).name} has no armature animation")
-        mapping = pairs(ch.bundle().skeleton, source, rig)
-        log(f"{len(mapping)} rig controls follow the animation")
-        with _meshes_set_aside(ch):
-            action, slow = _retarget(rig, source, mapping, _name(path), stretch_arms, hips_joint(ch))
-        if slow:
-            log(f"{slow} frames were posed the slower way, one update for each bone depth")
+        action = retarget(ch, source, _name(path), stretch_arms, log)
     finally:
         compat.remove_imported(imported)
+    scene = bpy.context.scene
+    scene.frame_start, scene.frame_end = (int(round(f)) for f in action.frame_range)
+    return action
+
+
+def retarget(ch, source, name: str | None = None, stretch_arms: bool = False, log=None):
+    """Puts the animation of `source` on the Character's Rigify rig as a new action, the rig's active
+    action, keyed on every frame of the source action's frame range; returns it. Public: kkbp.retarget.
+
+    `source` is an armature object whose bones carry the game's names (the bundle's bone Ids) and
+    stand in the game's rest pose; whatever made it, a game FBX or a script, and whether or not its
+    bones have parents. Only its bones that the rig follows are read. The limbs are switched to FK.
+    Both armatures must be evaluated by the scene: in the view layer, and not disabled in viewports
+    (the eye icon may hide them). `stretch_arms` keys the arms 5% longer, as the legacy importer
+    did."""
+    rig = ch.rig
+    if rig is None:
+        raise ValueError(f"{ch.name} has no Rigify rig; retarget onto a Character with Rigify")
+    if source is None or source.type != "ARMATURE" or source.animation_data is None \
+            or source.animation_data.action is None:
+        raise ValueError(f"{getattr(source, 'name', source)} is not an armature with an animation")
+    for obj in (rig, source):
+        if not _evaluated(obj):
+            raise ValueError(f"{obj.name} isn't evaluated by the scene: put it in the view layer and enable it "
+                             "in viewports before retargeting")
+    log = log or (lambda message: None)
+    mapping = pairs(ch.bundle().skeleton, source, rig)
+    if not mapping:
+        raise ValueError(f"{source.name} has no bone that {ch.name}'s rig follows")
+    log(f"{len(mapping)} rig controls follow the animation")
+    with _meshes_set_aside(ch):
+        action, slow = _retarget(rig, source, mapping, name or source.animation_data.action.name, stretch_arms,
+                                 hips_joint(ch))
+    if slow:
+        log(f"{slow} frames were posed the slower way, one update for each bone depth")
     return action
 
 
@@ -142,6 +172,26 @@ def game_heads(skeleton) -> dict:
     for b in skeleton.bones:
         place(b.id)
     return {i: Vector((p.x, -p.z, p.y)) for i, p in position.items()}
+
+
+def _evaluated(obj) -> bool:
+    """Whether the scene evaluates `obj`, so that setting its pose updates its bones: it is in the view
+    layer, and neither it nor every path of Collections to it is disabled in viewports. Hidden with the
+    eye icon, it is still evaluated."""
+    if obj.name not in bpy.context.view_layer.objects or obj.hide_viewport:
+        return False
+    scene = bpy.context.scene
+    parents = defaultdict(list)
+    for parent in (scene.collection, *scene.collection.children_recursive):
+        for child in parent.children:
+            parents[child].append(parent)
+
+    def enabled(collection):
+        if collection.hide_viewport:
+            return False
+        return collection == scene.collection or any(enabled(p) for p in parents[collection])
+
+    return any(enabled(c) for c in obj.users_collection)
 
 
 @contextmanager
@@ -228,7 +278,6 @@ def _retarget(rig, source, mapping, name, stretch_arms, joint=None):
                         arm.keyframe_insert("scale", index=1, frame=f)
     finally:
         scene.frame_set(frame)
-    scene.frame_start, scene.frame_end = start, end
     return action, slow
 
 
