@@ -92,6 +92,7 @@ ADRs:
 - [0064 Freeze Shape Keys keeps the maker's face](../adr/0064-freeze-shape-keys-keeps-the-makers-face.md)
 - [0065 The retarget moves the game's hips joint, not the torso control](../adr/0065-the-retarget-moves-the-games-hips-joint.md)
 - [0066 Eye patterns are baked at the look-corrected openness](../adr/0066-eye-patterns-are-baked-at-the-look-corrected-openness.md)
+- [0067 Eyebrow patterns have closed versions for the blink](../adr/0067-eyebrow-patterns-have-closed-versions-for-the-blink.md)
 
 ## Decisions
 
