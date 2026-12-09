@@ -91,6 +91,7 @@ ADRs:
 - [0063 The Character is made ready for FBX export at import, in place](../adr/0063-the-character-is-made-ready-for-fbx-export-at-import.md)
 - [0064 Freeze Shape Keys keeps the maker's face](../adr/0064-freeze-shape-keys-keeps-the-makers-face.md)
 - [0065 The retarget moves the game's hips joint, not the torso control](../adr/0065-the-retarget-moves-the-games-hips-joint.md)
+- [0066 Eye patterns are baked at the look-corrected openness](../adr/0066-eye-patterns-are-baked-at-the-look-corrected-openness.md)
 
 ## Decisions
 

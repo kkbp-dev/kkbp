@@ -102,13 +102,14 @@ namespace KKBP.Exporter
                 }
                 keys.Sort();
                 Count(list, keys.Count);
+                float eyesOpenMax = EyesOpenMax();
                 foreach (int j in keys)
                 {
                     var info = infos[j];
                     var pattern = table.Find(list, j);
                     int gag = info.GetInfoInt(ChaListDefine.KeyType.EyeObjNo);
                     var category = pattern != null ? ContractNames.CategoryOf(pattern.Name).Value : (gag > 0 ? ExpressionCategory.Gag : ExpressionCategory.Eye);
-                    var morphs = BakePattern(ctrl, info.GetInfoInt(ChaListDefine.KeyType.EyesPtn), 1, category, pattern != null ? pattern.Name : null, info.Name, j);
+                    var morphs = BakePattern(ctrl, info.GetInfoInt(ChaListDefine.KeyType.EyesPtn), 1, eyesOpenMax, category, pattern != null ? pattern.Name : null, info.Name, j);
                     if (morphs.Count > 0)
                     {
                         EyeLinks(morphs[0], info);
@@ -126,10 +127,10 @@ namespace KKBP.Exporter
             {
                 var pattern = table.Find(list, j);
                 string gameName = j < names.Count ? names[j] : null;
-                var open = BakePattern(ctrl, j, 1, categoryOf, pattern != null ? pattern.Name : null, gameName, j);
+                var open = BakePattern(ctrl, j, 1, ctrl.OpenMax, categoryOf, pattern != null ? pattern.Name : null, gameName, j);
                 if (pattern != null && pattern.ClosedName != null)
                 {
-                    var closed = BakePattern(ctrl, j, 0, categoryOf, pattern.ClosedName, gameName, j);
+                    var closed = BakePattern(ctrl, j, 0, ctrl.OpenMax, categoryOf, pattern.ClosedName, gameName, j);
                     DropSameAsOpen(open, closed);
                 }
             }
@@ -154,13 +155,44 @@ namespace KKBP.Exporter
         }
 
         /// <summary>
-        /// One pattern at an open rate, on every mesh the controller drives, using the controller's own
-        /// formula: the Open key gets the openness and the Close key the rest. Returns the morphs added.
+        /// How far the game opens the eyes looking straight ahead: the face controller's look correction
+        /// lowers the lids below OpenMax even then when the eyes' bending range is lopsided and the side
+        /// correction isn't 0, which on SVS it is (ADR 0066). Without a look controller the game makes no
+        /// correction.
         /// </summary>
-        private List<Core.MorphData> BakePattern(FBSBase ctrl, int ptn, float openRate, ExpressionCategory category, string name, string gameName, int index)
+        private float EyesOpenMax()
+        {
+            var face = cha.face;
+            var eyes = face.eyesCtrl;
+            var fbs = face.fbsCtrl;
+            var look = fbs != null ? fbs.EyeLookController : null;
+            var calc = look != null ? look.EyeLookScript : null;
+            int ptn = look != null ? look.PtnNo : -1;
+            if (calc == null || calc.eyeTypeStates == null || ptn < 0 || ptn >= calc.eyeTypeStates.Length
+                || calc.eyeObjs == null || calc.eyeObjs.Length == 0 || calc.eyeObjs[0] == null)
+            {
+                Plugin.Logger.LogInfo("Eye patterns baked at open rate " + eyes.OpenMax + " (no look correction)");
+                return eyes.OpenMax;
+            }
+            var state = calc.eyeTypeStates[ptn];
+            // The face controller corrects by the first eye's horizontal rate.
+            float hRate = LookCorrection.StraightHRate(state.minBendingAngle, state.maxBendingAngle,
+                calc.eyeObjs[0].eyeLR == ILLGames.Unity.Animations.EYE_LR.EYE_R);
+            float open = LookCorrection.CorrectedOpenMax(eyes.OpenMax, fbs.EyeLookUpCorrect, fbs.EyeLookDownCorrect, fbs.EyeLookSideCorrect, 0f, hRate);
+            Plugin.Logger.LogInfo("Eye patterns baked at open rate " + open + " (maximum " + eyes.OpenMax + ", look pattern " + ptn
+                + ", straight-ahead side rate " + hRate + ")");
+            return open;
+        }
+
+        /// <summary>
+        /// One pattern at an open rate, on every mesh the controller drives, using the controller's own
+        /// formula with `openMax` as its maximum: the Open key gets the openness and the Close key the rest.
+        /// Returns the morphs added.
+        /// </summary>
+        private List<Core.MorphData> BakePattern(FBSBase ctrl, int ptn, float openRate, float openMax, ExpressionCategory category, string name, string gameName, int index)
         {
             var added = new List<Core.MorphData>();
-            int open = (int)Mathf.Clamp(Mathf.Lerp(ctrl.OpenMin, ctrl.OpenMax, openRate) * 100f, 0f, 100f);
+            int open = (int)Mathf.Clamp(Mathf.Lerp(ctrl.OpenMin, openMax, openRate) * 100f, 0f, 100f);
             foreach (var target in ctrl.FBSTarget)
             {
                 CapturedMesh m;

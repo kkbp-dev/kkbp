@@ -104,6 +104,10 @@ _Avoid_: translated name, shape key alias
 What a control of the Rigify Hook's face rig drives, such as `blink`, `corner_down` or `vowel_o`. The Game Profile maps each to an Expression Name, or to a weighted mix of them; the `record_face_keys` Step writes the roles onto Body for the Hook (ADR 0058).
 _Avoid_: expression slot, face channel
 
+**Look Correction**:
+How the game's face controller lowers the eyelids below the eyes' maximum open rate as the eyes look down or to the side, and on KK and KKS a little even looking straight ahead. The eye patterns are baked at the straight-ahead openness it gives (ADR 0066).
+_Avoid_: eye open correction, lid offset
+
 **Gag Eyes Key**:
 The one shape key, `Gag eyes`, that shows the gag expression picked on the gag eyes' `Gag expression` dropdown. It replaces the gag expressions' own keys; an expression whose shape differs from the shared one has a driven correction key beside it, such as `Gag eyes (Fiery Eyes)` (ADR 0042).
 _Avoid_: gag slider, combined gag key
