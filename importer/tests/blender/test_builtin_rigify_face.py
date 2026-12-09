@@ -195,7 +195,10 @@ def test_the_eyes_follow_the_target(ch):
     target.location.y = -0.12  # down: the lids close a little
     _update(ch)
     blink = _roles(ch)["blink"]
-    assert ch.body.data.shape_keys.key_blocks[blink[0][0]].value > 0.05
+    key_blocks = ch.body.data.shape_keys.key_blocks
+    assert key_blocks[blink[0][0]].value > 0.05
+    # the eyebrows close only in a blink, not when the eyes look down
+    assert all(key_blocks[n].value == 0.0 for n, _ in blink if n.startswith("Eyebrow "))
     _rest(ch)
     target.scale = (1.4,) * 3
     _update(ch)
