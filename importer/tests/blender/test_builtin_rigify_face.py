@@ -96,6 +96,14 @@ def test_each_face_control_drives_its_role(ch, row):
             assert values[name] == pytest.approx(weight, abs=0.02), name
 
 
+def test_a_lid_control_without_eye_wide_open_only_closes():
+    """A frozen face has no "Eye Wide Open" (ADR 0068): its lid controls only move down."""
+    t = controls.TRAVEL
+    assert controls._reachable("lids", (-t, t), "updown", {"blink"}) == ((-t, 0), "down")
+    assert controls._reachable("lid L", (-t, t), "updown", {"wink_l", "eyes_wide"}) == ((-t, t), "updown")
+    assert controls._reachable("jaw", (-2 * t, 0), "down", set()) == ((-2 * t, 0), "down")
+
+
 def test_the_jaw_opens_one_open_key_at_a_time(ch):
     roles = _roles(ch)
     jaw = controls.bone_name("jaw")
@@ -195,7 +203,10 @@ def test_the_eyes_follow_the_target(ch):
     target.location.y = -0.12  # down: the lids close a little
     _update(ch)
     blink = _roles(ch)["blink"]
-    assert ch.body.data.shape_keys.key_blocks[blink[0][0]].value > 0.05
+    key_blocks = ch.body.data.shape_keys.key_blocks
+    assert key_blocks[blink[0][0]].value > 0.05
+    # the eyebrows close only in a blink, not when the eyes look down
+    assert all(key_blocks[n].value == 0.0 for n, _ in blink if n.startswith("Eyebrow "))
     _rest(ch)
     target.scale = (1.4,) * 3
     _update(ch)

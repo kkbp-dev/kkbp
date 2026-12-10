@@ -16,6 +16,7 @@ STEPS: list[Step] = [
     Step(mesh.merge_rigged_tongue),
     Step(welds.weld_copies),
     Step(symmetry.snap_to_symmetry),
+    Step(mesh.rest_on_eye_default),
     Step(mesh.build_parts),
     Step(welds.weld_neck),
     Step(mesh.add_tear_controls),

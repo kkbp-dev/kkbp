@@ -691,4 +691,48 @@ namespace KKBP.Exporter.Core.Tests
             Assert.Null(CardFile.Mark(text));
         }
     }
+
+    public class LookCorrectionTests
+    {
+        // The face controllers' values on the Sample Cards: KK and KKS look down 0.33 and to the side
+        // 0.17, SVS down only; none corrects upwards. The eyes open at most 0.92.
+        private const float OpenMax = 0.92f;
+
+        [Theory]
+        // Corrected rates the games reported during exports, with the look rates they had then.
+        [InlineData(0.17f, -0.007793342f, 0.221445f, 0.8195996f)]  // KK
+        [InlineData(0.17f, -0.003117337f, 0.221445f, 0.8294505f)]  // KKS
+        [InlineData(0f, 0f, 0.221445f, 0.92f)]                     // SVS: no side correction
+        public void Matches_what_the_games_worked_out(float side, float vRate, float hRate, float expected)
+        {
+            Assert.Equal(expected, LookCorrection.CorrectedOpenMax(OpenMax, 0f, 0.33f, side, vRate, hRate), 4);
+        }
+
+        [Fact]
+        public void A_lopsided_bending_range_lowers_the_lids_looking_straight_ahead()
+        {
+            Assert.Equal(0.92f - 0.92f * 0.17f * (float)System.Math.Sqrt(0.221445), LookCorrection.CorrectedOpenMax(OpenMax, 0f, 0.33f, 0.17f, 0f, 0.221445f), 5);
+            Assert.Equal(OpenMax, LookCorrection.CorrectedOpenMax(OpenMax, 0f, 0.33f, 0.17f, 0f, 0f), 6);
+        }
+
+        [Fact]
+        public void Looking_up_opens_the_eyes_as_far_as_the_up_correction_allows()
+        {
+            // 1 - up caps the eyes below OpenMax, and looking up gives that back.
+            Assert.Equal(0.9f, LookCorrection.CorrectedOpenMax(1f, 0.1f, 0.3f, 0.1f, 0f, 0f), 5);
+            Assert.Equal(1f, LookCorrection.CorrectedOpenMax(1f, 0.1f, 0.3f, 0f, 1f, 0f), 5);
+            // The correction never goes below -max(down, side).
+            Assert.Equal(1f - 0.3f, LookCorrection.CorrectedOpenMax(1f, 0f, 0.3f, 0.2f, -1f, 1f), 5);
+        }
+
+        [Fact]
+        public void Straight_ahead_rate_is_0_on_an_even_range_and_mirrored_for_the_right_eye()
+        {
+            Assert.Equal(0f, LookCorrection.StraightHRate(-6f, 6f, false), 6);
+            Assert.Equal(0.2f, LookCorrection.StraightHRate(-6f, 4f, false), 6);
+            Assert.Equal(-0.2f, LookCorrection.StraightHRate(-6f, 4f, true), 6);
+            // An empty range: Unity's InverseLerp gives 0 there, so the game's rate is -1.
+            Assert.Equal(-1f, LookCorrection.StraightHRate(0f, 0f, false), 6);
+        }
+    }
 }

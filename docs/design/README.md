@@ -91,6 +91,9 @@ ADRs:
 - [0063 The Character is made ready for FBX export at import, in place](../adr/0063-the-character-is-made-ready-for-fbx-export-at-import.md)
 - [0064 Freeze Shape Keys keeps the maker's face](../adr/0064-freeze-shape-keys-keeps-the-makers-face.md)
 - [0065 The retarget moves the game's hips joint, not the torso control](../adr/0065-the-retarget-moves-the-games-hips-joint.md)
+- [0066 Eye patterns are baked at the look-corrected openness](../adr/0066-eye-patterns-are-baked-at-the-look-corrected-openness.md)
+- [0067 Eyebrow patterns have closed versions for the blink](../adr/0067-eyebrow-patterns-have-closed-versions-for-the-blink.md)
+- [0068 The rest face is the game's open eyes](../adr/0068-the-rest-face-is-the-games-open-eyes.md)
 
 ## Decisions
 
@@ -98,7 +101,7 @@ The agreed decisions, numbered in the order they were made. Code comments, ADRs 
 
 ### The Core Import
 
-- **D1** The Step list is in `pipeline/steps.py`, in running order: load the Passes, join the armatures, name UV maps, merge the tongues, build the Parts, the tear controls, the one Gag eyes key (D68), order material slots and shape keys, link and drive the face keys, SVS's eyelids, trim the skeleton, bone tails and roll, IK bends, KK/KKS's fingers and legs, bone collections, joint corrections (D64), templates, each Outfit's body textures (ADR 0055), the gag eyes' drivers, material changes, viewport colours, Collections (each coloured by what it holds), the Character's Collection as an asset with the Card as its preview, view transform.
+- **D1** The Step list is in `pipeline/steps.py`, in running order: load the Passes, join the armatures, name UV maps, merge the tongues, the rest face on the game's open eyes (ADR 0068), build the Parts, the tear controls, the one Gag eyes key (D68), order material slots and shape keys, link and drive the face keys, SVS's eyelids, trim the skeleton, bone tails and roll, IK bends, KK/KKS's fingers and legs, bone collections, joint corrections (D64), templates, each Outfit's body textures (ADR 0055), the gag eyes' drivers, material changes, viewport colours, Collections (each coloured by what it holds), the Character's Collection as an asset with the Card as its preview, view transform.
 - **D2** Bone tails and roll come from Bone Roles and Groups only, with no bone names in the profiles ([ADR 0017](../adr/0017-bone-tails-from-the-game-rotation.md)). The Rigify Hook re-aims the bones its own rig needs.
 - **D3** One Gag template for every Game ([ADR 0019](../adr/0019-one-gag-template-built-per-material.md)).
 - **D4** One tongue ([ADR 0020](../adr/0020-one-tongue-with-mouth-keys-and-bones.md)), part of Body (D65).

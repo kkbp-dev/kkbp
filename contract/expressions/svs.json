@@ -162,19 +162,22 @@
       "list": "eyebrow",
       "index": 1,
       "game_name": null,
-      "name": "Eyebrow Smiling"
+      "name": "Eyebrow Smiling",
+      "closed_name": "Eyebrow Smiling, Closed"
     },
     {
       "list": "eyebrow",
       "index": 2,
       "game_name": null,
-      "name": "Eyebrow Excited"
+      "name": "Eyebrow Excited",
+      "closed_name": "Eyebrow Excited, Closed"
     },
     {
       "list": "eyebrow",
       "index": 3,
       "game_name": null,
-      "name": "Eyebrow Angry"
+      "name": "Eyebrow Angry",
+      "closed_name": "Eyebrow Angry, Closed"
     },
     {
       "list": "eyebrow",
@@ -186,37 +189,43 @@
       "list": "eyebrow",
       "index": 5,
       "game_name": null,
-      "name": "Eyebrow Lonely"
+      "name": "Eyebrow Lonely",
+      "closed_name": "Eyebrow Lonely, Closed"
     },
     {
       "list": "eyebrow",
       "index": 6,
       "game_name": null,
-      "name": "Eyebrow Doubt"
+      "name": "Eyebrow Doubt",
+      "closed_name": "Eyebrow Doubt, Closed"
     },
     {
       "list": "eyebrow",
       "index": 7,
       "game_name": null,
-      "name": "Eyebrow Amazed"
+      "name": "Eyebrow Amazed",
+      "closed_name": "Eyebrow Amazed, Closed"
     },
     {
       "list": "eyebrow",
       "index": 8,
       "game_name": null,
-      "name": "Eyebrow Worried"
+      "name": "Eyebrow Worried",
+      "closed_name": "Eyebrow Worried, Closed"
     },
     {
       "list": "eyebrow",
       "index": 9,
       "game_name": null,
-      "name": "Eyebrow Winking L"
+      "name": "Eyebrow Winking L",
+      "closed_name": "Eyebrow Winking L, Closed"
     },
     {
       "list": "eyebrow",
       "index": 10,
       "game_name": null,
-      "name": "Eyebrow Winking R"
+      "name": "Eyebrow Winking R",
+      "closed_name": "Eyebrow Winking R, Closed"
     },
     {
       "list": "mouth",

@@ -15,7 +15,7 @@ PRESETS = {
     "Sad": {"eyes_sad": 1.0, "brows_worried": 1.0, "mood_down": 1.0},
     "Crying": {"eyes_sad": 1.0, "blink": 0.3, "brows_worried": 1.0, "open_mood_down": 1.0, "tears_med": 1.0},
     "Angry": {"eyes_angry": 1.0, "brows_angry": 1.0, "open_angry": 1.0},
-    "Surprised": {"brows_up": 1.0, "vowel_o": 1.0},
+    "Surprised": {"eyes_wide": 1.0, "brows_up": 1.0, "vowel_o": 1.0},
     "Embarrassed": {"eyes_half_lid": 0.4, "brows_worried": 0.6, "mood_left": 1.0},
     "Smug": {"eyes_smug": 1.0, "brows_doubt": 0.5, "mood_right": 1.0},
     "Sleepy": {"blink": 0.55, "brows_down": 1.0, "vowel_a": 0.25},

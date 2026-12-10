@@ -20,8 +20,12 @@ namespace KKBP.Exporter
     ///   "options": { "all_outfits": false, ... }, "dump_shaders": "/path/shaders.json",
     ///   "dump_bundles": [ "/path/kk/abdata/chara/mm_base.unity3d" ],
     ///   "probe_corrections": "/path/out.json", "probe_poses": "/path/poses.json",
-    ///   "probe_symmetry": "/path/skinning.json" }
+    ///   "probe_symmetry": "/path/skinning.json",
+    ///   "face": { "blink": false, "eyes_ptn": 0, "eyes_open": 0.0, "eyebrow_open": 0.0 } }
     /// </code>
+    /// "face" sets the maker's face after the card loads, for testing Freeze Shape Keys, which keeps it
+    /// (ADR 0064); without that option the export makes the face neutral, so "face" changes nothing.
+    /// A card's own saved face isn't loaded (Cards.Load).
     /// "probe_corrections" records the game's joint corrections for the poses in "probe_poses"
     /// instead of exporting (CorrectionProbe). "probe_symmetry" also writes how the Body Pass was
     /// skinned (SymmetryProbe).
@@ -123,6 +127,13 @@ namespace KKBP.Exporter
             {
                 MakerAPI.GetCharacterControl().ChangeCoordinateTypeAndReload((ChaFileDefine.CoordinateType)(int)(double)outfit);
                 yield return new WaitForSecondsRealtime(2f);
+            }
+
+            object face;
+            if (request.TryGet("face", out face) && face is JsonObject)
+            {
+                SetFace(MakerAPI.GetCharacterControl(), (JsonObject)face);
+                yield return new WaitForSecondsRealtime(1f);
             }
 
             object dump;
@@ -364,6 +375,29 @@ namespace KKBP.Exporter
         private static void Step(string what)
         {
             Plugin.Log.LogInfo("Auto-export: " + what + " (time scale " + Time.timeScale + ")");
+        }
+
+        /// <summary>The "face" request member: blinking first, since turning it off opens the eyes all the way.</summary>
+        private static void SetFace(ChaControl cha, JsonObject face)
+        {
+            object v;
+            if (face.TryGet("blink", out v) && v is bool)
+            {
+                cha.ChangeEyesBlinkFlag((bool)v);
+            }
+            if (face.TryGet("eyes_ptn", out v) && v is double)
+            {
+                cha.ChangeEyesPtn((int)(double)v, false);
+            }
+            if (face.TryGet("eyes_open", out v) && v is double)
+            {
+                cha.ChangeEyesOpenMax((float)(double)v);
+            }
+            if (face.TryGet("eyebrow_open", out v) && v is double)
+            {
+                cha.ChangeEyebrowOpenMax((float)(double)v);
+            }
+            Step("Face set: blink " + cha.GetEyesBlinkFlag() + ", eye pattern " + cha.GetEyesPtn() + ", eyes open " + cha.GetEyesOpenMax() + ", eyebrows open " + cha.GetEyebrowOpenMax());
         }
 
         private ExportOptions Options()

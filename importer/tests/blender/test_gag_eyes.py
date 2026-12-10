@@ -167,7 +167,10 @@ def test_the_golden_samples_have_one_gag_key(sample, golden_import):
     result, ch = golden_import(sample)
     names = [k.name for k in ch.body.data.shape_keys.key_blocks]
     assert [n for n in names if n.startswith("Gag")] == [gag.GAG_KEY, FIERY], names
-    assert [n for n in ch.tears.data.shape_keys.key_blocks.keys() if n.startswith("Gag eyes")] == [gag.GAG_KEY, FIERY]
+    # On the tears a gag pattern moves them about as "Eye Default" does, which is now their rest
+    # (ADR 0068), so the shared key can drop out there.
+    tears = [n for n in ch.tears.data.shape_keys.key_blocks.keys() if n.startswith("Gag eyes")]
+    assert set(tears) <= {gag.GAG_KEY, FIERY}
     mat, node, names = _picker(ch)
     items = len(gag.gag_expressions(kkbp.api.open_bundle(golden(sample))))
     assert node.node_tree.interface.items_tree[names.number].max_value == items

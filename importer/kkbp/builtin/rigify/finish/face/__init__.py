@@ -35,8 +35,11 @@ def face_rig(build):
         return
     terms = Terms()
     for term in eyes.build(build, measured):
+        # Looking down lowers the lids only: the game's look correction leaves the eyebrows alone,
+        # which close only in a blink.
         for name, weight in keys.get("blink"):
-            terms.add(name, term, weight)
+            if not name.startswith("Eyebrow "):
+                terms.add(name, term, weight)
     reach = controls.build(build, keys, measured, terms, log)
     reach.update(board.build(build, keys, measured, terms, log))
 

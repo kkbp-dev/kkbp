@@ -12,6 +12,6 @@ With Freeze Shape Keys, the adapters now leave the patterns and open rates as th
 
 ## Consequences
 
-- Blinking is still turned off, but only when it is on: turning it off opens the eyes all the way, which is the maker's face between blinks, and turning it off again when it is already off would undo the open rate the maker set. The eye-look target is still reset, and KK lowers the eyelids a little as the eyes look ahead (the face controller's look correction), as the maker does.
+- Blinking is still turned off, but only when it is on: turning it off opens the eyes all the way, which is the maker's face between blinks, and turning it off again when it is already off would undo the open rate the maker set. The eye-look target is still reset, and KK lowers the eyelids a little as the eyes look ahead (the face controller's look correction), as the maker does. Expressions bakes the eye patterns at that straight-ahead openness too ([ADR 0066](0066-eye-patterns-are-baked-at-the-look-corrected-openness.md)).
 - On SVS the option had frozen nothing at all: IL2CPP copies the game's vertex array when it is passed as a `Vector3[]`, so the frozen shape went into a copy that was thrown away. The SVS capture now copies the vertices and normals into managed arrays once and works on those.
 - A gag-eye pattern hides the eyes, and the capture leaves hidden objects out, so a frozen export would have no eyes. With Freeze Shape Keys and a gag-eye pattern the export stops with a message asking for another eye pattern.

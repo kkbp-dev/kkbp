@@ -8,6 +8,8 @@ Every eye and mouth expression of the game comes into Blender as a shape key wit
 
 The body's shape keys are named by what they do, with their category first: `Eye Closed`, `Eye Happy`, `Mouth Big A`. They are the game's complete expressions, so one key at full gives the expression as the game shows it. The names are the same in all three games.
 
+With every key at 0 the eyes are as open as the game shows them between blinks, and `Eye Closed` from 0 to 1 is the game's blink. `Eye Wide Open` opens the eyes all the way, wider than the game ever shows them. The eyebrows' `, Closed` keys are where a blink takes each eyebrow expression. A character exported with Freeze Shape Keys keeps the face it was exported with, and has no `Eye Wide Open`.
+
 ## The face rig
 
 The [Rigify rig](rig.md) gives you a mixture of on-face controls and a 2D emotion board next to the head. They show with the Emotions and Eyes rows of Rig Layers.
@@ -16,7 +18,7 @@ The [Rigify rig](rig.md) gives you a mixture of on-face controls and a 2D emotio
 
 On the face:
 
-- **Blink**, between the eyes, closes both eyes as it moves down. The small control above each eye winks it.
+- **Blink**, between the eyes, closes both eyes and lowers the brows as it moves down, as the game's blink does, and opens the eyes wide as it moves up. The small control above each eye winks it, or opens that eye wide.
 - **The brows**: the middle control raises and lowers both brows, and the one on each brow raises or lowers only that brow.
 - **Emote**, the orange diamond on the forehead: up is sad, down is angry.
 - **Each mouth corner** moves up (smile), down (frown) or out (wide).

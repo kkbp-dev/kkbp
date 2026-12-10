@@ -22,7 +22,7 @@ The Export Bundle contract shared by the exporters and the importer. The design 
 
 The schemas are strict (`additionalProperties: false`) so that exporter mistakes fail the contract tests. The importer still ignores unknown fields at runtime, as the Schema Version rules require. A Game-only field is added only when a Step or Hook reads it. The only one so far is a material's Create Material, `extensions.kk.create` (KK, KKS) or `extensions.svs.create` (SVS, Schema Version 1.3), which the edit material tool reads; every other Game Extension must be empty.
 
-Every schema has an `$id` under `https://schemas.kkbp.invalid/1.3/`. The host doesn't exist; validators load the files from this folder and resolve the relative `$ref`s.
+Every schema has an `$id` under `https://schemas.kkbp.invalid/1.4/`. The host doesn't exist; validators load the files from this folder and resolve the relative `$ref`s.
 
 ## Rules the schemas can't express
 
@@ -47,7 +47,7 @@ The contract tests check these in code.
 `expressions/<game>.json` follows `schema/expression-table.schema.json` ([ADR 0004](../docs/adr/0004-expression-names-are-display-names.md)).
 
 - `patterns` name the game's expression patterns by list (`eye`, `eyebrow`, `mouth`) and 0-based position in the game's list. `game_name` is what the game showed when the table was written; it is never used for matching. An eye pattern that shows the gag eyes is named with the `Gag` prefix.
-- `closed_name` names the pattern baked with the eyes or mouth closed. The exporter skips it when it is identical to the open one.
+- `closed_name` names the pattern baked closed: a mouth pattern with the mouth closed, an eyebrow pattern as low as the bottom of a blink takes it (Schema Version 1.4). The exporter skips it when it is identical to the open one. SVS's eyebrow pattern 4 is itself the Default pattern's closed shape, so its pattern 0 has no `closed_name`.
 - `recipes` are expressions that aren't game patterns, baked from game shape keys at the given weights (0 to 1). A mesh that lacks one of the shapes skips it.
 - A pattern that isn't in the table keeps its game name and has no Expression Name.
 - Every name in a table must be in the Expression Name set and appear once per table.

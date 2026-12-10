@@ -40,6 +40,9 @@ NAMES = {
 }
 # Parts that move with the face, parented to Body as the legacy importer did.
 FACE_PARTS = ("tears", "gag_eyes")
+# The game's open eyes, which become the rest face, and the key that opens them all the way (ADR 0068).
+EYE_DEFAULT = "Eye Default"
+EYE_WIDE_OPEN = "Eye Wide Open"
 # How much the SVS eyelid and eyelashes move forward (Blender -Y) so they don't clip into the eyes.
 EYELID_OFFSET = 0.0005
 # How much the upper eyeline moves forward off the shadow beneath it, so Blender's X Mirror can tell them
@@ -208,7 +211,7 @@ def order_shape_keys(ctx):
     the gag correction keys."""
     from . import gag
 
-    category = {gag.GAG_KEY: "gag"}
+    category = {gag.GAG_KEY: "gag", EYE_WIDE_OPEN: "eye"}
     showing = set()
     for e in ctx.bundle.expressions.records:
         category.setdefault(e.target, e.category)
@@ -271,6 +274,90 @@ def add_tear_controls(ctx):
             if key.name in showing and key.name not in body.data.shape_keys.key_blocks:
                 control = body.shape_key_add(name=key.name, from_mix=False)
                 control.value = 0.0  # a new key starts at 1
+
+
+def rest_on_eye_default(ctx):
+    """Makes "Eye Default", the eyes as open as the game shows them, each mesh's rest face (ADR 0068).
+    The game always shows an eye pattern and never the eyes open all the way, as the Basis has them.
+    The Basis takes "Eye Default"'s shape. Each eye and gag pattern's key keeps where it puts the
+    vertices, so on its own it gives the game's face for that pattern, and "Eye Closed" from 0 to 1
+    is the game's blink. A pattern that moves nothing on a mesh has no key there, but the game shows
+    that mesh at the old Basis with it, so the mesh gets the key, at the old Basis. Every other key
+    moves the vertices as far from the new Basis as from the old one. "Eye Default" becomes "Eye Wide
+    Open", which takes the eyes back to fully open. A bundle exported with Freeze Shape Keys keeps its
+    Basis, which already holds the maker's face (ADR 0064).
+
+    It runs once `snap_to_symmetry` has made the Basis an exact mirror image, and before `build_parts`
+    joins the meshes' keys by name. The game's "Eye Default" is a few micrometres off mirror-symmetric,
+    more than the snap pairs, so each vertex's offset is averaged with its mirror partner's, mirrored,
+    and the new Basis is an exact mirror image too."""
+    import numpy as np
+
+    bundle = ctx.bundle
+    if bundle.manifest.options.enabled_shape_keys:
+        ctx.log.info(f"The bundle keeps the maker's face (Freeze Shape Keys), so its rest face isn't {EYE_DEFAULT}")
+        return
+    default = next((e.target for e in bundle.expressions.records if e.name == EYE_DEFAULT), None)
+    patterns = {e.target for e in bundle.expressions.records
+                if e.category in ("eye", "gag") and e.game_name is not None}
+    objs = [o for o in _meshes(ctx.character) if default and o.data.shape_keys is not None
+            and default in o.data.shape_keys.key_blocks]
+    rest, deltas = {}, {}
+    for obj in objs:
+        count = len(obj.data.vertices) * 3
+        rest[obj], open_ = np.empty(count), np.empty(count)
+        obj.data.shape_keys.reference_key.data.foreach_get("co", rest[obj])
+        obj.data.shape_keys.key_blocks[default].data.foreach_get("co", open_)
+        deltas[obj] = (open_ - rest[obj]).reshape(-1, 3)
+    deltas = _mirror_average(objs, {o: rest[o].reshape(-1, 3) for o in objs}, deltas)
+    for obj in objs:
+        keys = obj.data.shape_keys
+        key, basis = keys.key_blocks[default], keys.reference_key
+        delta = deltas[obj].ravel()
+        for target in sorted(patterns - set(keys.key_blocks.keys())):
+            added = obj.shape_key_add(name=target, from_mix=False)
+            added.value = 0.0  # a new key starts at 1
+            added.relative_key = basis
+            added.data.foreach_set("co", rest[obj])
+        co = np.empty(len(delta))
+        for other in list(keys.key_blocks)[1:]:
+            if other == key or other.name in patterns:
+                continue
+            other.data.foreach_get("co", co)
+            other.data.foreach_set("co", co + delta)
+        basis.data.foreach_set("co", rest[obj] + delta)
+        obj.data.vertices.foreach_set("co", rest[obj] + delta)
+        key.data.foreach_set("co", rest[obj])
+        key.name = EYE_WIDE_OPEN
+        obj.data.update()
+    if objs:
+        ctx.log.info(f"The rest face is {EYE_DEFAULT} on {len(objs)} mesh{'es' if len(objs) != 1 else ''}; "
+                     f"{EYE_WIDE_OPEN} opens the eyes all the way")
+
+
+def _mirror_average(objs, positions, deltas):
+    """Each vertex's offset averaged with its mirror partner's, mirrored: the vertex at exactly
+    (-x, y, z), in its own mesh if it has one there, else in another of `objs`. A vertex with no
+    partner keeps its offset; one on X = 0 is its own partner, so it stays there."""
+    import numpy as np
+
+    at = {}
+    for obj in objs:
+        for i, p in enumerate(positions[obj].tolist()):
+            at.setdefault(tuple(p), []).append((obj, i))
+    flip = np.array([-1.0, 1.0, 1.0])
+    out = {}
+    for obj in objs:
+        d = deltas[obj]
+        averaged = d.copy()
+        for i, (x, y, z) in enumerate(positions[obj].tolist()):
+            partners = at.get((-x, y, z))
+            if not partners:
+                continue
+            other, j = next(((o, j) for o, j in partners if o is obj), partners[0])
+            averaged[i] = (d[i] + deltas[other][j] * flip) / 2
+        out[obj] = averaged
+    return out
 
 
 def link_expression_keys(ctx):
