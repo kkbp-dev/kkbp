@@ -71,10 +71,12 @@ def test_no_outlines_with_cycles(build):
 
 
 def test_a_body_without_uvs_keeps_the_whole_thickness(build):
-    # The builder's meshes have no UV maps, so there is nothing to read the face mask through.
-    ch = _import(build, "SVS")
-    assert ch.body.modifiers["Outline Modifier"].vertex_group == ""
-    assert outlines.THICKNESS_GROUP not in ch.body.vertex_groups
+    # The builder's meshes have no UV maps, so there is nothing to read the face mask through: only
+    # the eyes, which the game draws without an outline, lose their thickness.
+    body = _import(build, "SVS").body
+    weights = _thickness(body)
+    eyes = _vertices(body, outlines.NO_OUTLINE_ROLES)
+    assert eyes and all(weights[v] == 1.0 for v in range(len(weights)) if v not in eyes)
 
 
 def test_thinning_follows_the_mask_on_face_vertices_only():
@@ -108,9 +110,94 @@ def test_thinning_follows_the_mask_on_face_vertices_only():
     assert modifier.vertex_group == group.name and modifier.thickness_vertex_group == 0.0
 
 
+def _thickness(body):
+    """Each of Body's vertices' weight in the outline's thickness group: 1 where it has none."""
+    group = body.vertex_groups.get(outlines.THICKNESS_GROUP)
+    weights = [1.0] * len(body.data.vertices)
+    if group is not None:
+        for v in body.data.vertices:
+            weights[v.index] = next((g.weight for g in v.groups if g.group == group.index), 1.0)
+    return weights
+
+
+def _vertices(body, roles):
+    """The vertices of Body's faces whose material has one of `roles`."""
+    slots = {i for i, s in enumerate(body.material_slots)
+             if s.material is not None and s.material.get(character.ROLE) in roles}
+    return {v for p in body.data.polygons if p.material_index in slots for v in p.vertices}
+
+
+@pytest.mark.parametrize("game", ["KK", "SVS"])
+def test_the_eyes_have_no_outline(build, game):
+    # The games draw the eyes with shaders that have no outline pass (ADR 0070).
+    body = _import(build, game).body
+    weights = _thickness(body)
+    eyes = _vertices(body, ("eye_l", "eye_r"))
+    assert eyes and all(weights[v] == 0.0 for v in eyes)
+    others = _vertices(body, ("face", "body")) - eyes
+    assert others and all(weights[v] == 1.0 for v in others)
+    assert body.modifiers["Outline Modifier"].vertex_group == outlines.THICKNESS_GROUP
+
+
+def test_a_vertex_shared_with_an_outlined_face_keeps_its_thickness():
+    # Two quads sharing an edge: the left one an eye's, the right one the face's.
+    mesh = bpy.data.meshes.new("shared")
+    mesh.from_pydata([(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0), (2, 0, 0), (2, 1, 0)], [],
+                     [(0, 1, 2, 3), (1, 4, 5, 2)])
+    eye, face = bpy.data.materials.new("shared eye"), bpy.data.materials.new("shared face")
+    eye[character.ROLE], face[character.ROLE] = "eye_l", "face"
+    mesh.materials.append(eye)
+    mesh.materials.append(face)
+    mesh.polygons[1].material_index = 1
+    obj = bpy.data.objects.new("shared", mesh)
+    bpy.context.scene.collection.objects.link(obj)
+    modifier = obj.modifiers.new("Outline Modifier", "SOLIDIFY")
+
+    outlines._no_outline_where_the_games_draw_none(obj, modifier)
+
+    assert _thickness(obj) == [0.0, 1.0, 1.0, 0.0, 1.0, 1.0]
+    assert modifier.vertex_group == outlines.THICKNESS_GROUP and modifier.thickness_vertex_group == 0.0
+
+
+def test_no_outline_keeps_the_face_masks_thinning():
+    # A face vertex the mask thinned to 0.25 keeps that weight; an eye vertex goes to 0.
+    mesh = bpy.data.meshes.new("both")
+    mesh.from_pydata([(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0), (2, 0, 0), (3, 0, 0), (3, 1, 0)], [],
+                     [(0, 1, 2, 3), (4, 5, 6)])
+    face, eye = bpy.data.materials.new("both face"), bpy.data.materials.new("both eye")
+    face[character.ROLE], eye[character.ROLE] = "face", "eyeline_lower"
+    mesh.materials.append(face)
+    mesh.materials.append(eye)
+    mesh.polygons[1].material_index = 1
+    obj = bpy.data.objects.new("both", mesh)
+    bpy.context.scene.collection.objects.link(obj)
+    modifier = obj.modifiers.new("Outline Modifier", "SOLIDIFY")
+    group = obj.vertex_groups.new(name=outlines.THICKNESS_GROUP)
+    group.add(range(7), 1.0, "REPLACE")
+    group.add([0], 0.25, "REPLACE")
+    modifier.vertex_group = group.name
+
+    outlines._no_outline_where_the_games_draw_none(obj, modifier)
+
+    assert _thickness(obj) == [0.25, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0]
+    assert len(obj.vertex_groups) == 1
+
+
+@pytest.mark.parametrize("sample", ["kk", "kks", "svs"])
+def test_body_draws_no_outline_where_the_game_draws_none(sample, golden_import):
+    _, ch = golden_import(sample, hooks=["Outlines"])
+    body = ch.body
+    weights = _thickness(body)
+    none = _vertices(body, outlines.NO_OUTLINE_ROLES)
+    assert none and all(weights[v] == 0.0 for v in none)
+    if sample != "svs":  # SVS's face mask thins the face around the eyes (ADR 0033)
+        rest = set(range(len(weights))) - none
+        assert all(weights[v] == 1.0 for v in rest)
+
+
 @pytest.mark.parametrize("game, expected", [("KK", []), ("SVS", ["SVS OutlineMask.png"])])
 def test_only_a_thinning_mask_thins_the_outline(build, monkeypatch, game, expected):
-    # KK's eyelines sit on the face, so its outline keeps the whole thickness around the eyes.
+    # KK's eyelines sit on the face, so the face mask doesn't thin KK's face around the eyes.
     thinned = []
     monkeypatch.setattr(outlines, "_thin_where_masked", lambda body, face, mask, modifier: thinned.append(mask.name))
     _import(build, game)
