@@ -21,5 +21,5 @@ Each adapter now works out the straight-ahead openness from the character's own 
 
 - Characters exported before this need re-exporting for the eye keys to match the game.
 - The look correction also follows where the eyes look, so a character looking down or to the side in the game has lower lids than any key. The Rigify Hook's eyelid follow adds that on top.
-- In Blender, "Eye Default" is now the open face the game shows, about 16% of the way to "Eye Closed" in KK and KKS; the Basis is the eyes opened all the way, which the game never shows.
+- In Blender, "Eye Default" is now the open face the game shows, about 16% of the way to "Eye Closed" in KK and KKS. The importer makes it the rest face, and the eyes opened all the way "Eye Wide Open" ([ADR 0068](0068-the-rest-face-is-the-games-open-eyes.md)).
 - The auto-export request's `"face"` member sets the maker's face after the card loads, so a Freeze Shape Keys export can capture what the game shows, such as a closed blink, to check this against.
