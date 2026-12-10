@@ -7,7 +7,9 @@ material it was copied from as `kkbp_outline`, not as a bundle Id, so `ch.materi
 one material per Id.
 
 Where SVS's face outline mask hides the outline around the eyes, Body's modifier also has no
-thickness, through the `Outline thickness` vertex group (ADR 0033).
+thickness, through the `Outline thickness` vertex group (ADR 0033). The same group gives no thickness
+to the eyes, eyelines, eyebrows and the rest of `NO_OUTLINE_ROLES`, which the games draw with shaders
+that have no outline pass (ADR 0070).
 """
 
 import bpy
@@ -25,12 +27,16 @@ SWITCH = Option("use_outlines", bool, True, "Use outlines",
 OUTLINE = "kkbp_outline"  # on an outline material: the bundle Id of the material it outlines
 MODIFIER = "Outline Modifier"
 THICKNESS = 0.0005  # metres, the legacy importer's
-THICKNESS_GROUP = "Outline thickness"  # Body's vertex group: no outline where the face mask hides it
+# Body's vertex group: less outline where the face mask hides it, none on NO_OUTLINE_ROLES.
+THICKNESS_GROUP = "Outline thickness"
 UV_MAP = "uv_main"  # the UV map the face outline mask is read through
 # The shaders that draw outlines badly, so the Hook leaves them out, as the legacy importer did.
 NO_OUTLINES_WITH = ("cycles", "cycles_classic", "principled")
 BLACK = (0.0, 0.0, 0.0, 1.0)
 FACE_FORCE_VISIBILITY = 2
+# Body's Material Roles that the games draw with shaders that have no outline pass (ADR 0070).
+NO_OUTLINE_ROLES = ("eye_white", "eye_l", "eye_r", "eyeline_upper", "eyeline_lower", "eyeline_shadow",
+                    "eyebrow", "nose_line", "eyelash", "eyelid")
 # The Parts with their own outline material per material that shows a texture or an alpha mask.
 TEXTURED_PARTS = ("hair", "outfit", "alt_outfit")
 # A material shows a texture or an alpha mask when one of these slots holds a bundle image.
@@ -71,6 +77,7 @@ def _body(ctx, ch, body):
         mask.image = _image(face_outline_mask)  # no outline around the eyes
         if face_outline_mask in hook_assets.OUTLINES.thinning_masks:
             _thin_where_masked(body, face, mask.image, modifier)
+    _no_outline_where_the_games_draw_none(body, modifier)
     templates.param(face_outline, "force_visibility").default_value = FACE_FORCE_VISIBILITY
     body.data.materials.append(face_outline)
     body.data.materials.append(_outline(ch, skin, f"Outline {skin.get(ID)}"))
@@ -112,6 +119,38 @@ def _thin_where_masked(body, face, mask, modifier):
     weights = 1.0 - hidden
     for value in np.unique(weights):
         group.add(np.flatnonzero(weights == value).tolist(), float(value), "REPLACE")
+    modifier.vertex_group = group.name
+    modifier.thickness_vertex_group = 0.0
+
+
+def _no_outline_where_the_games_draw_none(body, modifier):
+    """Gives the modifier no thickness on the vertices of Body's faces with a material in
+    `NO_OUTLINE_ROLES`, keeping the face mask's weights everywhere else. A vertex that a face with
+    another material also uses keeps its weight, so the face and body around them keep their outline.
+    With no thickness these vertices also stay where they are, which is where the game draws them,
+    instead of moving out with the face by half the thickness (ADR 0070)."""
+    mesh = body.data
+    slots = np.array([s.material is not None and s.material.get(ROLE) in NO_OUTLINE_ROLES
+                      for s in body.material_slots] + [False], dtype=bool)
+    if not slots.any():
+        return
+    material = np.empty(len(mesh.polygons), dtype=np.int64)
+    mesh.polygons.foreach_get("material_index", material)
+    loop_total = np.empty(len(mesh.polygons), dtype=np.int64)
+    mesh.polygons.foreach_get("loop_total", loop_total)
+    loop_vertex = np.empty(len(mesh.loops), dtype=np.int64)
+    mesh.loops.foreach_get("vertex_index", loop_vertex)
+    without = np.repeat(slots[np.minimum(material, len(slots) - 1)], loop_total)
+    off = np.zeros(len(mesh.vertices), dtype=bool)
+    off[loop_vertex[without]] = True
+    off[loop_vertex[~without]] = False
+    if not off.any():
+        return
+    group = body.vertex_groups.get(THICKNESS_GROUP)
+    if group is None:
+        group = body.vertex_groups.new(name=THICKNESS_GROUP)
+        group.add(np.flatnonzero(~off).tolist(), 1.0, "REPLACE")
+    group.add(np.flatnonzero(off).tolist(), 0.0, "REPLACE")
     modifier.vertex_group = group.name
     modifier.thickness_vertex_group = 0.0
 

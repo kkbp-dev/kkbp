@@ -20,6 +20,7 @@ SIMPLIFY = {
     "none": (),
 }
 OUTLINE = "kkbp_outline"  # what the Outlines Hook tags its outline materials with
+OUTLINE_THICKNESS = "Outline thickness"  # the Outlines Hook's vertex group on Body, with no bone
 EYELINE_NUDGE = 0.0001  # metres forward, so the eyeline's UVs don't fight the face's in an FBX
 
 
@@ -93,10 +94,14 @@ def move_weights(ch, source: str, target: str):
 
 
 def remove_outlines(ch):
-    """Takes the outlines off: their Solidify modifiers and the outline materials' slots."""
+    """Takes the outlines off: their Solidify modifiers, Body's thickness group and the outline
+    materials' slots."""
     for obj in [o for o in ch.parts() if o.type == "MESH"]:
         for modifier in [m for m in obj.modifiers if m.type == "SOLIDIFY"]:
             obj.modifiers.remove(modifier)
+        group = obj.vertex_groups.get(OUTLINE_THICKNESS)
+        if group is not None:
+            obj.vertex_groups.remove(group)
         tidy_slots(obj)
 
 

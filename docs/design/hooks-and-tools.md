@@ -36,7 +36,7 @@ When on, splits each `outfit` Part into one Part per material, named by material
 
 ### Outlines (`outlines.py`)
 
-Gives the body, hair and clothes a Solidify modifier and a black outline material for each of their materials (D19). The face outline mask is chosen by the face material's template, and Body's modifier has no thickness where the mask hides the outline (D57). The outline materials get a black viewport colour. The Hook skips itself for the Cycles and Principled shader variants, which draw outlines badly.
+Gives the body, hair and clothes a Solidify modifier and a black outline material for each of their materials (D19). The face outline mask is chosen by the face material's template, and Body's modifier has no thickness where the mask hides the outline (D57), nor on the eyes, eyelines, eyebrows and nose line, which the games draw without an outline (ADR 0070). The outline materials get a black viewport colour. The Hook skips itself for the Cycles and Principled shader variants, which draw outlines badly.
 
 ### Face cards (`face_cards.py`)
 

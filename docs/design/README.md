@@ -95,6 +95,7 @@ ADRs:
 - [0067 Eyebrow patterns have closed versions for the blink](../adr/0067-eyebrow-patterns-have-closed-versions-for-the-blink.md)
 - [0068 The rest face is the game's open eyes](../adr/0068-the-rest-face-is-the-games-open-eyes.md)
 - [0069 The eyelines draw over the eyes, as the games' render queues say](../adr/0069-the-eyelines-draw-over-the-eyes-as-the-games-render-queues-say.md)
+- [0070 The Outlines Hook leaves out what the games draw without an outline](../adr/0070-the-outlines-hook-leaves-out-what-the-games-draw-without-an-outline.md)
 
 ## Decisions
 
@@ -125,7 +126,7 @@ The agreed decisions, numbered in the order they were made. Code comments, ADRs 
 - **D16** There is no Fix body seams Hook: the Exporter Core makes each group of vertex copies the same, and the Core Import's weld Steps weld them, keeping each face corner's custom normal ([ADR 0047](../adr/0047-the-exporter-makes-vertex-copies-one-and-mirrors-the-body.md)). Copies are found by the mesh's stored vertices, where physics can't move them, and joined in index order, so every export of a card groups them the same way ([ADR 0052](../adr/0052-vertex-copies-are-found-where-the-mesh-stores-them.md)).
 - **D17** Separate Clothing splits each `outfit` Part into one Part per material, named by material Id, through a Compat helper.
 - **D18** Convert shaders goes through `templates.swap`, with rules by Material Role; the Eevee Mod inputs are per-variant template params; Principled is a `.Principled` variant group. SVS Light Dark gets the KK variants; `swap` merges its two alpha masks, which show where their red is black, into one read KK's way for every variant but Principled ([ADR 0057](../adr/0057-svs-alpha-masks-are-read-the-kk-way-by-the-kk-variants.md)).
-- **D19** Outlines: a Solidify modifier and black copies of the materials, found through templates; the face outline mask is chosen by the face material's template. There is no `outline` Part Role.
+- **D19** Outlines: a Solidify modifier and black copies of the materials, found through templates; the face outline mask is chosen by the face material's template. Body's eyes, eyelines, eyebrows and nose line get no outline, as in the games ([ADR 0070](../adr/0070-the-outlines-hook-leaves-out-what-the-games-draw-without-an-outline.md)). There is no `outline` Part Role.
 - **D20** Face cards take their images from Material Roles; the card meshes and card rig have Part Role `face_card`.
 - **D21** SFW deletes the vertices and bones of Bone Group `nsfw` and, by exact name, the KK nipple bones, whether or not Rigify is on. With both on, the rig has no crotch, anus or nipple controls.
 - **D22** Rigify: the armature becomes the hidden metarig (still `ch.armature`), the generated rig is Part Role `rig`, Rigify is enabled for the session only (preferences are never saved), and each Character gets its own widgets.
