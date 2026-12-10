@@ -51,6 +51,9 @@ UPPER_EYELINE_OFFSET = 0.0001
 # How far forward (Blender -Y) each face Part's origin sits from Body's, so Eevee draws its Blended
 # materials over Body's eyes, and the tears over the gag eyes (ADR 0061).
 DRAW_ORDER_OFFSETS = {"gag_eyes": 0.0001, "tears": 0.0002}
+# The Material Roles of the eyes and of the eyelines KK and KKS draw over them (ADR 0069).
+EYES = ("eye_white", "eye_l", "eye_r")
+EYELINES = ("eyeline_lower", "eyeline_upper", "eyeline_shadow")
 
 
 def load_passes(ctx):
@@ -159,14 +162,16 @@ def build_parts(ctx):
 
 
 def order_material_slots(ctx):
-    """Puts each Part's material slots in the bundle's order, with the face first and the lower
-    eyeline before the upper ones, as the legacy importer did so the lower one draws first. Eevee
-    draws one object's Blended materials in slot order. KK and KKS then move their eye whites before
-    the eyes (`draw_eye_whites_before_eyes`)."""
+    """Puts each Part's material slots in the bundle's order, with the face first, the lower
+    eyeline before the upper ones, as the legacy importer did so the lower one draws first, and the
+    eyes and eye whites before all the eyelines, as the games' render queues draw them (ADR 0069).
+    Eevee draws one object's Blended materials in slot order. KK and KKS then move their eye whites
+    before the eyes (`draw_eye_whites_before_eyes`)."""
     bundle = ctx.bundle
     order = list(dict.fromkeys(m for p in bundle.passes for mesh in p.meshes for m in mesh.materials))
     roles = {m: bundle.material(m).role for m in order}
     _move_before(order, roles, ("eyeline_lower",), ("eyeline_upper",))
+    _move_before(order, roles, EYES, EYELINES, only_if_after=True)
     # The face first: the Outlines Hook gives slot 0 the face's outline and the rest the body's, and
     # a head mod can list its face after its eyes or eyelines. Drawn first, the face stays under them.
     order.sort(key=lambda m: roles[m] != "face")
