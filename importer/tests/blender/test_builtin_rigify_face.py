@@ -96,6 +96,14 @@ def test_each_face_control_drives_its_role(ch, row):
             assert values[name] == pytest.approx(weight, abs=0.02), name
 
 
+def test_a_lid_control_without_eye_wide_open_only_closes():
+    """A frozen face has no "Eye Wide Open" (ADR 0068): its lid controls only move down."""
+    t = controls.TRAVEL
+    assert controls._reachable("lids", (-t, t), "updown", {"blink"}) == ((-t, 0), "down")
+    assert controls._reachable("lid L", (-t, t), "updown", {"wink_l", "eyes_wide"}) == ((-t, t), "updown")
+    assert controls._reachable("jaw", (-2 * t, 0), "down", set()) == ((-2 * t, 0), "down")
+
+
 def test_the_jaw_opens_one_open_key_at_a_time(ch):
     roles = _roles(ch)
     jaw = controls.bone_name("jaw")

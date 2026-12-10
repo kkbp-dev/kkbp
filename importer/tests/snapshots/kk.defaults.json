@@ -1639,7 +1639,7 @@
      "Outline cf_m_face_00",
      "Outline cf_m_body"
     ],
-    "shape_key_drivers": 150,
+    "shape_key_drivers": 152,
     "shape_keys": [
      "Basis",
      "Gag eyes",
@@ -1651,7 +1651,6 @@
      "Eye Both Eyes Shut Tight 2",
      "Eye Closed",
      "Eye Crying",
-     "Eye Default",
      "Eye Disappointed",
      "Eye Happy",
      "Eye Happy, Closed",
@@ -1669,6 +1668,7 @@
      "Eye Smug",
      "Eye Star Pupils",
      "Eye Thinking",
+     "Eye Wide Open",
      "Eye Winking L",
      "Eye Winking R",
      "Eye Worried",
@@ -1784,6 +1784,8 @@
      "Tears med",
      "Tears small",
      "Gag eyes (Fiery Eyes)",
+     "Eye Wide Open (L)",
+     "Eye Wide Open (R)",
      "Eyebrow Surprised (L)",
      "Eyebrow Surprised (R)",
      "Eyebrow Angry (L)",
@@ -16765,13 +16767,13 @@
       "deform": false,
       "head": [
        0.047,
-       -0.0651,
+       -0.0665,
        1.4285
       ],
       "parent": "MCH-pivot Face lid L",
       "tail": [
        0.047,
-       -0.0651,
+       -0.0665,
        1.4345
       ]
      },
@@ -16779,13 +16781,13 @@
       "deform": false,
       "head": [
        -0.047,
-       -0.0651,
+       -0.0665,
        1.4285
       ],
       "parent": "MCH-pivot Face lid R",
       "tail": [
        -0.047,
-       -0.0651,
+       -0.0665,
        1.4345
       ]
      },
@@ -16793,13 +16795,13 @@
       "deform": false,
       "head": [
        0.0,
-       -0.0732,
+       -0.0734,
        1.4101
       ],
       "parent": "MCH-pivot Face lids",
       "tail": [
        0.0,
-       -0.0732,
+       -0.0734,
        1.4161
       ]
      },
@@ -25263,13 +25265,13 @@
       "deform": false,
       "head": [
        0.047,
-       -0.0651,
+       -0.0665,
        1.4265
       ],
       "parent": "ORG-Head",
       "tail": [
        0.047,
-       -0.0651,
+       -0.0665,
        1.4285
       ]
      },
@@ -25277,13 +25279,13 @@
       "deform": false,
       "head": [
        -0.047,
-       -0.0651,
+       -0.0665,
        1.4265
       ],
       "parent": "ORG-Head",
       "tail": [
        -0.047,
-       -0.0651,
+       -0.0665,
        1.4285
       ]
      },
@@ -25291,13 +25293,13 @@
       "deform": false,
       "head": [
        0.0,
-       -0.0732,
+       -0.0734,
        1.4081
       ],
       "parent": "ORG-Head",
       "tail": [
        0.0,
-       -0.0732,
+       -0.0734,
        1.4101
       ]
      },
@@ -34418,10 +34420,9 @@
      "cf_m_namida_00_2",
      "cf_m_namida_00_3"
     ],
-    "shape_key_drivers": 68,
+    "shape_key_drivers": 66,
     "shape_keys": [
      "Basis",
-     "Gag eyes",
      "Eye Angry",
      "Eye Awkward",
      "Eye Bashful",
@@ -34430,7 +34431,6 @@
      "Eye Both Eyes Shut Tight 2",
      "Eye Closed",
      "Eye Crying",
-     "Eye Default",
      "Eye Disappointed",
      "Eye Happy",
      "Eye Happy, Closed",
@@ -34448,6 +34448,7 @@
      "Eye Smug",
      "Eye Star Pupils",
      "Eye Thinking",
+     "Eye Wide Open",
      "Eye Winking L",
      "Eye Winking R",
      "Eye Worried",
@@ -47212,14 +47213,14 @@
    ],
    "mesh": {
     "color_attributes": [],
-    "edges": 18,
+    "edges": 20,
     "faces": 0,
     "material_slots": [],
     "shape_key_drivers": 0,
     "shape_keys": [],
     "uv_maps": [],
     "vertex_groups": 0,
-    "vertices": 19
+    "vertices": 22
    },
    "modifiers": [],
    "parent": null,
@@ -47241,14 +47242,14 @@
    ],
    "mesh": {
     "color_attributes": [],
-    "edges": 18,
+    "edges": 20,
     "faces": 0,
     "material_slots": [],
     "shape_key_drivers": 0,
     "shape_keys": [],
     "uv_maps": [],
     "vertex_groups": 0,
-    "vertices": 19
+    "vertices": 22
    },
    "modifiers": [],
    "parent": null,
@@ -47270,14 +47271,14 @@
    ],
    "mesh": {
     "color_attributes": [],
-    "edges": 18,
+    "edges": 20,
     "faces": 0,
     "material_slots": [],
     "shape_key_drivers": 0,
     "shape_keys": [],
     "uv_maps": [],
     "vertex_groups": 0,
-    "vertices": 19
+    "vertices": 22
    },
    "modifiers": [],
    "parent": null,
@@ -48252,6 +48253,7 @@
    "orient_fingers_and_legs": "ran",
    "record_face_keys": "ran",
    "rename_uv_maps": "ran",
+   "rest_on_eye_default": "ran",
    "set_bone_tails_and_roll": "ran",
    "set_view_transform": "ran",
    "set_viewport_colors": "ran",

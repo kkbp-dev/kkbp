@@ -1,5 +1,6 @@
 """The controls on the face: each sits on the skin where it acts and moves only the ways that mean
-something. Blink (between the eyes) and each eye's lid close downwards; the middle brow control
+something. Blink (between the eyes) and each eye's lid close downwards and open the eyes wider
+than the game shows them upwards (ADR 0068); the middle brow control
 raises and lowers both brows and each side's raises or lowers its own; the emote control (orange,
 on the forehead) goes sad upwards and angry downwards; each mouth corner goes up, down or out; the
 jaw opens the mouth, in the shape the board's mouth shape and open mood grids pick (board.py).
@@ -25,9 +26,9 @@ LIFT = 0.004  # how far in front of the skin a control sits
 COLOR, EMOTE_COLOR = (0.35, 0.85, 1.0), (1.0, 0.55, 0.35)
 # control: (y range, x range or None, widget)
 CONTROLS = {
-    "lids": ((-TRAVEL, 0), None, "down"),
-    "lid L": ((-TRAVEL, 0), None, "down"),
-    "lid R": ((-TRAVEL, 0), None, "down"),
+    "lids": ((-TRAVEL, TRAVEL), None, "updown"),
+    "lid L": ((-TRAVEL, TRAVEL), None, "updown"),
+    "lid R": ((-TRAVEL, TRAVEL), None, "updown"),
     "brow mid": ((-TRAVEL, TRAVEL), None, "updown"),
     "brow L": ((-TRAVEL, TRAVEL), None, "updown"),
     "brow R": ((-TRAVEL, TRAVEL), None, "updown"),
@@ -40,8 +41,11 @@ CONTROLS = {
 # keys at their weights; `half` drives that side's half of the role's first key instead.
 TERMS = (
     ("lids", "LOC_Y", -1, "blink", None),
+    ("lids", "LOC_Y", 1, "eyes_wide", None),
     ("lid L", "LOC_Y", -1, "wink_l", None),
+    ("lid L", "LOC_Y", 1, "eyes_wide", "L"),
     ("lid R", "LOC_Y", -1, "wink_r", None),
+    ("lid R", "LOC_Y", 1, "eyes_wide", "R"),
     ("brow mid", "LOC_Y", 1, "brows_up", None),
     ("brow mid", "LOC_Y", -1, "brows_down", None),
     ("brow L", "LOC_Y", 1, "brows_up", "L"),
@@ -59,7 +63,7 @@ TERMS = (
     ("corner R", "LOC_Y", -1, "corner_down", "R"),
     ("corner R", "LOC_X", -1, "corner_out", "R"),
 )
-HALF_BLEND = {"brows_up": 0.008, "brow_down_side": 0.008, "corner_up": 0.006, "corner_down": 0.006,
+HALF_BLEND = {"eyes_wide": 0.008, "brows_up": 0.008, "brow_down_side": 0.008, "corner_up": 0.006, "corner_down": 0.006,
               "corner_out": 0.006}
 
 
@@ -128,6 +132,7 @@ def build(build, keys, eyes, terms, log) -> dict:
     shapes.collection(rig, names.EMOTIONS_LAYER, row=10)
     for c in made:
         y_range, x_range, kind = CONTROLS[c]
+        y_range, kind = _reachable(c, y_range, kind, keys)
         pose_bone = rig.pose.bones[bone_name(c)]
         shapes.put(rig, pose_bone.name, names.EMOTIONS_LAYER)
         shapes.lock(pose_bone, location=(x_range is None, False, True))
@@ -148,6 +153,19 @@ def build(build, keys, eyes, terms, log) -> dict:
         if not half and len(shared[c, transform, sign]) == 1:
             reach.setdefault(role, []).append((bone_name(c), index, sign * TRAVEL))
     return reach
+
+
+def _reachable(control, y_range, kind, keys):
+    """A control moves up or down only if a role it drives that way has a key: without "Eye Wide
+    Open" (a bundle with Freeze Shape Keys), the lid controls only close."""
+    low, high = y_range
+    for sign in (-1, 1):
+        roles = [role for c, t, s, role, _ in TERMS if c == control and t == "LOC_Y" and s == sign]
+        if roles and not any(role in keys for role in roles):
+            low, high = (0, high) if sign < 0 else (low, 0)
+    if kind == "updown" and high == 0:
+        kind = "down"
+    return (low, high), kind
 
 
 def _shape(control, kind):

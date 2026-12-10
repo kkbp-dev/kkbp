@@ -385,8 +385,9 @@ EDIT = {
 # from renders of every expression (ADR 0058). KK's lip-only (", Closed") keys move little, so some of
 # the lip moods use open keys.
 FACE_KEYS = {
-    # the legacy emotion grid's soft close, with the eyebrows as low as the game's blink takes them
-    "blink": [("Eye Closed", 0.35), ("Eye Happy, Closed", 0.7), ("Eyebrow Default, Closed", 1.0)],
+    # the game's blink: on the rest face, the game's open eyes (ADR 0068), "Eye Closed" closes them as the
+    # game does, and the eyebrows go as low as the game's blink takes them
+    "blink": [("Eye Closed", 1.0), ("Eyebrow Default, Closed", 1.0)], "eyes_wide": "Eye Wide Open",
     "wink_l": "Eye Winking L", "wink_r": "Eye Winking R",
     "brows_up": "Eyebrow Surprised", "brows_down": "Eyebrow Disappointed", "brow_down_side": "Eyebrow Angry",
     "emote_sad_brows": "Eyebrow Worried", "emote_sad_eyes": "Eye Sad",

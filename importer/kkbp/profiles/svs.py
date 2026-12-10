@@ -377,6 +377,7 @@ CORRECTIONS = _corrections()
 # drop, and its lip-only (", Closed") keys move the lips clearly, so the lip moods use those.
 FACE_KEYS = {
     "blink": [("Eye Closed", 1.0), ("Eyebrow Default, Closed", 1.0)],  # the game lowers the eyebrows in a blink
+    "eyes_wide": "Eye Wide Open",
     "wink_l": "Eye Winking L", "wink_r": "Eye Winking R",
     "brows_up": "Eyebrow Excited", "brows_down": "Eyebrow Lonely", "brow_down_side": "Eyebrow Angry",
     "emote_sad_brows": "Eyebrow Worried", "emote_sad_eyes": "Eye Lonely",

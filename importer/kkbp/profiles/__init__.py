@@ -27,7 +27,7 @@ _FIELDS = ("TEMPLATE_SET", "RAW_TEXTURES", "PATTERN_VALUES", "BONES", "EDIT", "C
 # together; a role a Game has no key for is left out and its control isn't made.
 FACE_KEY_ROLES = (
     # on the face
-    "blink", "wink_l", "wink_r", "brows_up", "brows_down", "brow_down_side",
+    "blink", "eyes_wide", "wink_l", "wink_r", "brows_up", "brows_down", "brow_down_side",
     "emote_sad_brows", "emote_sad_eyes", "emote_angry_brows", "emote_angry_eyes",
     "corner_up", "corner_down", "corner_out",
     # the jaw opens one of these, picked by the mouth shape grid (A in its middle) or the open mood grid
