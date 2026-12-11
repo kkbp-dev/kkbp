@@ -122,7 +122,7 @@ class KKBP_PT_face_eyes(bpy.types.Panel):
         col.prop(target, "scale", index=0, text="Iris size")
 
 
-# The expressions no face control reaches, by category, as the game names them (ADR 0004).
+# The expressions no face control reaches, and "Eye Closed", by category, as the game names them (ADR 0004).
 class KKBP_PT_face_sliders(bpy.types.Panel):
     bl_label = "More Expressions"
     bl_space_type = "VIEW_3D"

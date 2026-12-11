@@ -11,7 +11,7 @@ The face rig replaces both. It was designed from four prototypes tried on the Go
   - two lip mood grids;
   - sliders for the other eye, brow and open-mouth expressions, the gag eyes and the tears.
 - **The eyes.** One look-at target, with an offset for each eye. The UV warps' offset and scale are driven from where each eye aims and from the targets' scale. The lids close a little as the eyes look down.
-- **Face Properties.** A key that no control reaches gets a 0–1 slider on the Face Properties bone.
+- **Face Properties.** A key that no control reaches gets a 0–1 slider on the Face Properties bone. So does the blink's eye key, `Eye Closed`, to close the eyes without the blink control; its slider adds to what the controls give the key, and leaves the eyebrows alone (issue #37).
 - **Presets.** The twelve emotion presets pose the controls. They are buttons in the KKBP sidebar's Face panel, with Shift-click adding a preset on top of the current face.
 
 Each control drives Face Key Roles, such as `blink`, `corner_down` or `vowel_o`, not Expression Names. The Game Profile maps each role to an Expression Name, or to a weighted mix of them (`FACE_KEYS`). The roles exist because the same name means different things in different Games. On SVS, `Mouth Lonely, Closed` pulls the mouth corner down; on KK it pulls the corner in, and KK's clean "down" is `Mouth Angry, Closed`. Every Game's blink is `Eye Closed`, from the rest face the game shows ([ADR 0068](0068-the-rest-face-is-the-games-open-eyes.md)), with the eyebrows' `Eyebrow Default, Closed` ([ADR 0067](0067-eyebrow-patterns-have-closed-versions-for-the-blink.md)); moving the blink or a lid control up opens the eyes wider, `Eye Wide Open`.
