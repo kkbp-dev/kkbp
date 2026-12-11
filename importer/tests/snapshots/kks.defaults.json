@@ -46822,7 +46822,7 @@
    "Separate Eyes": "off",
    "Sun": "off"
   },
-  "importer": "2026.12.8",
+  "importer": "2026.12.11",
   "log_warnings": [
    "hook Rigify: Blender's Rigify add-on was off; it is on for this session (Preferences aren't saved)"
   ],
