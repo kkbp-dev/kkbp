@@ -260,13 +260,34 @@ def test_the_layers_and_the_board(ch):
     assert not [k.name for k in keys if k.name.endswith("(Copy)") or k.name.startswith("Custom Key")]
 
 
-def test_face_properties_hold_only_keys_no_control_reaches(ch):
+def test_face_properties_hold_keys_no_control_reaches_and_eye_closed(ch):
     data = face_tool.data(ch.rig)
     raw = {k for _, keys in data["panel"] for k in keys}
     driven = {d.data_path.split('"')[1]: d for d in _driven(ch)}
-    for key in raw:
+    for key in raw - {"Eye Closed"}:
         assert driven[key].driver.expression == "r", key
     assert raw and not any(k.endswith((" (L)", " (R)")) for k in raw)
+    assert "Eye Closed" in dict(data["panel"])["Eyes"]
+    assert driven["Eye Closed"].driver.expression.startswith("clamp(r+")
+
+
+def test_the_eye_closed_slider_closes_the_lids_and_adds_to_the_blink(ch):
+    """Issue #37: the slider closes the eyes without the blink control, and leaves the eyebrows
+    where they are; with the blink control it adds, up to 1."""
+    properties = ch.rig.pose.bones[names.FACE_PROPERTIES_BONE]
+    _rest(ch)
+    properties["Eye Closed"] = 1.0
+    _update(ch)
+    keys = ch.body.data.shape_keys.key_blocks
+    assert keys["Eye Closed"].value == pytest.approx(1.0, abs=1e-4)
+    assert keys["Eyebrow Default, Closed"].value == pytest.approx(0.0, abs=1e-4)
+    properties["Eye Closed"] = 0.3
+    ch.rig.pose.bones[controls.bone_name("lids")].location[1] = -T * 0.5
+    _update(ch)
+    assert keys["Eye Closed"].value == pytest.approx(0.8, abs=0.02)
+    face_tool.reset(ch.rig)
+    assert properties["Eye Closed"] == 0.0
+    _rest(ch)
 
 
 def test_head_tracking_still_turns_the_head(ch):

@@ -2,7 +2,8 @@
 for the rest, a look-at target for the eyes, and the emotion presets. Every control drives the
 Game's baked expression keys (ADR 0003), through the Face Key Roles the Core Import wrote on Body
 (keys.py); a key no control reaches gets a 0-1 slider on the Face Properties bone, which the KKBP
-sidebar's Face panel shows with the presets (ui/face.py).
+sidebar's Face panel shows with the presets (ui/face.py). So does the blink's eye key, "Eye Closed",
+whose slider adds to what the controls give it.
 
 The game face bones stay in the hidden Face Tweak collection, for bone-level tweaks.
 """
@@ -44,14 +45,18 @@ def face_rig(build):
     reach.update(board.build(build, keys, measured, terms, log))
 
     controlled = set(terms.keys())
+    # The blink's eye key gets a slider too, for closing the eyes without the blink control (issue #37);
+    # the blink's eyebrow key stays on the control.
+    also = {name for name, _ in keys.get("blink") if name.startswith("Eye ")}
     names_ = [k.name for k in body.data.shape_keys.key_blocks]
     panel = []
     for title, prefix in CATEGORIES:
-        listed = [n for n in names_ if n.startswith(prefix) and n not in controlled and not n.endswith(HALF)]
+        listed = [n for n in names_ if n.startswith(prefix) and (n not in controlled or n in also)
+                  and not n.endswith(HALF)]
         if listed:
             panel.append([title, listed])
     raw = [n for _, listed in panel for n in listed]
-    _properties(build, raw)
+    _properties(build, raw, controlled)
     build_drivers(build.rig, body, terms, raw, log)
 
     resolved = presets.resolve(keys, reach, set(raw))
@@ -66,7 +71,7 @@ def face_rig(build):
     for name in (names.EYES_LAYER, names.EMOTIONS_LAYER):
         build.rig.data.collections_all[name].is_visible = True
     log.info(f"The face rig drives {len(controlled)} expression keys from its controls; "
-             f"{len(raw)} more have Face Properties sliders")
+             f"{len(raw)} have Face Properties sliders")
 
 
 def _no_relationship_lines(rig):
@@ -90,9 +95,9 @@ def _no_relationship_lines(rig):
         shapes.put(rig, names.FACE_PIVOT_PREFIX + name, names.MCH_LAYER_INDEX)
 
 
-def _properties(build, raw):
-    """The Face Properties bone above the head: a 0-1 property per key no control reaches, and the
-    presets' strength."""
+def _properties(build, raw, controlled):
+    """The Face Properties bone above the head: a 0-1 property per key in `raw`, added to what the
+    controls give the key if it is in `controlled`, and the presets' strength."""
     rig = build.rig
     head = rig.data.bones[names.ORIGINAL_BONE_PREFIX + names.HEAD_BONE]
     at = head.tail_local.copy()
@@ -106,7 +111,9 @@ def _properties(build, raw):
     shapes.collection(rig, names.EMOTIONS_LAYER, row=10)
     shapes.put(rig, pose_bone.name, names.EMOTIONS_LAYER)
     for name in raw:
+        description = ("How much of this expression, added to what the face controls give it" if name in controlled
+                       else "How much of this expression (keys no face control reaches)")
         drivers.bone_property(rig, names.FACE_PROPERTIES_BONE, name, default=0.0, min=0.0, max=1.0,
-                              description="How much of this expression (keys no face control reaches)")
+                              description=description)
     drivers.bone_property(rig, names.FACE_PROPERTIES_BONE, STRENGTH, default=1.0, min=0.0, max=1.0,
                           description="How strongly the Face panel's presets apply")

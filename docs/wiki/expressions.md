@@ -36,7 +36,7 @@ On the board:
 
 The Face panel in the sidebar's KKBP tab has twelve emotion presets, such as Happy, Laugh, Sad and Angry. A preset moves the controls, so you can adjust the face with them afterwards. Shift-click a preset to add it to the face as it is, and set how strong presets are with Strength. Reset Face puts every control back; Key Face keys them all at the current frame.
 
-The panel's Eyes section sets whether the eye target follows the head and how much the lids close when the eyes look down. More Expressions has a slider for every expression no control reaches.
+The panel's Eyes section sets whether the eye target follows the head and how much the lids close when the eyes look down. More Expressions has a slider for every expression no control reaches, and one for `Eye Closed`, which closes the eyes without moving the eyebrows and adds to the blink control.
 
 Each game names its expressions differently, so the controls drive the keys that look right in each game: the same control may drive a differently named key in Koikatsu and in Summer Vacation Scramble.
 
