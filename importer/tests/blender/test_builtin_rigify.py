@@ -83,6 +83,9 @@ def test_junk_holds_the_hidden_widgets_and_metarig(ch):
     assert not any(c.name.startswith("WGTS_") for c in bpy.context.scene.collection.children)
     view_layer = bpy.context.view_layer.layer_collection
     assert not _layer(view_layer, junk).exclude and _layer(view_layer, hidden).exclude
+    # The view layer stays in this file; these go with the asset into another (instanced or appended).
+    assert hidden.hide_viewport and hidden.hide_render
+    assert not junk.hide_viewport and not junk.hide_render
     assert "Bone Widgets" not in bpy.data.collections
 
 

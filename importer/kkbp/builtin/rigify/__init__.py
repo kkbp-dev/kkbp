@@ -28,7 +28,7 @@ NSFW_COLLECTION, SFW_NAME = "NSFW", "Chest"
 # An empty collection beside NSFW in the Rig Layers panel, for bones the user adds.
 CUSTOM_COLLECTION = "Custom"
 JUNK = "Junk {name}"  # what the Bone Widgets collection becomes: it holds WIDGETS
-WIDGETS = "Widgets {name}"  # inside Junk, excluded from the view layer: the widgets and the metarig
+WIDGETS = "Widgets {name}"  # inside Junk, hidden: the widgets and the metarig
 
 
 @hook(name="Rigify", switch=ARMATURE, switch_on=(RIGIFY,))
@@ -106,7 +106,9 @@ def _move_onto(ch, metarig, rig):
 def _tidy(build, generated_from):
     """The Bone Widgets collection becomes the Character's Junk collection. The widgets (the face
     board's labels among them, a bone's custom shape), Rigify's widget collection and the metarig go
-    in its Widgets collection, excluded from the view layer as legacy excluded Bone Widgets."""
+    in its Widgets collection, excluded from the view layer as legacy excluded Bone Widgets. The
+    view layer belongs to this file, so the collection is also disabled in viewports and renders:
+    that stays with it when the Character's asset is dropped into another file."""
     ch, metarig = build.character, build.metarig
     junk = build.widgets
     junk.name = JUNK.format(name=ch.name)
@@ -118,6 +120,7 @@ def _tidy(build, generated_from):
     for collection in [c for c in bpy.data.collections if c.name == f"WGTS_{generated_from}"]:
         _move_collection(collection, hidden)
     _into(metarig, hidden)
+    hidden.hide_viewport = hidden.hide_render = True
     layer = _layer(bpy.context.view_layer.layer_collection, hidden)
     if layer is not None:
         layer.exclude = True
