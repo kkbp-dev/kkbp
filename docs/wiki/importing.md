@@ -80,6 +80,8 @@ Each character gets a collection named after it, and the collections inside it a
 
 The character's collection is also an asset, tagged with its game, with the card's picture as its thumbnail. Save the file inside a folder that Blender lists as an asset library (Preferences > File Paths > Asset Libraries), and the character shows in the Asset Browser of every file, ready to drag in. With [Bulk Import](#bulk-import), a folder of cards becomes a library of characters this way.
 
+If the Asset Browser links the character (its Import Method is Link), KKBP makes it a library override you can edit, where you dropped it, as Library Override > Make > Selected & Content would. File > Link does the same. To keep a linked character as a plain instance, switch off "Override linked Characters" in KKBP's preferences.
+
 Bring each character into a file only once. Two copies of the same character in one file share their identity, and the KKBP tools then report that the character has more than one body.
 
 ## Languages

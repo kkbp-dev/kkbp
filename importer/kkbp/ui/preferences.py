@@ -1,4 +1,5 @@
-"""KKBP's Preferences: the hooks folder, the user Hooks' order and switches, and option defaults."""
+"""KKBP's Preferences: overriding linked Characters, the hooks folder, the user Hooks' order and switches,
+and option defaults."""
 
 from __future__ import annotations
 
@@ -31,6 +32,11 @@ class KKBP_AP_preferences(bpy.types.AddonPreferences):
     hooks_folder: bpy.props.StringProperty(
         name="Hooks folder", subtype="DIR_PATH",
         description="Every .py file in this folder is loaded as a Hook script. There is no default folder")
+    override_linked_characters: bpy.props.BoolProperty(
+        name="Override linked Characters", default=True,
+        description="When a Character's Collection is linked into a file, by dropping its asset or with "
+                    "File > Link, make it a library override that can be edited, as Library Override > "
+                    "Make > Selected & Content does")
     user_hooks: bpy.props.CollectionProperty(type=KKBP_PG_user_hook)
     user_hooks_index: bpy.props.IntProperty()
     # The Import Option defaults, by name, as JSON. Set from the panel's "Save as defaults".
@@ -59,6 +65,7 @@ class KKBP_AP_preferences(bpy.types.AddonPreferences):
 
     def draw(self, context):
         layout = self.layout
+        layout.prop(self, "override_linked_characters")
         layout.prop(self, "hooks_folder")
         layout.label(text="User Hooks run after the built-in Hooks, in this order:")
         row = layout.row()

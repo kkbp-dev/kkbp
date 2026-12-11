@@ -27,6 +27,12 @@ def option_defaults() -> dict:
     return migrate_defaults(prefs.option_defaults()) if prefs is not None and hasattr(prefs, "option_defaults") else {}
 
 
+def override_linked_characters() -> bool:
+    """Whether a Character's Collection linked into a file is made a library override (ADR 0071)."""
+    prefs = preferences()
+    return bool(getattr(prefs, "override_linked_characters", True)) if prefs is not None else True
+
+
 def hooks_folder() -> str | None:
     prefs = preferences()
     folder = getattr(prefs, "hooks_folder", "") if prefs is not None else ""

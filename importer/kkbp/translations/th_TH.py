@@ -17,6 +17,9 @@ TRANSLATIONS = {
 
     # Preferences
     "Run this Hook after each import": "เรียกใช้ฮุกนี้หลังการนำเข้าทุกครั้ง",
+    "Override linked Characters": "โอเวอร์ไรด์ตัวละครที่ลิงก์",
+    "When a Character's Collection is linked into a file, by dropping its asset or with File > Link, make it a library override that can be edited, as Library Override > Make > Selected & Content does":
+        "เมื่อคอลเลกชันของตัวละครถูกลิงก์เข้าไฟล์ ด้วยการลากแอสเซ็ตมาวางหรือผ่าน File > Link ให้ทำเป็นไลบรารีโอเวอร์ไรด์ที่แก้ไขได้ เหมือน Library Override > Make > Selected & Content",
     "Hooks folder": "โฟลเดอร์ฮุก",
     "Every .py file in this folder is loaded as a Hook script. There is no default folder":
         "ไฟล์ .py ทุกไฟล์ในโฟลเดอร์นี้จะถูกโหลดเป็นสคริปต์ฮุก ไม่มีโฟลเดอร์เริ่มต้น",
