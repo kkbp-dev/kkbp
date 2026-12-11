@@ -17,6 +17,9 @@ TRANSLATIONS = {
 
     # Preferences
     "Run this Hook after each import": "Executar este hook após cada importação",
+    "Override linked Characters": "Fazer override de personagens vinculados",
+    "When a Character's Collection is linked into a file, by dropping its asset or with File > Link, make it a library override that can be edited, as Library Override > Make > Selected & Content does":
+        "Quando a coleção de um personagem é vinculada a um arquivo, ao soltar seu asset ou com Arquivo > Vincular, ela vira um override de biblioteca editável, como faz Library Override > Make > Selected & Content",
     "Hooks folder": "Pasta de hooks",
     "Every .py file in this folder is loaded as a Hook script. There is no default folder":
         "Cada arquivo .py nesta pasta é carregado como script de hook. Não há pasta padrão",

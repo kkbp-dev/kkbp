@@ -6,7 +6,7 @@ How the importer and its tools find an imported Character's Blender objects. Ter
 
 - Each imported Character gets a **Character Key**: a unique id generated at import and stored on every Part.
 - The Key is the only thing that decides membership. Names and Collections don't count.
-- The import still creates a Collection for the Character, for tidiness only. It is an asset, tagged with the Game, with the Card's picture as its preview; the Card's data after the picture isn't kept. Each Collection the import and the Hooks make has an Outliner colour by what it holds, from the table in `collection_colors.py`.
+- The import still creates a Collection for the Character, for tidiness only. It is an asset, tagged with the Game, with the Card's picture as its preview; the Card's data after the picture isn't kept. Linked into another file, by an Asset Browser drop or File > Link, the Collection is made a fully editable library override while the add-on is enabled, unless its preference "Override linked Characters" is off ([ADR 0071](../adr/0071-a-linked-character-becomes-an-editable-override.md)). Each Collection the import and the Hooks make has an Outliner colour by what it holds, from the table in `collection_colors.py`.
 - Blender object names are for display only (for example "Chika Body"). Nothing looks an object up by name, and users can rename freely. Material and bone names are still bundle Ids.
 
 ## Part Roles

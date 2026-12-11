@@ -17,6 +17,9 @@ TRANSLATIONS = {
 
     # Preferences
     "Run this Hook after each import": "Запускать этот хук после каждого импорта",
+    "Override linked Characters": "Переопределять связанных персонажей",
+    "When a Character's Collection is linked into a file, by dropping its asset or with File > Link, make it a library override that can be edited, as Library Override > Make > Selected & Content does":
+        "Когда коллекция персонажа связывается с файлом (перетаскиванием её ассета или через Файл > Связать), сделать её редактируемым библиотечным переопределением, как Library Override > Make > Selected & Content",
     "Hooks folder": "Папка хуков",
     "Every .py file in this folder is loaded as a Hook script. There is no default folder":
         "Каждый файл .py в этой папке загружается как скрипт хука. Папки по умолчанию нет",

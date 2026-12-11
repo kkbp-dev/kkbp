@@ -17,6 +17,9 @@ TRANSLATIONS = {
 
     # Preferences
     "Run this Hook after each import": "インポートの後にこのフックを実行する",
+    "Override linked Characters": "リンクしたキャラクターをオーバーライド",
+    "When a Character's Collection is linked into a file, by dropping its asset or with File > Link, make it a library override that can be edited, as Library Override > Make > Selected & Content does":
+        "キャラクターのコレクションをファイルにリンクしたとき（アセットのドロップや ファイル > リンク）、Library Override > Make > Selected & Content と同じく、編集できるライブラリオーバーライドにします",
     "Hooks folder": "フックフォルダー",
     "Every .py file in this folder is loaded as a Hook script. There is no default folder":
         "このフォルダー内のすべての.pyファイルがフックスクリプトとして読み込まれます。既定のフォルダーはありません",

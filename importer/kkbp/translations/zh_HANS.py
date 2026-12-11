@@ -17,6 +17,9 @@ TRANSLATIONS = {
 
     # Preferences
     "Run this Hook after each import": "每次导入后运行此钩子",
+    "Override linked Characters": "覆盖链接的角色",
+    "When a Character's Collection is linked into a file, by dropping its asset or with File > Link, make it a library override that can be edited, as Library Override > Make > Selected & Content does":
+        "角色的集合被链接到文件时（拖放其资产或使用 文件 > 链接），将其设为可编辑的库覆盖，如同 Library Override > Make > Selected & Content",
     "Hooks folder": "钩子文件夹",
     "Every .py file in this folder is loaded as a Hook script. There is no default folder":
         "此文件夹中的每个 .py 文件都会作为钩子脚本加载。没有默认文件夹",

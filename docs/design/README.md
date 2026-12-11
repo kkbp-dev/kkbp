@@ -96,6 +96,7 @@ ADRs:
 - [0068 The rest face is the game's open eyes](../adr/0068-the-rest-face-is-the-games-open-eyes.md)
 - [0069 The eyelines draw over the eyes, as the games' render queues say](../adr/0069-the-eyelines-draw-over-the-eyes-as-the-games-render-queues-say.md)
 - [0070 The Outlines Hook leaves out what the games draw without an outline](../adr/0070-the-outlines-hook-leaves-out-what-the-games-draw-without-an-outline.md)
+- [0071 A linked Character becomes an editable library override](../adr/0071-a-linked-character-becomes-an-editable-override.md)
 
 ## Decisions
 

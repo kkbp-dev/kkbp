@@ -226,6 +226,17 @@ def render_still(scene, path):
         raise RuntimeError(f"Blender couldn't render {scene.name}")
 
 
+def undo_push(message: str):
+    """Adds an undo step for changes made outside an operator, such as from a timer, so undoing the
+    next operator doesn't take them back too. Without a window (in the background) there is no undo
+    to add to."""
+    windows = bpy.context.window_manager.windows
+    if not windows:
+        return
+    with bpy.context.temp_override(window=windows[0]):
+        bpy.ops.ed.undo_push(message=message)
+
+
 def collapse_outliner_later(collection_name: str, delay: float = 0.2):
     """collapse_outliner, once the Outliners have redrawn: an Outliner adds new Collections to its
     tree only when it draws, open, so collapsing in the same operator that made them misses them."""
