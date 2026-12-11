@@ -13895,7 +13895,7 @@
  "run": {
   "blender": "5.2.2 LTS",
   "hooks": {},
-  "importer": "2026.12.8",
+  "importer": "2026.12.11",
   "log_warnings": [],
   "result": "ok",
   "steps": {
