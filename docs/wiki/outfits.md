@@ -26,8 +26,14 @@ Set Low poly clothes and hair in the [Import Options](importing.md#import-option
 
 The copies have no outline, follow the rig like the originals, and share their materials, so a colour you change in [Edit Material](edit-material.md) changes both. To try another amount, pick it in the Import Options and run Low poly on the character with [Run Hook](hooks.md#running-a-hook-on-an-imported-character): the new copies replace the old. At Strong a layer of clothing can show through the one over it, such as a shirt through a jacket's sleeves, so try Light or Medium first.
 
+## Body without clothes
+
+Some mods reshape the body while clothes are on: Pushup, in Koikatsu and Koikatsu Sunshine, lifts and shapes the breasts while a bra or top is worn. The exporter then also captures the body as it is with every piece of clothing off, as the shape key `Body Without Clothes` on the body. Turn it up to 1 to see the body without the mod's shaping, for example with the outfit hidden. A character whose clothes don't change the body has no such key.
+
+With the [Rigify rig](rig.md), the key has a slider on a small BODY board beside the chest, in the NSFW row of Rig Layers. Only the body's shape changes: the breast bones and controls stay where they were. A character exported with an earlier KKBP needs exporting again to get the key.
+
 ## SFW mode
 
-SFW mode (off by default) attempts to cover up some NSFW things: it deletes the NSFW parts of the body mesh and their bones. Turn it on before importing a character you will share or show on screen. With it on, the rig has no controls for the removed parts.
+SFW mode (off by default) attempts to cover up some NSFW things: it deletes the NSFW parts of the body mesh and their bones, and the Body Without Clothes key. Turn it on before importing a character you will share or show on screen. With it on, the rig has no controls for the removed parts.
 
 It is an attempt, not a guarantee: check the result before sharing.

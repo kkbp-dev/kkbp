@@ -1,4 +1,5 @@
-"""SFW: removes the genitals and nipples and their bones (legacy `apply_sfw`, D21).
+"""SFW: removes the genitals and nipples and their bones (legacy `apply_sfw`, D21), and the Body
+Without Clothes key (expression category `body`, ADR 0072).
 
 The genital and Better Penetration bones are Bone Group `nsfw`. Nothing in the bundle marks the
 nipples (the `breast` Group also holds the bust), so their bones are named here, as the legacy
@@ -25,6 +26,8 @@ BONES = ("cf_s_bnip025_L", "cf_s_bnip025_R", "cf_j_bnip02root_L", "cf_j_bnip02_L
          "cf_j_bnip02root_R", "cf_j_bnip02_R", "cf_s_bnip01_R", "cf_s_bust02_R")
 # The genital shape key, by the game's name (it has no Expression Name).
 SHAPE_KEYS = ("vagina.open",)
+# The Body Without Clothes key's expression category.
+BARE_CATEGORY = "body"
 
 
 @hook(name="SFW", switch=SWITCH)
@@ -33,10 +36,11 @@ def sfw(ctx):
     nsfw = {b.id for b in ctx.bundle.skeleton.bones if b.group == NSFW_GROUP}
     body = ch.body
     removed = 0
+    doomed_keys = SHAPE_KEYS + tuple(sorted({e.target for e in ctx.bundle.expressions.records if e.category == BARE_CATEGORY}))
     for obj in [o for o in ch.parts() if o.type == "MESH"]:
         groups = (nsfw | set(NIPPLES)) if obj == body else (nsfw - set(CROTCH)) | set(NIPPLES)
         removed += _delete_vertices(obj, groups)
-        for name in SHAPE_KEYS:
+        for name in doomed_keys:
             keys = obj.data.shape_keys
             if keys is not None and name in keys.key_blocks:
                 obj.shape_key_remove(keys.key_blocks[name])

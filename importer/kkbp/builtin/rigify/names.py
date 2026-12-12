@@ -460,6 +460,10 @@ FACE_BOARD_LABELS_BONE = "Face board labels"
 # line has no length.
 FACE_PIVOT_PREFIX = "MCH-pivot "
 BOARD_CONTROL_PREFIX = "Board "  # + the grid or slider: "Board look", "Board Eye Smiling"
+# The body board (finish/body_board.py, ADR 0072): one slider for the Body Without Clothes key, in
+# the NSFW collection. Its slider is BOARD_CONTROL_PREFIX + the key's name.
+BODY_BOARD_BONE = "Body board"
+BODY_BOARD_LABELS_BONE = "Body board labels"
 LEFT_BROW_BONE = "cf_J_MayuMid_s_L"
 RIGHT_BROW_BONE = right_name(LEFT_BROW_BONE)
 LEFT_MOUTH_CORNER_BONE = "cf_J_Mouth_L"

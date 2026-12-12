@@ -128,7 +128,7 @@ def build(build, keys, eyes, terms, log) -> dict:
     shapes.lock(rig.pose.bones[names.FACE_BOARD_LABELS_BONE])
     shapes.put(rig, names.FACE_BOARD_LABELS_BONE, names.EMOTIONS_LAYER)
 
-    labels = _Labels()
+    labels = Labels()
     reach = {}
     rest = rig.data.bones[names.FACE_BOARD_BONE].matrix_local.inverted()
     frame = [shapes.rect(-0.002, -0.002, width, height)]
@@ -264,7 +264,7 @@ def _gag_type(rig, bone, selection, count):
            f"0 if x<0.0004 else 1+min({count - 1},x*{k})", [("x", channel(rig, bone, "LOC_X"))])
 
 
-class _Labels:
+class Labels:
     """The board's labels, gathered and then made into one mesh of text."""
 
     def __init__(self):

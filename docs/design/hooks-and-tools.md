@@ -44,7 +44,7 @@ Adds 2D eye and mouth cards in front of the face, in a Collection that starts hi
 
 ### SFW (`sfw.py`)
 
-Deletes the vertices and bones of Bone Group `nsfw` and, by exact name, the nipple and breast bones listed under "Bones found by name" (D21).
+Deletes the vertices and bones of Bone Group `nsfw` and, by exact name, the nipple and breast bones listed under "Bones found by name" (D21). It also removes the Body Without Clothes key, found by its expression category `body` ([ADR 0072](../adr/0072-the-body-without-clothes-key-undoes-what-clothes-do-to-the-body.md)).
 
 ### Rigify (`rigify/`)
 
@@ -63,6 +63,7 @@ Turns the armature into a hidden metarig (still `ch.armature`), generates a Rigi
 - **Bone collections.** The rig's collections are built from the Core's (D7). Hair and accessory bones of later Outfits go in their own collections, from the Outfit tag `join_armatures` gives each bone (`kkbp_outfit`, D29). An empty, hidden `Custom` collection sits to the right of NSFW in the Rig Layers panel, for bones the user adds.
 - **Hiding a layer keeps a bone active.** While the add-on is enabled, hiding a bone collection that holds the rig's active bone makes the next visible bone in the rig's order active (`active_bone.py`). Otherwise the sidebar's Transform panel disappears in the same click, the panels below it move up under the pressed button, and Blender misses the mouse release and goes on toggling layers as the mouse moves (issue #16).
 - **Face rig** (`finish/face/`, [ADR 0058](../adr/0058-the-face-rig-drives-the-expression-keys-through-face-key-roles.md)). Controls on the face (blink, winks, brows, emote, mouth corners, jaw; the blink and lid controls also open the eyes wide upwards, ADR 0068), a board beside the head (look, mouth shape, lip moods, open moods, sliders, gag eyes, tears), a look-at target that drives the eye UV warps, and twelve emotion presets. Each control drives Face Key Roles, which the `record_face_keys` Step wrote on Body from the Game Profile. A role Body has no key for is left out. A key no control reaches gets a slider on the Face Properties bone, and so does the blink's eye key, added to its controls. One side's lid, brow and corner controls drive halves of the Game's keys. The game face bones go in the hidden `Face Tweak` collection. It runs after the feet are put on the floor, so its constraints see the grounded rig.
+- **Body board** (`finish/body_board.py`, [ADR 0072](../adr/0072-the-body-without-clothes-key-undoes-what-clothes-do-to-the-body.md)). When Body has the Body Without Clothes key (expression category `body`), a small board like the face board sits beside the chest, parented to the upper chest, with one slider that drives the key from 0 to 1. Its frame, labels and slider are in the NSFW collection, so they show with the NSFW bones.
 - **Feet on the floor.** The lowest visible vertex goes on the floor ([ADR 0027](../adr/0027-rigify-stands-the-lowest-vertex-on-the-floor.md)); the bones move as edit bones.
 - IK stretch is off.
 
@@ -176,4 +177,4 @@ These have no Role, and no Group that marks only them. Each is written in the Ho
 
 ### Shape keys
 
-Shape keys are found by Expression Name (`Eye Closed`, `Mouth Big A`), which is a display name matched by pattern position ([ADR 0004](../adr/0004-expression-names-are-display-names.md)). The SFW Hook removes `vagina.open` by its game name.
+Shape keys are found by Expression Name (`Eye Closed`, `Mouth Big A`), which is a display name matched by pattern position ([ADR 0004](../adr/0004-expression-names-are-display-names.md)). The SFW Hook removes `vagina.open` by its game name. The Body Without Clothes key is found by its expression category, `body`.

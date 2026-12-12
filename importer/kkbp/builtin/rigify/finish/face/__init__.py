@@ -80,19 +80,7 @@ def _no_relationship_lines(rig):
     before."""
     shown = {b.name for name in (names.EYES_LAYER, names.EMOTIONS_LAYER)
              for b in rig.data.collections_all[name].bones if b.parent is not None}
-    with editing(rig, "EDIT"):
-        edit = rig.data.edit_bones
-        for name in sorted(shown):
-            bone = edit[name]
-            pivot = edit.new(names.FACE_PIVOT_PREFIX + name)
-            pivot.head = bone.head - bone.vector.normalized() * 0.002
-            pivot.tail = bone.head.copy()
-            pivot.roll = bone.roll
-            pivot.use_deform = False
-            pivot.parent = bone.parent
-            bone.parent = pivot
-    for name in shown:
-        shapes.put(rig, names.FACE_PIVOT_PREFIX + name, names.MCH_LAYER_INDEX)
+    shapes.hang_from_pivots(rig, shown)
 
 
 def _properties(build, raw, controlled):

@@ -10,7 +10,8 @@ import math
 import bpy
 from mathutils import Vector
 
-from ... import bone_collections
+from .....editing import editing
+from ... import bone_collections, names
 
 
 def new_bone(edit, name, head, *, parent=None, length=0.01, forward=False):
@@ -102,6 +103,25 @@ def collection(rig, name, *, row, visible=True):
 
 def put(rig, bone, name):
     bone_collections.move(rig, bone, name)
+
+
+def hang_from_pivots(rig, bones):
+    """Hangs each of `bones` from a hidden pivot whose tail is the bone's head, so its dashed
+    relationship line has no length. The pivot sits at rest, so the bone moves as before. Opens
+    Edit Mode itself."""
+    with editing(rig, "EDIT"):
+        edit = rig.data.edit_bones
+        for name in sorted(bones):
+            bone = edit[name]
+            pivot = edit.new(names.FACE_PIVOT_PREFIX + name)
+            pivot.head = bone.head - bone.vector.normalized() * 0.002
+            pivot.tail = bone.head.copy()
+            pivot.roll = bone.roll
+            pivot.use_deform = False
+            pivot.parent = bone.parent
+            bone.parent = pivot
+    for name in bones:
+        put(rig, names.FACE_PIVOT_PREFIX + name, names.MCH_LAYER_INDEX)
 
 
 # --- shapes: (points, edges) ---------------------------------------------------------------------
