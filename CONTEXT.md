@@ -188,6 +188,10 @@ _Avoid_: piece, component, child
 What a Part is for, such as body, hair, outfit or armature, drawn from a closed set.
 _Avoid_: object type, flag, tag
 
+**NSFW Part**:
+The Part with Part Role `nsfw`: the NSFW meshes the game shows apart from the body, such as a male Character's, marked `nsfw` in the Body Pass. It sits alone in a hidden NSFW Collection, and SFW deletes both (ADR 0074).
+_Avoid_: dick mesh, son, dankon
+
 **Low Poly Copy**:
 A copy of an Outfit's clothes or hair with fewer faces and no outline, made by the Low poly Hook for faster playback, with Part Role `low_poly` and its Outfit (ADR 0059).
 _Avoid_: LOD, proxy mesh, decimated mesh

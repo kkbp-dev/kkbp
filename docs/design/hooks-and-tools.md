@@ -24,7 +24,7 @@ The Core Import welds the copies of each vertex before any Hook runs ([ADR 0047]
 
 ### Convert shaders (`shaders.py`)
 
-Swaps the materials of the body, hair, clothes and alternate clothes to another shader variant with `templates.swap` (D18). The tears and gag eyes keep their own templates.
+Swaps the materials of the body, hair, clothes, alternate clothes and NSFW Part to another shader variant with `templates.swap` (D18). The tears and gag eyes keep their own templates.
 
 - `eevee_mod`: the eyebrows, eyes, upper eyeline and eye whites keep the Eevee shader and are always lit; the face and body normals are reset so no seam shows at the neck. The face shades through `.SDF_Cel_Shader`, whose SDF and hair contact shadows mask are drawn in KK's face UV layout; a face whose template is in `library.FACE_SDF` (SVS's) gets a copy of the group, `.SDF_Cel_Shader SVS`, holding its Game's images, made once per file.
 - `cycles` and `cycles_classic`: the eyelines and eyebrows draw without shadows, and the eyelines move forward a little so they don't sink into the face.
@@ -36,7 +36,7 @@ When on, splits each `outfit` Part into one Part per material, named by material
 
 ### Outlines (`outlines.py`)
 
-Gives the body, hair and clothes a Solidify modifier and a black outline material for each of their materials (D19). The face outline mask is chosen by the face material's template, and Body's modifier has no thickness where the mask hides the outline (D57), nor on the eyes, eyelines, eyebrows and nose line, which the games draw without an outline (ADR 0070). The outline materials get a black viewport colour. The Hook skips itself for the Cycles and Principled shader variants, which draw outlines badly.
+Gives the body, hair, clothes and NSFW Part a Solidify modifier and a black outline material for each of their materials (D19). The face outline mask is chosen by the face material's template, and Body's modifier has no thickness where the mask hides the outline (D57), nor on the eyes, eyelines, eyebrows and nose line, which the games draw without an outline (ADR 0070). The outline materials get a black viewport colour. The Hook skips itself for the Cycles and Principled shader variants, which draw outlines badly.
 
 ### Face cards (`face_cards.py`)
 
@@ -44,7 +44,7 @@ Adds 2D eye and mouth cards in front of the face, in a Collection that starts hi
 
 ### SFW (`sfw.py`)
 
-Deletes the vertices and bones of Bone Group `nsfw` and, by exact name, the nipple and breast bones listed under "Bones found by name" (D21). It also removes the Body Without Clothes key, found by its expression category `body` ([ADR 0072](../adr/0072-the-body-without-clothes-key-undoes-what-clothes-do-to-the-body.md)).
+Deletes the vertices and bones of Bone Group `nsfw` and, by exact name, the nipple and breast bones listed under "Bones found by name" (D21). It also removes the Body Without Clothes key, found by its expression category `body` ([ADR 0072](../adr/0072-the-body-without-clothes-key-undoes-what-clothes-do-to-the-body.md)), and deletes the NSFW Part and its Collection first ([ADR 0074](../adr/0074-nsfw-meshes-are-an-nsfw-part-in-a-hidden-collection.md)).
 
 ### Rigify (`rigify/`)
 

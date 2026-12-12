@@ -29,7 +29,7 @@ kkbp_cache/<kind>/
 - `kkbp_cache/` is written only by the importer and never by an exporter. Deleting it is always safe. It has no leading dot, so file browsers show it (ADR 0030).
 - Texture file names are short, ASCII and carry no meaning (`textures/0001.png`, numbered in write order). Lookup goes through `materials.json`, never through file names.
 - The bundle folder is named `<yyyyMMddHHmmss>_<Character name>`, with characters that aren't valid in paths replaced. `NN` is the two-digit Outfit index.
-- `body.json` and each `outfit.json` are a Pass's data file: its meshes (Id, game name, material Ids in primitive order, and whether the mesh shows only in the game's alternate clothing state) and its Game Extension. An Outfit's data file also lists the textures that Outfit puts on body materials, such as the body alpha mask that hides skin under its clothes; the Body Pass leaves those slots out. `materials.json` holds the materials of every Pass.
+- `body.json` and each `outfit.json` are a Pass's data file: its meshes (Id, game name, material Ids in primitive order, whether the mesh shows only in the game's alternate clothing state, and whether it is one of the NSFW meshes the game shows apart from the body, `nsfw`, Body Pass only) and its Game Extension. An Outfit's data file also lists the textures that Outfit puts on body materials, such as the body alpha mask that hides skin under its clothes; the Body Pass leaves those slots out. `materials.json` holds the materials of every Pass.
 - All JSON is UTF-8 without a BOM. The schemas in `contract/schema/` give every field.
 
 ## Manifest
