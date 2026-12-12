@@ -38,7 +38,7 @@ FACE_FORCE_VISIBILITY = 2
 NO_OUTLINE_ROLES = ("eye_white", "eye_l", "eye_r", "eyeline_upper", "eyeline_lower", "eyeline_shadow",
                     "eyebrow", "nose_line", "eyelash", "eyelid")
 # The Parts with their own outline material per material that shows a texture or an alpha mask.
-TEXTURED_PARTS = ("hair", "outfit", "alt_outfit")
+TEXTURED_PARTS = ("hair", "outfit", "alt_outfit", "nsfw")
 # A material shows a texture or an alpha mask when one of these slots holds a bundle image.
 TEXTURED_SLOTS = ("main.light", "alpha_mask", "alpha_mask_bottom")
 

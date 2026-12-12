@@ -12,13 +12,13 @@ namespace KKBP.Exporter
     internal sealed class KkAdapter : IGameAdapter
     {
         /// <summary>
-        /// Mosaic and male-part stand-ins, the body's shadow casters (o_shadowcaster_cm on male bodies),
+        /// The mosaics, the condom, the body's shadow casters (o_shadowcaster_cm on male bodies),
         /// never part of a Character's look, and the ChaAlphaMask plugin's
         /// o_Mask quad (shader AlphaMaskMultiply), which only renders its body masks.
         /// </summary>
         private static readonly HashSet<string> NeverExported = new HashSet<string>
         {
-            "o_mnpa", "o_mnpb", "o_dankon", "o_gomu", "o_dan_f", "n_tang_silhouette", "o_shadowcaster", "o_shadowcaster_cm", "o_Mask", "o_Mask(Clone)",
+            "o_mnpa", "o_mnpb", "o_gomu", "n_tang_silhouette", "o_shadowcaster", "o_shadowcaster_cm", "o_Mask", "o_Mask(Clone)",
         };
 
         /// <summary>
@@ -46,6 +46,7 @@ namespace KKBP.Exporter
         private float animationSpeed = 1;
         private FaceState startFace;
         private BareBody bareBody;
+        private bool? sonShownBefore;
 
         public KkAdapter(ChaControl cha, ExportOptions options)
         {
@@ -109,6 +110,7 @@ namespace KKBP.Exporter
         {
             if (pass.Kind == PassKind.Body)
             {
+                ShowSon();
                 yield return Prepare();
                 rig = new Rig(cha.transform, cha.objTop.transform);
                 meshes = new Meshes(rig, !Options.CurrentPose);
@@ -116,6 +118,7 @@ namespace KKBP.Exporter
                 rig.RecordBody();
                 var captured = CaptureBody(sink);
                 yield return AddBodyWithoutClothes(captured);
+                PutSonBack();
                 yield break;
             }
 
@@ -137,6 +140,7 @@ namespace KKBP.Exporter
             {
                 bareBody.Dress();
             }
+            PutSonBack();
             if (Options.CurrentPose && cha.animBody != null)
             {
                 cha.animBody.speed = animationSpeed;
@@ -186,6 +190,35 @@ namespace KKBP.Exporter
             yield return null;
             yield return null;
             yield return Settle();
+        }
+
+        /// <summary>
+        /// Shows the NSFW meshes for the Body Pass (ADR 0074). The game shows its S_Son object, a male
+        /// Character's (and a female's when a mod turns visibleSonAlways on), only when the bottom and the
+        /// underwear aren't both on, unless visibleSon says to show it anyway. Setting visibleSon leaves
+        /// the rest to the game, so a Card whose visibleSonAlways is off still has none.
+        /// </summary>
+        private void ShowSon()
+        {
+            sonShownBefore = cha.fileStatus.visibleSon;
+            cha.fileStatus.visibleSon = true;
+        }
+
+        /// <summary>Puts visibleSon back as the export found it; the game hides S_Son again itself.</summary>
+        private void PutSonBack()
+        {
+            if (sonShownBefore.HasValue)
+            {
+                cha.fileStatus.visibleSon = sonShownBefore.Value;
+                sonShownBefore = null;
+            }
+        }
+
+        /// <summary>True for a renderer under the game's S_Son object: an nsfw mesh (Schema Version 1.6).</summary>
+        private bool IsSon(Transform t)
+        {
+            var son = cha.GetReferenceInfo(ChaReference.RefObjKey.S_Son);
+            return son != null && t.IsChildOf(son.transform);
         }
 
         /// <summary>
@@ -318,7 +351,12 @@ namespace KKBP.Exporter
             {
                 if (rig.OwnerOf(renderer.transform) == Owner.Body)
                 {
-                    Keep(captured, AddRenderer(sink, renderer));
+                    var mesh = AddRenderer(sink, renderer);
+                    if (mesh != null && IsSon(renderer.transform))
+                    {
+                        mesh.Data.Nsfw = true;
+                    }
+                    Keep(captured, mesh);
                     seen.Add(renderer);
                 }
             }

@@ -417,7 +417,9 @@ def pass_data(r: Reader, data, entry: model.PassEntry) -> model.Pass | None:
 
 def _mesh(r, v, where):
     f = r.fields(v, where, {"id": ident, "name": string, "materials": list_of(ident, min_items=1),
-                            "alternate": boolean})
+                            "alternate": boolean, "nsfw": (boolean, True)})
+    if f is not _BAD:
+        f["nsfw"] = bool(f["nsfw"])  # a bundle before 1.6 has none: no mesh is nsfw
     return _BAD if f is _BAD else model.Mesh(**f)
 
 

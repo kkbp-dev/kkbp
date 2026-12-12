@@ -139,6 +139,12 @@ namespace KKBP.Exporter.Core.Tests.Support
                     }
                     passMeshes.Add(id);
                     meshPass[id] = data;
+                    // A mesh with no nsfw is the schema's problem, reported above.
+                    if (m.TryGetProperty("nsfw", out var nsfw) && nsfw.ValueKind == JsonValueKind.True
+                        && passData.RootElement.GetProperty("kind").GetString() != "body")
+                    {
+                        problems.Add("mesh " + id + " is nsfw outside the Body Pass");
+                    }
                     foreach (var mat in m.GetProperty("materials").EnumerateArray())
                     {
                         if (!materialIds.Contains(mat.GetString()))

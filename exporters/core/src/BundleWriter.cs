@@ -10,7 +10,7 @@ namespace KKBP.Exporter.Core
     /// </summary>
     internal sealed class BundleWriter
     {
-        public const string SchemaVersion = "1.5";
+        public const string SchemaVersion = "1.6";
 
         private static readonly byte[] PngSignature = { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A };
 
@@ -714,6 +714,10 @@ namespace KKBP.Exporter.Core
             {
                 throw new ExportException(label + " has no sub-meshes.");
             }
+            if (mesh.Nsfw && !bodyPass)
+            {
+                throw new ExportException(label + " is nsfw, which only Body Pass meshes are.");
+            }
 
             string id = meshIds.Get(mesh.Key, mesh.Name);
             // glTF needs unit normals and tangents; a zero-length one from the game is rebuilt (MeshVectors).
@@ -810,7 +814,8 @@ namespace KKBP.Exporter.Core
                 .Add("id", id)
                 .Add("name", mesh.Name ?? "")
                 .Add("materials", materialList)
-                .Add("alternate", mesh.Alternate));
+                .Add("alternate", mesh.Alternate)
+                .Add("nsfw", mesh.Nsfw));
             return glb;
         }
 

@@ -101,7 +101,7 @@ namespace KKBP.Exporter.Core.Tests
             using var manifest = f.Json("manifest.json");
             var root = manifest.RootElement;
             Assert.Equal("KK", root.GetProperty("game").GetString());
-            Assert.Equal("1.5", root.GetProperty("schema_version").GetString());
+            Assert.Equal("1.6", root.GetProperty("schema_version").GetString());
             Assert.Equal("2026-11-01T06:26:05Z", root.GetProperty("exported_at").GetString());
             Assert.Equal("card.png", root.GetProperty("card").GetString());
             Assert.True(root.GetProperty("options").GetProperty("all_outfits").GetBoolean());
@@ -185,6 +185,15 @@ namespace KKBP.Exporter.Core.Tests
             var alternate = outfit0.RootElement.GetProperty("meshes").EnumerateArray()
                 .Where(m => m.GetProperty("alternate").GetBoolean()).Select(m => m.GetProperty("id").GetString());
             Assert.Equal(new[] { "o_bot_skirt_2" }, alternate);
+        }
+
+        [Fact]
+        public void Nsfw_meshes_are_flagged()
+        {
+            using var body = f.Json("body.json");
+            var nsfw = body.RootElement.GetProperty("meshes").EnumerateArray()
+                .Where(m => m.GetProperty("nsfw").GetBoolean()).Select(m => m.GetProperty("id").GetString());
+            Assert.Equal(new[] { "o_dankon" }, nsfw);
         }
 
         [Fact]
@@ -337,7 +346,7 @@ namespace KKBP.Exporter.Core.Tests
             var nodes = root.GetProperty("nodes").EnumerateArray().ToList();
             var sceneNodes = root.GetProperty("scenes")[0].GetProperty("nodes").EnumerateArray().Select(n => n.GetInt32()).ToList();
             var meshNodes = Enumerable.Range(0, nodes.Count).Where(i => nodes[i].TryGetProperty("mesh", out _)).ToList();
-            Assert.Equal(4, meshNodes.Count);
+            Assert.Equal(5, meshNodes.Count);
             Assert.All(meshNodes, i => Assert.Contains(i, sceneNodes));
             Assert.All(meshNodes, i => Assert.False(nodes[i].TryGetProperty("translation", out _)));
             Assert.Equal(nodes.Count - meshNodes.Count, root.GetProperty("skins")[0].GetProperty("joints").GetArrayLength());

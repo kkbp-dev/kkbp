@@ -39,6 +39,37 @@ def test_the_builder_bundle_imports(build):
     assert len([o for o in bpy.data.objects if o.type == "ARMATURE"]) == 1
 
 
+def _layer_collection(layer, collection):
+    if layer.collection == collection:
+        return layer
+    return next((found for child in layer.children if (found := _layer_collection(child, collection))), None)
+
+
+def test_the_nsfw_meshes_are_one_part_in_a_hidden_collection(build):
+    """ADR 0074: the Body Pass's nsfw meshes become one NSFW Part, alone in a hidden NSFW Collection."""
+    b = BundleBuilder()
+    b.add_material("cm_m_dankon", role=None, textures=[b.add_texture("_MainTex", role="main")])
+    b.add_mesh("o_dankon", ["cm_m_dankon"], nsfw=True)
+    b.add_mesh("o_dan_f", ["cm_m_dankon"], nsfw=True)
+    _, ch = _import(build(b))
+    parts = ch.parts("nsfw")
+    assert [o.name for o in parts] == ["NSFW Test Chara"]
+    nsfw = parts[0]
+    assert "cm_m_dankon" not in {s.material.get(character.ID) for s in ch.body.material_slots}
+    assert [c.name for c in nsfw.users_collection] == ["NSFW Test Chara"]
+    collection = nsfw.users_collection[0]
+    assert collection in list(ch.collection.children) and len(collection.objects) == 1
+    assert collection.hide_render
+    assert _layer_collection(bpy.context.view_layer.layer_collection, collection).hide_viewport
+    assert [m.type for m in nsfw.modifiers] == ["ARMATURE"] and nsfw.modifiers[0].object == ch.armature
+
+
+def test_a_character_without_nsfw_meshes_has_no_nsfw_collection(build):
+    _, ch = _import(build())
+    assert not ch.parts("nsfw")
+    assert not any(c.name.startswith("NSFW") for c in ch.collection.children)
+
+
 @pytest.mark.parametrize("sample", ["kk", "kks", "svs"])
 def test_the_golden_samples_import(sample, golden_import):
     result, ch = golden_import(sample)

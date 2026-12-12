@@ -99,6 +99,7 @@ ADRs:
 - [0071 A linked Character becomes an editable library override](../adr/0071-a-linked-character-becomes-an-editable-override.md)
 - [0072 The Body Without Clothes key undoes what clothes do to the body](../adr/0072-the-body-without-clothes-key-undoes-what-clothes-do-to-the-body.md)
 - [0073 Setup keeps Blender's Rigify add-on on](../adr/0073-setup-keeps-rigify-on.md)
+- [0074 NSFW meshes are an NSFW Part in a hidden Collection](../adr/0074-nsfw-meshes-are-an-nsfw-part-in-a-hidden-collection.md)
 
 ## Decisions
 
@@ -186,5 +187,6 @@ The agreed decisions, numbered in the order they were made. Code comments, ADRs 
 - **D68** The gag expressions' shape keys are one key, `Gag eyes`, on every Part they move, and the gag eyes' first material has a `Gag expression` dropdown that picks which one it shows, with an integer `Number` beside it for keyframes. Expressions whose shape differs from the shared one (Fiery Eyes) get a driven correction key each, `Gag eyes (Fiery Eyes)`. The other gag materials, the gag meshes' showing keys, the correction keys and the hidden pupils follow the dropdown through drivers, and the add-on's message bus subscription re-evaluates them when it changes ([ADR 0042](../adr/0042-one-gag-eyes-key-with-a-dropdown.md)).
 - **D69** The Rigify Hook is written in the importer's style: a RigBuild handed to the phases of `metarig/` and `finish/`, every name in `names.py`, each side written once, keyword helpers for constraints and drivers, modes only in `editing()`. A rig fingerprint (`run.py fingerprint`) shows whether a change leaves the rig as it was ([ADR 0043](../adr/0043-rigify-rewritten-and-checked-by-a-rig-fingerprint.md)).
 - **D70** KK's and KKS's edit templates made from the games' shaders take their drawn colours as Shown Colours, the game's colours graded, so the eyedropper picks what shows; each shader group ungrades them in nodes (`.KK shown color`, `.KK ungrade`, a float inverse of `Lut_TimeDay.png` made by `importer/tools/make_ungrade_lut.py`) behind a `Shown colors` switch: on by default, off with Edit Material's menu Off, which the panel labels Shown colours for these templates and Saturate for the legacy ones. Shadow and specular colours stay the game's; SVS's templates, with no grade, ignore the menu, which their materials don't show ([ADR 0056](../adr/0056-the-graded-templates-take-shown-colours.md)).
+- **D71** KK and KKS export the NSFW meshes the game keeps under `S_Son`, shown for the Body Pass through the game's `visibleSon`, as Body Pass meshes marked `nsfw` (Schema Version 1.6). The importer makes them one Part, Part Role `nsfw`, alone in a hidden `NSFW` Collection; SFW deletes both ([ADR 0074](../adr/0074-nsfw-meshes-are-an-nsfw-part-in-a-hidden-collection.md)).
 
 Later decisions are recorded as ADRs (0044 onwards) and in the design doc of the area they change, without a D number.

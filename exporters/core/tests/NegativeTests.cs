@@ -70,6 +70,7 @@ namespace KKBP.Exporter.Core.Tests
         [InlineData("expressions.json", "$.expressions[0].mesh", "\"no_such_mesh\"", "unknown mesh")]
         [InlineData("physics.json", "$.chains[0].colliders[0]", "\"cf_hit_missing\"", "unknown collider")]
         [InlineData("body.json", "$.meshes[0].materials[0]", "\"no_such_material\"", "unknown material")]
+        [InlineData("outfits/00/outfit.json", "$.meshes[0].nsfw", "true", "is nsfw outside the Body Pass")]
         [InlineData("expressions.json", "$.effects[0].shows[0]", "\"o_bot_skirt\"", "isn't in its Pass")]
         [InlineData("expressions.json", "$.effects[0].shows[0]", "\"o_body_a\"", "has no showing key")]
         [InlineData("expressions.json", "$.effects[0].material_changes[0].textures[0].pattern", "\"cf_t_gageye_99\"", "doesn't have")]

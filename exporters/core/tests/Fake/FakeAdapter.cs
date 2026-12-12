@@ -235,6 +235,9 @@ namespace KKBP.Exporter.Core.Tests.Fake
             gagMesh.Morphs.Add(Morph(gagMesh, ExpressionCategory.Gag, "Gag eye 00", null, 0.05f));
             sink.Meshes.Add(gagMesh);
             sink.Meshes.Add(Rigid(PupilMesh, "cf_Ohitomi_L", Eye, "mat:eye_l"));
+            var dankon = Rigid("/BodyTop/n_dankon/o_dankon", "o_dankon", Hips, "mat:body");
+            dankon.Nsfw = true;
+            sink.Meshes.Add(dankon);
 
             sink.Colliders.Add(new PhysicsCollider
             {

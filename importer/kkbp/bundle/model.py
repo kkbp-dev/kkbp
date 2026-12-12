@@ -194,6 +194,7 @@ class Mesh:
     name: str
     materials: tuple[str, ...]
     alternate: bool
+    nsfw: bool = False  # Schema Version 1.6: the NSFW meshes the game shows apart from the body; Body Pass only
 
 
 @dataclass(frozen=True)

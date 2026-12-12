@@ -74,8 +74,11 @@ OWNS: dict[str, tuple] = {
     "Face cards": (lambda d: d.path[0] == "objects" and len(d.path) == 2 and str(d.path[1]).startswith(FACE_CARDS),
                    lambda d: d.path[0] == "materials" and str(d.path[1]).startswith(CARD_MATERIALS),
                    ("images", "**"), ("collections", "**"), ("counts", "**")),
-    # Vertices, vertex groups and shape keys of the meshes, and bones of the armature.
-    "SFW": (("objects", "*", "mesh", "**"), ("objects", "*", "armature", "**")),
+    # Vertices, vertex groups and shape keys of the meshes, and bones of the armature; the NSFW Part
+    # and its Collection go (ADR 0074).
+    "SFW": (("objects", "*", "mesh", "**"), ("objects", "*", "armature", "**"),
+            lambda d: d.path[0] == "objects" and len(d.path) == 2 and _role(d) == ["nsfw"],
+            ("collections", "**"), ("counts", "objects"), ("counts", "meshes")),
     # The metarig and the rig, their widgets, and what moves onto the rig: parents, modifiers, vertex
     # groups (DEF- names, the eye and palm groups), and the face rig's shape key halves and drivers
     # (ADR 0058). Not materials: the body board's skin slider only makes Body's skin and its outline read

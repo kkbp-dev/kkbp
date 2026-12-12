@@ -6,20 +6,20 @@ import bundle
 from bundle_builder import BundleBuilder
 
 
-def _files(version="1.5", game="KK"):
+def _files(version="1.6", game="KK"):
     b = BundleBuilder()
     b.schema_version, b.game = version, game
     return b.files()
 
 
 def test_newer_minor_opens_with_a_warning(build):
-    b = bundle.open_bundle(build(files=_files("1.6")))
-    assert b.warnings == ("The bundle's Schema Version 1.6 is newer than this importer's 1.5; "
+    b = bundle.open_bundle(build(files=_files("1.7")))
+    assert b.warnings == ("The bundle's Schema Version 1.7 is newer than this importer's 1.6; "
                           "anything new in it is ignored.",)
 
 
 def test_newer_minor_keeps_unknown_set_values_with_a_warning(build):
-    files = _files("1.6")
+    files = _files("1.7")
     bones = files["skeleton.json"]["bones"]
     bones[1]["group"] = "tail"
     bones[2]["group"] = "tail"
@@ -47,12 +47,24 @@ def test_a_1_0_bundle_still_opens(build):
     assert all(bone.game_scale == (1.0, 1.0, 1.0) for bone in b.skeleton.bones)
 
 
+def test_a_1_5_bundle_has_no_nsfw_meshes(build):
+    """1.6 added each mesh's nsfw, which a 1.5 bundle lacks: none of its meshes is nsfw."""
+    files = _files("1.5")
+    for name, data in files.items():
+        if name.endswith(("body.json", "outfit.json")):
+            for mesh in data["meshes"]:
+                del mesh["nsfw"]
+    b = bundle.open_bundle(build(files=files))
+    assert not b.warnings
+    assert not any(m.nsfw for p in b.passes for m in p.meshes)
+
+
 def test_bad_version_string(build):
     with pytest.raises(bundle.BundleError, match="'1.0.0' isn't a major.minor version"):
         bundle.open_bundle(build(files=_files("1.0.0")))
 
 
-@pytest.mark.parametrize("version", ["1.5", "1.6"])
+@pytest.mark.parametrize("version", ["1.6", "1.7"])
 def test_unknown_game_is_rejected(build, version):
     with pytest.raises(bundle.BundleError) as caught:
         bundle.open_bundle(build(files=_files(version, game="AC")))

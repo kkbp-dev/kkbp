@@ -73,6 +73,7 @@ namespace KKBP.Exporter.Core.Tests
             yield return new object[] { "an expression in the wrong category", (Action<PassSink>)(s => s.Meshes[1].Morphs[0].Category = ExpressionCategory.Mouth), 0 };
             yield return new object[] { "a Body Without Clothes key in an Outfit Pass", (Action<PassSink>)(s => s.Meshes[0].Morphs.Add(BodyKey(s.Meshes[0], null))), 1 };
             yield return new object[] { "a Body Without Clothes key with a game name", (Action<PassSink>)(s => s.Meshes[0].Morphs.Add(BodyKey(s.Meshes[0], "pushup"))), 0 };
+            yield return new object[] { "an nsfw mesh in an Outfit Pass", (Action<PassSink>)(s => s.Meshes[0].Nsfw = true), 1 };
             yield return new object[] { "a texture that isn't a PNG", (Action<PassSink>)(s => s.Materials[0].Textures[0].Png = new byte[] { 1, 2, 3, 4, 5, 6, 7, 8 }), 0 };
             yield return new object[] { "a vertex with no weight", (Action<PassSink>)(s => Array.Clear(s.Meshes[0].Weights, 0, s.Meshes[0].InfluencesPerVertex)), 0 };
             yield return new object[] { "a second root bone", (Action<PassSink>)(s => s.Bones[2].ParentKey = null), 0 };

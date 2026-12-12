@@ -109,6 +109,8 @@ def _meshes(problems, passes, slots, rel):
             if mesh.id in mesh_pass:
                 problems.append(f"mesh Id {mesh.id} appears twice")
             mesh_pass[mesh.id] = p
+            if mesh.nsfw and p.kind != "body":
+                problems.append(f"mesh {mesh.id} is nsfw outside the Body Pass")
             for material in mesh.materials:
                 if material not in slots:
                     problems.append(f"mesh {mesh.id} uses unknown material {material}")
