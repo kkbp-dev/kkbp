@@ -45,6 +45,7 @@ namespace KKBP.Exporter
         private readonly Dictionary<Renderer, MaterialRole> roles = new Dictionary<Renderer, MaterialRole>();
         private float animationSpeed = 1;
         private FaceState startFace;
+        private BareBody bareBody;
 
         public KkAdapter(ChaControl cha, ExportOptions options)
         {
@@ -81,6 +82,9 @@ namespace KKBP.Exporter
         /// <summary>Messages about things left out of the bundle, for the log.</summary>
         public readonly List<string> Warnings = new List<string>();
 
+        /// <summary>What the export found that isn't a problem, for the log.</summary>
+        public readonly List<string> Info = new List<string>();
+
         /// <summary>Where SymmetryProbe writes the Body Pass's skinning, or null for no probe.</summary>
         public string ProbeSymmetryPath;
 
@@ -110,7 +114,8 @@ namespace KKBP.Exporter
                 meshes = new Meshes(rig, !Options.CurrentPose);
                 physics = new Physics(rig);
                 rig.RecordBody();
-                CaptureBody(sink);
+                var captured = CaptureBody(sink);
+                yield return AddBodyWithoutClothes(captured);
                 yield break;
             }
 
@@ -128,6 +133,10 @@ namespace KKBP.Exporter
         /// <summary>Puts things back the way the export found them.</summary>
         public void Restore()
         {
+            if (bareBody != null)
+            {
+                bareBody.Dress();
+            }
             if (Options.CurrentPose && cha.animBody != null)
             {
                 cha.animBody.speed = animationSpeed;
@@ -299,7 +308,7 @@ namespace KKBP.Exporter
 
         // Body Pass -----------------------------------------------------------------------------------
 
-        private void CaptureBody(PassSink sink)
+        private List<CapturedMesh> CaptureBody(PassSink sink)
         {
             FindRoles();
             sink.Bones.AddRange(rig.BeginPass(sink.Pass));
@@ -339,6 +348,33 @@ namespace KKBP.Exporter
             {
                 SymmetryProbe.Write(ProbeSymmetryPath, captured);
             }
+            return captured.FindAll(m => m.Renderer != riggedTongue && !HiddenUntilShown.ContainsKey(m.Data.Name));
+        }
+
+        /// <summary>
+        /// The Body Without Clothes key (ADR 0072): every clothes slot off, settled, read, and put back
+        /// on and settled again before the Outfit Passes.
+        /// </summary>
+        private IEnumerator AddBodyWithoutClothes(List<CapturedMesh> captured)
+        {
+            bareBody = new BareBody(cha, rig, captured);
+            if (!bareBody.Any)
+            {
+                bareBody = null;
+                yield break;
+            }
+            bareBody.Undress();
+            yield return null;
+            yield return null;
+            yield return Settle();
+            int added = bareBody.AddKeys();
+            bareBody.Dress();
+            bareBody = null;
+            yield return null;
+            yield return null;
+            yield return Settle();
+            Info.Add(added > 0 ? "Body Without Clothes moves " + added + " Body Pass mesh(es)."
+                : "The clothes don't reshape the body, so there is no Body Without Clothes key.");
         }
 
         /// <summary>

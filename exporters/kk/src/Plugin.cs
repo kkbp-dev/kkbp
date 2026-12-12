@@ -205,6 +205,10 @@ namespace KKBP.Exporter
             {
                 Log.LogWarning("Couldn't put the Character back as it was: " + e.Message);
             }
+            foreach (string info in adapter.Info)
+            {
+                Log.LogInfo(info);
+            }
             foreach (string warning in adapter.Warnings)
             {
                 Log.LogWarning(warning);

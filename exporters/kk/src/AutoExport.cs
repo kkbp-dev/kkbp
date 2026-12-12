@@ -210,6 +210,9 @@ namespace KKBP.Exporter
                 var warnings = new JsonArray();
                 warnings.AddRange(adapter.Warnings.ConvertAll(w => (object)w));
                 result.Add("warnings", warnings);
+                var info = new JsonArray();
+                info.AddRange(adapter.Info.ConvertAll(w => (object)w));
+                result.Add("info", info);
             }
             if (export == null)
             {
