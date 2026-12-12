@@ -9,7 +9,7 @@ def build(lib):
 
     t.socket('OUTPUT', 'Nipple', 'NodeSocketColor', default_value=(0.0, 0.0, 0.0, 0.0))
     t.socket('OUTPUT', 'Nipple (alpha)', 'NodeSocketFloat', subtype='FACTOR', min_value=0.0, max_value=1.0)
-    t.socket('OUTPUT', 'Genital', 'NodeSocketColor', default_value=(0.0, 0.0, 0.0, 0.0))
+    t.socket('OUTPUT', 'NSFW', 'NodeSocketColor', default_value=(0.0, 0.0, 0.0, 0.0))
     t.socket('OUTPUT', 'Underhair', 'NodeSocketColor', default_value=(0.0, 0.0, 0.0, 0.0))
 
     t.node('NodeFrame', 'Frame', props={
@@ -35,7 +35,7 @@ def build(lib):
     t.node('ShaderNodeTexImage', '_ST.png', parent='Frame', outputs={'Color': (0.0, 0.0, 0.0, 0.0)}, props={
         'location': (29.434326, -235.16042),
         'width': 331.34845,
-        'label': 'genital',
+        'label': 'NSFW',
         'hide': True,
     })
     t.node('ShaderNodeTexImage', '_ot2.png', parent='Frame', outputs={'Color': (0.0, 0.0, 0.0, 0.0)}, props={
@@ -69,7 +69,7 @@ def build(lib):
     t.link('_ot1.png', 'Color', 'Mix.006', 'A_Color')
     t.link('_ot1.pngleft', 'Color', 'Mix.006', 'B_Color')
     t.link('Mix.006', 'Result_Color', 'Group Output', 'Nipple')
-    t.link('_ST.png', 'Color', 'Group Output', 'Genital')
+    t.link('_ST.png', 'Color', 'Group Output', 'NSFW')
     t.link('_ot2.png', 'Color', 'Group Output', 'Underhair')
     t.link('pos', 'Right nipple', '_ot1.png', 'Vector')
     t.link('pos', 'Left nipple', '_ot1.pngleft', 'Vector')

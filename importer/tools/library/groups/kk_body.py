@@ -21,9 +21,9 @@ def build(lib):
     t.socket('INPUT', 'Overlay 1 intensity', 'NodeSocketFloat', subtype='FACTOR', default_value=1.0, min_value=0.0, max_value=1.0)
     t.socket('INPUT', 'Overlay 2 multiplier', 'NodeSocketColor')
     t.socket('INPUT', 'Overlay 2 intensity', 'NodeSocketFloat', subtype='FACTOR', default_value=1.0, min_value=0.0, max_value=1.0)
-    t.socket('INPUT', 'Genital intensity', 'NodeSocketFloat', subtype='FACTOR', min_value=0.0, max_value=1.0)
-    t.socket('INPUT', 'Genital saturation', 'NodeSocketFloat', subtype='FACTOR', default_value=1.0, min_value=0.0, max_value=5.0)
-    t.socket('INPUT', 'Genital hue', 'NodeSocketFloat', subtype='FACTOR', default_value=1.0, min_value=0.0, max_value=1.0)
+    t.socket('INPUT', 'NSFW intensity', 'NodeSocketFloat', subtype='FACTOR', min_value=0.0, max_value=1.0)
+    t.socket('INPUT', 'NSFW saturation', 'NodeSocketFloat', subtype='FACTOR', default_value=1.0, min_value=0.0, max_value=5.0)
+    t.socket('INPUT', 'NSFW hue', 'NodeSocketFloat', subtype='FACTOR', default_value=1.0, min_value=0.0, max_value=1.0)
     t.socket('INPUT', 'Underhair color', 'NodeSocketColor', default_value=(0.18325903, 0.10199412, 0.04921821, 1.0))
     t.socket('INPUT', 'Underhair intensity', 'NodeSocketFloat', subtype='FACTOR', default_value=1.0, min_value=0.0, max_value=1.0)
     t.socket('INPUT', 'Nipple base', 'NodeSocketColor', default_value=(0.0, 0.001243, 1.0, 1.0))
@@ -40,7 +40,7 @@ def build(lib):
     t.socket('INPUT', 'Overlay 2 (alpha)', 'NodeSocketFloat')
     t.socket('INPUT', 'Nipple', 'NodeSocketColor')
     t.socket('INPUT', 'Nipple (alpha)', 'NodeSocketFloat', subtype='FACTOR', min_value=0.0, max_value=1.0)
-    t.socket('INPUT', 'Genital', 'NodeSocketColor', default_value=(1.0, 1.0, 1.0, 1.0))
+    t.socket('INPUT', 'NSFW', 'NodeSocketColor', default_value=(1.0, 1.0, 1.0, 1.0))
     t.socket('INPUT', 'Underhair', 'NodeSocketColor')
 
     t.node('NodeFrame', 'Frame.004', props={
@@ -54,7 +54,7 @@ def build(lib):
         'location': (-1870.0, 680.0),
         'width': 559.19995,
         'height': 297.2,
-        'label': 'Add genital texture',
+        'label': 'Add NSFW texture',
     })
     t.node('NodeFrame', 'Frame.006', props={
         'location': (-1283.6, 676.8),
@@ -106,7 +106,7 @@ def build(lib):
         'height': 314.8,
         'label': 'Add nipple texture',
     })
-    t.node('NodeGroupInput', 'Group Input.005', parent='Frame.004', hide_outputs=('Detail color', 'Color mask intensity', 'Line mask color', 'Line mask intensity (blue)', 'Line mask intensity (green)', 'Nail color (multiplied)', 'Shine intensity', 'Overlay 1 multiplier', 'Overlay 1 intensity', 'Overlay 2 multiplier', 'Overlay 2 intensity', 'Genital intensity', 'Genital saturation', 'Genital hue', 'Underhair color', 'Underhair intensity', 'Nipple base', 'Nipple base 2', 'Nipple shine', 'Nipple rim', 'Color mask', 'Detail mask', 'Line mask', 'Overlay 1', 'Overlay 1 (alpha)', 'Overlay 2', 'Overlay 2 (alpha)', 'Nipple', 'Nipple (alpha)', 'Genital', 'Underhair', 34), props={
+    t.node('NodeGroupInput', 'Group Input.005', parent='Frame.004', hide_outputs=('Detail color', 'Color mask intensity', 'Line mask color', 'Line mask intensity (blue)', 'Line mask intensity (green)', 'Nail color (multiplied)', 'Shine intensity', 'Overlay 1 multiplier', 'Overlay 1 intensity', 'Overlay 2 multiplier', 'Overlay 2 intensity', 'NSFW intensity', 'NSFW saturation', 'NSFW hue', 'Underhair color', 'Underhair intensity', 'Nipple base', 'Nipple base 2', 'Nipple shine', 'Nipple rim', 'Color mask', 'Detail mask', 'Line mask', 'Overlay 1', 'Overlay 1 (alpha)', 'Overlay 2', 'Overlay 2 (alpha)', 'Nipple', 'Nipple (alpha)', 'NSFW', 'Underhair', 34), props={
         'location': (29.671387, -149.45471),
     })
     t.node('ShaderNodeMix', 'Mix.013', parent='Frame.004', inputs={'Factor_Float': 0.0}, hide_inputs=('Factor_Vector', 'A_Float', 'B_Float', 'A_Vector', 'B_Vector'), outputs={'Result_Color': (0.0, 0.0, 0.0, 0.0)}, hide_outputs=('Result_Float', 'Result_Vector'), props={
@@ -136,7 +136,7 @@ def build(lib):
         'location': (212.57361, -189.75021),
         'hide': True,
     })
-    t.node('NodeGroupInput', 'Group Input.002', parent='Frame.006', hide_outputs=('Skin color', 'Detail color', 'Use main texture?', 'Color mask intensity', 'Line mask intensity (blue)', 'Line mask intensity (green)', 'Shine intensity', 'Overlay 1 multiplier', 'Overlay 1 intensity', 'Overlay 2 multiplier', 'Overlay 2 intensity', 'Genital intensity', 'Genital saturation', 'Genital hue', 'Underhair color', 'Underhair intensity', 'Nipple base', 'Nipple base 2', 'Nipple shine', 'Nipple rim', 'Main texture', 'Detail mask', 'Line mask', 'Overlay 1', 'Overlay 1 (alpha)', 'Overlay 2', 'Overlay 2 (alpha)', 'Nipple', 'Nipple (alpha)', 'Genital', 'Underhair', 34), props={
+    t.node('NodeGroupInput', 'Group Input.002', parent='Frame.006', hide_outputs=('Skin color', 'Detail color', 'Use main texture?', 'Color mask intensity', 'Line mask intensity (blue)', 'Line mask intensity (green)', 'Shine intensity', 'Overlay 1 multiplier', 'Overlay 1 intensity', 'Overlay 2 multiplier', 'Overlay 2 intensity', 'NSFW intensity', 'NSFW saturation', 'NSFW hue', 'Underhair color', 'Underhair intensity', 'Nipple base', 'Nipple base 2', 'Nipple shine', 'Nipple rim', 'Main texture', 'Detail mask', 'Line mask', 'Overlay 1', 'Overlay 1 (alpha)', 'Overlay 2', 'Overlay 2 (alpha)', 'Nipple', 'Nipple (alpha)', 'NSFW', 'Underhair', 34), props={
         'location': (30.01416, -184.67197),
     })
     t.node('ShaderNodeMath', 'Math.002', parent='Frame.001', props={
@@ -161,7 +161,7 @@ def build(lib):
         'location': (502.1256, -160.75037),
         'hide': True,
     })
-    t.node('NodeGroupInput', 'Group Input.006', parent='Frame.001', hide_outputs=('Skin color', 'Use main texture?', 'Line mask color', 'Line mask intensity (green)', 'Nail color (multiplied)', 'Shine intensity', 'Overlay 1 multiplier', 'Overlay 1 intensity', 'Overlay 2 multiplier', 'Overlay 2 intensity', 'Genital intensity', 'Genital saturation', 'Genital hue', 'Underhair color', 'Underhair intensity', 'Nipple base', 'Nipple base 2', 'Nipple shine', 'Nipple rim', 'Main texture', 'Detail mask', 'Overlay 1', 'Overlay 1 (alpha)', 'Overlay 2', 'Overlay 2 (alpha)', 'Nipple', 'Nipple (alpha)', 'Genital', 'Underhair', 34), props={
+    t.node('NodeGroupInput', 'Group Input.006', parent='Frame.001', hide_outputs=('Skin color', 'Use main texture?', 'Line mask color', 'Line mask intensity (green)', 'Nail color (multiplied)', 'Shine intensity', 'Overlay 1 multiplier', 'Overlay 1 intensity', 'Overlay 2 multiplier', 'Overlay 2 intensity', 'NSFW intensity', 'NSFW saturation', 'NSFW hue', 'Underhair color', 'Underhair intensity', 'Nipple base', 'Nipple base 2', 'Nipple shine', 'Nipple rim', 'Main texture', 'Detail mask', 'Overlay 1', 'Overlay 1 (alpha)', 'Overlay 2', 'Overlay 2 (alpha)', 'Nipple', 'Nipple (alpha)', 'NSFW', 'Underhair', 34), props={
         'location': (30.15657, -144.66687),
         'width': 178.24554,
     })
@@ -170,7 +170,7 @@ def build(lib):
         'width': 160.72891,
         'data_type': 'RGBA',
     })
-    t.node('NodeGroupInput', 'Group Input.010', parent='Frame.002', hide_outputs=('Skin color', 'Detail color', 'Use main texture?', 'Color mask intensity', 'Line mask color', 'Line mask intensity (blue)', 'Line mask intensity (green)', 'Nail color (multiplied)', 'Shine intensity', 'Overlay 1 multiplier', 'Overlay 1 intensity', 'Overlay 2 multiplier', 'Overlay 2 intensity', 'Genital intensity', 'Genital saturation', 'Genital hue', 'Underhair color', 'Underhair intensity', 'Nipple base', 'Nipple base 2', 'Nipple shine', 'Nipple rim', 'Main texture', 'Color mask', 'Line mask', 'Overlay 1', 'Overlay 1 (alpha)', 'Overlay 2', 'Overlay 2 (alpha)', 'Nipple', 'Nipple (alpha)', 'Genital', 'Underhair', 34), props={
+    t.node('NodeGroupInput', 'Group Input.010', parent='Frame.002', hide_outputs=('Skin color', 'Detail color', 'Use main texture?', 'Color mask intensity', 'Line mask color', 'Line mask intensity (blue)', 'Line mask intensity (green)', 'Nail color (multiplied)', 'Shine intensity', 'Overlay 1 multiplier', 'Overlay 1 intensity', 'Overlay 2 multiplier', 'Overlay 2 intensity', 'NSFW intensity', 'NSFW saturation', 'NSFW hue', 'Underhair color', 'Underhair intensity', 'Nipple base', 'Nipple base 2', 'Nipple shine', 'Nipple rim', 'Main texture', 'Color mask', 'Line mask', 'Overlay 1', 'Overlay 1 (alpha)', 'Overlay 2', 'Overlay 2 (alpha)', 'Nipple', 'Nipple (alpha)', 'NSFW', 'Underhair', 34), props={
         'location': (29.87378, -181.11182),
     })
     t.node('ShaderNodeSeparateColor', 'Separate RGB.006', parent='Frame.002', hide_outputs=('Green', 'Blue'), props={
@@ -188,7 +188,7 @@ def build(lib):
         'width': 177.03114,
         'hide': True,
     })
-    t.node('NodeGroupInput', 'Group Input.007', parent='Frame.002', hide_outputs=('Skin color', 'Use main texture?', 'Color mask intensity', 'Line mask color', 'Line mask intensity (blue)', 'Line mask intensity (green)', 'Nail color (multiplied)', 'Overlay 1 multiplier', 'Overlay 1 intensity', 'Overlay 2 multiplier', 'Overlay 2 intensity', 'Genital intensity', 'Genital saturation', 'Genital hue', 'Underhair color', 'Underhair intensity', 'Nipple base', 'Nipple base 2', 'Nipple shine', 'Nipple rim', 'Main texture', 'Color mask', 'Detail mask', 'Line mask', 'Overlay 1', 'Overlay 1 (alpha)', 'Overlay 2', 'Overlay 2 (alpha)', 'Nipple', 'Nipple (alpha)', 'Genital', 'Underhair', 34), props={
+    t.node('NodeGroupInput', 'Group Input.007', parent='Frame.002', hide_outputs=('Skin color', 'Use main texture?', 'Color mask intensity', 'Line mask color', 'Line mask intensity (blue)', 'Line mask intensity (green)', 'Nail color (multiplied)', 'Overlay 1 multiplier', 'Overlay 1 intensity', 'Overlay 2 multiplier', 'Overlay 2 intensity', 'NSFW intensity', 'NSFW saturation', 'NSFW hue', 'Underhair color', 'Underhair intensity', 'Nipple base', 'Nipple base 2', 'Nipple shine', 'Nipple rim', 'Main texture', 'Color mask', 'Detail mask', 'Line mask', 'Overlay 1', 'Overlay 1 (alpha)', 'Overlay 2', 'Overlay 2 (alpha)', 'Nipple', 'Nipple (alpha)', 'NSFW', 'Underhair', 34), props={
         'location': (451.99658, -239.48206),
     })
     t.node('ShaderNodeMix', 'Mix.002', parent='Frame.002', inputs={'B_Color': (1.0, 1.0, 1.0, 1.0)}, outputs={'Result_Color': (0.0, 0.0, 0.0, 0.0)}, props={
@@ -217,7 +217,7 @@ def build(lib):
         'width': 166.82578,
         'data_type': 'RGBA',
     })
-    t.node('NodeGroupInput', 'Group Input.008', parent='Frame.009', hide_outputs=('Skin color', 'Detail color', 'Use main texture?', 'Color mask intensity', 'Line mask intensity (blue)', 'Nail color (multiplied)', 'Shine intensity', 'Overlay 1 multiplier', 'Overlay 1 intensity', 'Overlay 2 multiplier', 'Overlay 2 intensity', 'Genital intensity', 'Genital saturation', 'Genital hue', 'Underhair color', 'Underhair intensity', 'Nipple base', 'Nipple base 2', 'Nipple shine', 'Nipple rim', 'Main texture', 'Color mask', 'Detail mask', 'Overlay 1', 'Overlay 1 (alpha)', 'Overlay 2', 'Overlay 2 (alpha)', 'Nipple', 'Nipple (alpha)', 'Genital', 'Underhair', 34), props={
+    t.node('NodeGroupInput', 'Group Input.008', parent='Frame.009', hide_outputs=('Skin color', 'Detail color', 'Use main texture?', 'Color mask intensity', 'Line mask intensity (blue)', 'Nail color (multiplied)', 'Shine intensity', 'Overlay 1 multiplier', 'Overlay 1 intensity', 'Overlay 2 multiplier', 'Overlay 2 intensity', 'NSFW intensity', 'NSFW saturation', 'NSFW hue', 'Underhair color', 'Underhair intensity', 'Nipple base', 'Nipple base 2', 'Nipple shine', 'Nipple rim', 'Main texture', 'Color mask', 'Detail mask', 'Overlay 1', 'Overlay 1 (alpha)', 'Overlay 2', 'Overlay 2 (alpha)', 'Nipple', 'Nipple (alpha)', 'NSFW', 'Underhair', 34), props={
         'location': (29.709045, -185.89294),
         'width': 172.69647,
     })
@@ -227,7 +227,7 @@ def build(lib):
         'data_type': 'RGBA',
         'blend_type': 'MULTIPLY',
     })
-    t.node('NodeGroupInput', 'Group Input.009', parent='Frame', hide_outputs=('Skin color', 'Detail color', 'Use main texture?', 'Color mask intensity', 'Line mask color', 'Line mask intensity (blue)', 'Line mask intensity (green)', 'Nail color (multiplied)', 'Shine intensity', 'Overlay 2 multiplier', 'Overlay 2 intensity', 'Genital intensity', 'Genital saturation', 'Genital hue', 'Underhair color', 'Underhair intensity', 'Nipple base', 'Nipple base 2', 'Nipple shine', 'Nipple rim', 'Main texture', 'Color mask', 'Detail mask', 'Line mask', 'Overlay 2', 'Overlay 2 (alpha)', 'Nipple', 'Nipple (alpha)', 'Genital', 'Underhair', 34), props={
+    t.node('NodeGroupInput', 'Group Input.009', parent='Frame', hide_outputs=('Skin color', 'Detail color', 'Use main texture?', 'Color mask intensity', 'Line mask color', 'Line mask intensity (blue)', 'Line mask intensity (green)', 'Nail color (multiplied)', 'Shine intensity', 'Overlay 2 multiplier', 'Overlay 2 intensity', 'NSFW intensity', 'NSFW saturation', 'NSFW hue', 'Underhair color', 'Underhair intensity', 'Nipple base', 'Nipple base 2', 'Nipple shine', 'Nipple rim', 'Main texture', 'Color mask', 'Detail mask', 'Line mask', 'Overlay 2', 'Overlay 2 (alpha)', 'Nipple', 'Nipple (alpha)', 'NSFW', 'Underhair', 34), props={
         'location': (29.79419, -155.87445),
     })
     t.node('ShaderNodeMix', 'Mix.014', parent='Frame', inputs={'Factor_Float': 0.5, 'A_Color': (0.0, 0.0, 0.0, 1.0), 'B_Color': (1.0, 0.004856106, 0.0, 1.0)}, hide_inputs=('Factor_Vector', 'A_Float', 'B_Float', 'A_Vector', 'B_Vector'), outputs={'Result_Color': (0.0, 0.0, 0.0, 0.0)}, hide_outputs=('Result_Float', 'Result_Vector'), props={
@@ -242,7 +242,7 @@ def build(lib):
     t.node('NodeGroupOutput', 'Group Output', hide_inputs=(1,), props={
         'location': (4483.977, 628.27014),
     })
-    t.node('NodeGroupInput', 'Group Input.004', parent='Frame.005', hide_outputs=('Skin color', 'Detail color', 'Use main texture?', 'Color mask intensity', 'Line mask color', 'Line mask intensity (blue)', 'Line mask intensity (green)', 'Nail color (multiplied)', 'Shine intensity', 'Overlay 1 multiplier', 'Overlay 1 intensity', 'Overlay 2 multiplier', 'Overlay 2 intensity', 'Genital intensity', 'Genital saturation', 'Genital hue', 'Nipple base', 'Nipple base 2', 'Nipple shine', 'Nipple rim', 'Main texture', 'Color mask', 'Detail mask', 'Line mask', 'Overlay 1', 'Overlay 1 (alpha)', 'Overlay 2', 'Overlay 2 (alpha)', 'Nipple', 'Nipple (alpha)', 'Genital', 34), props={
+    t.node('NodeGroupInput', 'Group Input.004', parent='Frame.005', hide_outputs=('Skin color', 'Detail color', 'Use main texture?', 'Color mask intensity', 'Line mask color', 'Line mask intensity (blue)', 'Line mask intensity (green)', 'Nail color (multiplied)', 'Shine intensity', 'Overlay 1 multiplier', 'Overlay 1 intensity', 'Overlay 2 multiplier', 'Overlay 2 intensity', 'NSFW intensity', 'NSFW saturation', 'NSFW hue', 'Nipple base', 'Nipple base 2', 'Nipple shine', 'Nipple rim', 'Main texture', 'Color mask', 'Detail mask', 'Line mask', 'Overlay 1', 'Overlay 1 (alpha)', 'Overlay 2', 'Overlay 2 (alpha)', 'Nipple', 'Nipple (alpha)', 'NSFW', 34), props={
         'location': (29.9021, -167.96484),
     })
     t.node('ShaderNodeMix', 'Mix.011', parent='Frame.005', inputs={'Factor_Float': 0.5, 'A_Color': (0.0, 0.0, 0.0, 1.0), 'B_Color': (1.0, 0.004856106, 0.0, 1.0)}, hide_inputs=('Factor_Vector', 'A_Float', 'B_Float', 'A_Vector', 'B_Vector'), outputs={'Result_Color': (0.0, 0.0, 0.0, 0.0)}, hide_outputs=('Result_Float', 'Result_Vector'), props={
@@ -260,7 +260,7 @@ def build(lib):
         'data_type': 'RGBA',
         'blend_type': 'MULTIPLY',
     })
-    t.node('NodeGroupInput', 'Group Input.011', parent='Frame.011', hide_outputs=('Skin color', 'Detail color', 'Use main texture?', 'Color mask intensity', 'Line mask color', 'Line mask intensity (blue)', 'Line mask intensity (green)', 'Nail color (multiplied)', 'Shine intensity', 'Overlay 1 multiplier', 'Overlay 1 intensity', 'Genital intensity', 'Genital saturation', 'Genital hue', 'Underhair color', 'Underhair intensity', 'Nipple base', 'Nipple base 2', 'Nipple shine', 'Nipple rim', 'Main texture', 'Color mask', 'Detail mask', 'Line mask', 'Overlay 1', 'Overlay 1 (alpha)', 'Nipple', 'Nipple (alpha)', 'Genital', 'Underhair', 34), props={
+    t.node('NodeGroupInput', 'Group Input.011', parent='Frame.011', hide_outputs=('Skin color', 'Detail color', 'Use main texture?', 'Color mask intensity', 'Line mask color', 'Line mask intensity (blue)', 'Line mask intensity (green)', 'Nail color (multiplied)', 'Shine intensity', 'Overlay 1 multiplier', 'Overlay 1 intensity', 'NSFW intensity', 'NSFW saturation', 'NSFW hue', 'Underhair color', 'Underhair intensity', 'Nipple base', 'Nipple base 2', 'Nipple shine', 'Nipple rim', 'Main texture', 'Color mask', 'Detail mask', 'Line mask', 'Overlay 1', 'Overlay 1 (alpha)', 'Nipple', 'Nipple (alpha)', 'NSFW', 'Underhair', 34), props={
         'location': (29.843506, -148.8299),
     })
     t.node('ShaderNodeMix', 'Mix.006', parent='Frame.011', inputs={'Factor_Float': 0.5, 'A_Color': (0.0, 0.0, 0.0, 1.0), 'B_Color': (1.0, 0.004856106, 0.0, 1.0)}, hide_inputs=('Factor_Vector', 'A_Float', 'B_Float', 'A_Vector', 'B_Vector'), outputs={'Result_Color': (0.0, 0.0, 0.0, 0.0)}, hide_outputs=('Result_Float', 'Result_Vector'), props={
@@ -272,7 +272,7 @@ def build(lib):
         'hide': True,
         'operation': 'MULTIPLY',
     })
-    t.node('NodeGroupInput', 'Group Input.003', parent='Frame.003', hide_outputs=('Skin color', 'Detail color', 'Use main texture?', 'Color mask intensity', 'Line mask color', 'Line mask intensity (blue)', 'Line mask intensity (green)', 'Nail color (multiplied)', 'Shine intensity', 'Overlay 1 multiplier', 'Overlay 1 intensity', 'Overlay 2 multiplier', 'Overlay 2 intensity', 'Genital intensity', 'Genital saturation', 'Genital hue', 'Underhair color', 'Underhair intensity', 'Main texture', 'Color mask', 'Detail mask', 'Line mask', 'Overlay 1', 'Overlay 1 (alpha)', 'Overlay 2', 'Overlay 2 (alpha)', 'Genital', 'Underhair', 34), props={
+    t.node('NodeGroupInput', 'Group Input.003', parent='Frame.003', hide_outputs=('Skin color', 'Detail color', 'Use main texture?', 'Color mask intensity', 'Line mask color', 'Line mask intensity (blue)', 'Line mask intensity (green)', 'Nail color (multiplied)', 'Shine intensity', 'Overlay 1 multiplier', 'Overlay 1 intensity', 'Overlay 2 multiplier', 'Overlay 2 intensity', 'NSFW intensity', 'NSFW saturation', 'NSFW hue', 'Underhair color', 'Underhair intensity', 'Main texture', 'Color mask', 'Detail mask', 'Line mask', 'Overlay 1', 'Overlay 1 (alpha)', 'Overlay 2', 'Overlay 2 (alpha)', 'NSFW', 'Underhair', 34), props={
         'location': (29.844177, -121.06012),
     })
     t.node('ShaderNodeGroup', 'Group.001', parent='Frame.003', inputs={'Nipple alpha': 0.0, 'Nipple 1': (0.0, 0.001243, 1.0, 1.0), 'Nipple 2': (0.015299, 1.0, 0.0, 1.0), 'Nipple 3': (0.958303, 0.0, 1.0, 1.0), 'Nipple 4': (1.0, 0.999179, 0.0, 1.0)}, props={
@@ -292,10 +292,10 @@ def build(lib):
     t.link('Reroute.002', 'Output', 'Mix', 'A_Color')
     t.link('Mix.009', 'Result_Color', 'Group.001', 'skin tex')
     t.link('Mix.004', 'Result_Color', 'Mix.008', 'A_Color')
-    t.link('Group Input.001', 'Genital hue', 'Hue Saturation Value', 'Hue')
-    t.link('Group Input.001', 'Genital saturation', 'Hue Saturation Value', 'Saturation')
-    t.link('Group Input.001', 'Genital', 'Hue Saturation Value', 'Color')
-    t.link('Group Input.001', 'Genital intensity', 'Mix.005', 'Factor_Float')
+    t.link('Group Input.001', 'NSFW hue', 'Hue Saturation Value', 'Hue')
+    t.link('Group Input.001', 'NSFW saturation', 'Hue Saturation Value', 'Saturation')
+    t.link('Group Input.001', 'NSFW', 'Hue Saturation Value', 'Color')
+    t.link('Group Input.001', 'NSFW intensity', 'Mix.005', 'Factor_Float')
     t.link('Group Input.002', 'Nail color (multiplied)', 'Mix.004', 'B_Color')
     t.link('Group Input.005', 'Skin color', 'Mix.013', 'A_Color')
     t.link('Mix.008', 'Result_Color', 'Mix.009', 'A_Color')

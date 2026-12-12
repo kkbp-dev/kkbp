@@ -27,7 +27,7 @@ CROTCH = ("cf_j_kokan", "cf_j_ana", "cf_d_ana", "cf_d_kokan", "cf_s_ana")
 # KK's nipple and breast bones that go with the nsfw ones (the legacy list).
 BONES = ("cf_s_bnip025_L", "cf_s_bnip025_R", "cf_j_bnip02root_L", "cf_j_bnip02_L", "cf_s_bnip01_L", "cf_s_bust02_L",
          "cf_j_bnip02root_R", "cf_j_bnip02_R", "cf_s_bnip01_R", "cf_s_bust02_R")
-# The genital shape key, by the game's name (it has no Expression Name).
+# The NSFW shape key, by the game's name (it has no Expression Name).
 SHAPE_KEYS = ("vagina.open",)
 # The Body Without Clothes key's expression category.
 BARE_CATEGORY = "body"
