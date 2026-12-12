@@ -29,13 +29,16 @@ NSFW_COLLECTION, SFW_NAME = "NSFW", "Chest"
 CUSTOM_COLLECTION = "Custom"
 JUNK = "Junk {name}"  # what the Bone Widgets collection becomes: it holds WIDGETS
 WIDGETS = "Widgets {name}"  # inside Junk, hidden: the widgets and the metarig
+# Setup keeps Rigify on (ADR 0073); a user who turned it off since gets it for this session only.
+RIGIFY_WAS_OFF = ("Blender's Rigify add-on was off; it is on for this session. "
+                  "Turn it on in Preferences > Add-ons to keep it on")
 
 
 @hook(name="Rigify", switch=ARMATURE, switch_on=(RIGIFY,))
 def rigify(ctx):
     ch = ctx.character
     if compat.enable_rigify():
-        ctx.log.warning("Blender's Rigify add-on was off; it is on for this session (Preferences aren't saved)")
+        ctx.log.warning(RIGIFY_WAS_OFF)
     metarig = ch.armature
     kk = prepare.kk_extras(ctx.bundle.skeleton)
     ctx.log.info("The skeleton has the joint-correction bones, so the KK-only Rigify parts run" if kk else

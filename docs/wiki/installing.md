@@ -31,7 +31,7 @@ The exporter is now in `BepInEx/plugins/KKBP/` in the game's folder.
 2. Open the menu at the top right and choose Install from Disk.
 3. Pick `kkbp-<version>.zip`. Don't unzip it.
 4. Close Preferences, press N in the 3D viewport and open the KKBP tab.
-5. The panel says "Pillow is required". Click Download Pillow and wait a moment. The Import Export Bundle button then appears.
+5. The panel says "Pillow is required". Click Download Pillow and wait a moment. The Import Export Bundle button then appears. This also turns on Blender's Rigify add-on, which KKBP uses for its control rig, and saves it in your Preferences.
 
 ![The Add-ons menu with Install from Disk](images/installing/install-from-disk.jpg)
 

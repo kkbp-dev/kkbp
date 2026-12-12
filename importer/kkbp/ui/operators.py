@@ -6,7 +6,7 @@ import os
 
 import bpy
 
-from .. import compat, pillow, settings
+from .. import compat, pillow, settings, setup
 from ..character import Character
 from ..bundle import BundleError
 from ..mesh_loader import MeshLoaderError
@@ -126,11 +126,10 @@ class KKBP_OT_install_pillow_file(bpy.types.Operator):
 
 
 def _finish_install(op):
-    if pillow.install_from_manifest():
-        op.report({"INFO"}, "Pillow is installed")
-        return {"FINISHED"}
-    op.report({"ERROR"}, "Blender didn't install the Pillow wheel. Restart Blender and try again.")
-    return {"CANCELLED"}
+    """Pillow from the manifest, then Rigify kept on (setup.py, ADR 0073)."""
+    result = setup.finish()
+    op.report({result.level}, result.message())
+    return {"FINISHED"} if result.pillow else {"CANCELLED"}
 
 
 class KKBP_OT_reload_hooks(bpy.types.Operator):

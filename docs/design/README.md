@@ -98,6 +98,7 @@ ADRs:
 - [0070 The Outlines Hook leaves out what the games draw without an outline](../adr/0070-the-outlines-hook-leaves-out-what-the-games-draw-without-an-outline.md)
 - [0071 A linked Character becomes an editable library override](../adr/0071-a-linked-character-becomes-an-editable-override.md)
 - [0072 The Body Without Clothes key undoes what clothes do to the body](../adr/0072-the-body-without-clothes-key-undoes-what-clothes-do-to-the-body.md)
+- [0073 Setup keeps Blender's Rigify add-on on](../adr/0073-setup-keeps-rigify-on.md)
 
 ## Decisions
 
@@ -131,7 +132,7 @@ The agreed decisions, numbered in the order they were made. Code comments, ADRs 
 - **D19** Outlines: a Solidify modifier and black copies of the materials, found through templates; the face outline mask is chosen by the face material's template. Body's eyes, eyelines, eyebrows and nose line get no outline, as in the games ([ADR 0070](../adr/0070-the-outlines-hook-leaves-out-what-the-games-draw-without-an-outline.md)). There is no `outline` Part Role.
 - **D20** Face cards take their images from Material Roles; the card meshes and card rig have Part Role `face_card`.
 - **D21** SFW deletes the vertices and bones of Bone Group `nsfw` and, by exact name, the KK nipple bones, whether or not Rigify is on. With both on, the rig has no crotch, anus or nipple controls.
-- **D22** Rigify: the armature becomes the hidden metarig (still `ch.armature`), the generated rig is Part Role `rig`, Rigify is enabled for the session only (preferences are never saved), and each Character gets its own widgets.
+- **D22** Rigify: the armature becomes the hidden metarig (still `ch.armature`), the generated rig is Part Role `rig`, Setup turns Rigify on and keeps it on in Preferences, while the Hook turns it on for the session only if it is off ([ADR 0073](../adr/0073-setup-keeps-rigify-on.md)), and each Character gets its own widgets.
 - **D23** Rigify renames the Role bones to readable names (`Left arm`, `Hips`) from a Bone Role table before generating, so the rig's controls have readable names and Import Animation can map onto them ([ADR 0023](../adr/0023-rigify-keeps-the-legacy-scripts-and-names.md)).
 - **D24** The parts of the rig only KK and KKS skeletons have (the edits to the joint-correction bones, finger rolls, nipple widgets) run when the skeleton has every joint-correction bone they name ([ADR 0022](../adr/0022-kk-rigify-extras-gated-on-their-bones.md)). The wrists are aimed and the palms made on every skeleton ([ADR 0045](../adr/0045-every-skeleton-gets-aimed-hands-and-palms.md)).
 - **D25** Rigify re-aims the joint-correction bones upright (ADR 0017), builds the eye controller and the Left and Right Eye vertex groups from Bone and Material Roles, rigs the single tongue on Body (ADR 0020, D65), and builds the face rig from the Face Key Roles the Core Import wrote on Body (ADR 0058).

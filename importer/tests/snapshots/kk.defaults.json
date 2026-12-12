@@ -14165,13 +14165,13 @@
      "Board Hidden Skin": {
       "deform": false,
       "head": [
-       0.7767,
+       0.7647,
        -0.1045,
        1.193
       ],
       "parent": "MCH-pivot Board Hidden Skin",
       "tail": [
-       0.7767,
+       0.7647,
        -0.1045,
        1.199
       ]
@@ -24847,13 +24847,13 @@
      "MCH-pivot Board Hidden Skin": {
       "deform": false,
       "head": [
-       0.7767,
+       0.7647,
        -0.1045,
        1.191
       ],
       "parent": "Body board",
       "tail": [
-       0.7767,
+       0.7647,
        -0.1045,
        1.193
       ]
@@ -48382,9 +48382,7 @@
    "Sun": "off"
   },
   "importer": "2026.12.11",
-  "log_warnings": [
-   "hook Rigify: Blender's Rigify add-on was off; it is on for this session (Preferences aren't saved)"
-  ],
+  "log_warnings": [],
   "result": "ok",
   "steps": {
    "add_joint_corrections": "ran",

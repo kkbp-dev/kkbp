@@ -65,7 +65,8 @@ def main():
     pillow = importlib.import_module(f"{MODULE}.pillow")
     if not pillow.available():
         pillow.use_wheel(args.pillow)
-        if not pillow.install_from_manifest():
+        # Setup, as the panel's Pillow buttons do it: Pillow, then Rigify kept on (ADR 0073).
+        if not importlib.import_module(f"{MODULE}.setup").finish().pillow:
             raise SystemExit("Blender didn't install the Pillow wheel")
     kkbp = importlib.import_module(MODULE)
     compat = importlib.import_module(f"{MODULE}.compat")

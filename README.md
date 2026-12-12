@@ -65,7 +65,7 @@ Download two files from the [latest release](../../releases/latest): `kkbp-expor
 1. Open Edit > Preferences > Add-ons, open the menu at the top right and choose Install from Disk.
 2. Pick `kkbp-<version>.zip`. Don't unzip it.
 3. Press N in the 3D viewport and open the KKBP tab.
-4. Click Download Pillow. This is needed once, and needs an internet connection.
+4. Click Download Pillow. This is needed once, and needs an internet connection. It also turns on Blender's Rigify add-on, which KKBP uses for its control rig.
 
 [Installing](docs/wiki/installing.md) has the same steps with pictures, and how to update.
 
