@@ -419,6 +419,7 @@
          "WGT-Rig {character}_Board Eyebrow Smug",
          "WGT-Rig {character}_Board Eyebrow Worried",
          "WGT-Rig {character}_Board Gag eyes",
+         "WGT-Rig {character}_Board Hidden Skin",
          "WGT-Rig {character}_Board Mouth Angry",
          "WGT-Rig {character}_Board Mouth Angry 2",
          "WGT-Rig {character}_Board Mouth Cartoony Smile",
@@ -439,6 +440,8 @@
          "WGT-Rig {character}_Board mood2",
          "WGT-Rig {character}_Board open",
          "WGT-Rig {character}_Board shape",
+         "WGT-Rig {character}_Body board",
+         "WGT-Rig {character}_Body board labels",
          "WGT-Rig {character}_Eye target",
          "WGT-Rig {character}_Eye target L",
          "WGT-Rig {character}_Eye target R",
@@ -522,9 +525,9 @@
   "armatures": 3,
   "images": 77,
   "materials": 44,
-  "meshes": 424,
+  "meshes": 427,
   "node_groups": 14,
-  "objects": 468
+  "objects": 471
  },
  "images": [
   "KK OutlineMask.png",
@@ -13482,11 +13485,11 @@
      ],
      [
       "MCH",
-      370
+      372
      ],
      [
       "NSFW",
-      20
+      23
      ],
      [
       "ORG",
@@ -13525,7 +13528,7 @@
       10
      ]
     ],
-    "bone_count": 1416,
+    "bone_count": 1421,
     "bones": {
      "Board Eye Angry": {
       "deform": false,
@@ -13707,6 +13710,20 @@
        0.1707,
        -0.0725,
        1.3175
+      ]
+     },
+     "Board Hidden Skin": {
+      "deform": false,
+      "head": [
+       0.7724,
+       -0.1045,
+       1.186
+      ],
+      "parent": "MCH-pivot Board Hidden Skin",
+      "tail": [
+       0.7724,
+       -0.1045,
+       1.192
       ]
      },
      "Board Mouth Angry": {
@@ -13987,6 +14004,34 @@
        0.2207,
        -0.0725,
        1.465
+      ]
+     },
+     "Body board": {
+      "deform": false,
+      "head": [
+       0.6964,
+       -0.1035,
+       1.1725
+      ],
+      "parent": "ORG-Upper Chest",
+      "tail": [
+       0.6964,
+       -0.1035,
+       1.1925
+      ]
+     },
+     "Body board labels": {
+      "deform": false,
+      "head": [
+       0.6964,
+       -0.1035,
+       1.1725
+      ],
+      "parent": "MCH-pivot Body board labels",
+      "tail": [
+       0.6964,
+       -0.1035,
+       1.1925
       ]
      },
      "Breasts handle": {
@@ -24349,6 +24394,20 @@
        1.3115
       ]
      },
+     "MCH-pivot Board Hidden Skin": {
+      "deform": false,
+      "head": [
+       0.7724,
+       -0.1045,
+       1.184
+      ],
+      "parent": "Body board",
+      "tail": [
+       0.7724,
+       -0.1045,
+       1.186
+      ]
+     },
      "MCH-pivot Board Mouth Angry": {
       "deform": false,
       "head": [
@@ -24627,6 +24686,20 @@
        0.2207,
        -0.0725,
        1.459
+      ]
+     },
+     "MCH-pivot Body board labels": {
+      "deform": false,
+      "head": [
+       0.6964,
+       -0.1035,
+       1.1705
+      ],
+      "parent": "Body board",
+      "tail": [
+       0.6964,
+       -0.1035,
+       1.1725
       ]
      },
      "MCH-pivot Eye target": {
@@ -33353,7 +33426,7 @@
      }
     },
     "drivers": 365,
-    "pose_constraints": 901
+    "pose_constraints": 902
    },
    "constraints": 0,
    "hidden": {
@@ -44842,6 +44915,35 @@
    "roles": [],
    "type": "MESH"
   },
+  "WGT-Rig {character}_Board Hidden Skin": {
+   "constraints": 0,
+   "hidden": {
+    "hide_get": false,
+    "render": false,
+    "viewport": false
+   },
+   "id": null,
+   "location": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "mesh": {
+    "color_attributes": [],
+    "edges": 4,
+    "faces": 0,
+    "material_slots": [],
+    "shape_key_drivers": 0,
+    "shape_keys": [],
+    "uv_maps": [],
+    "vertex_groups": 0,
+    "vertices": 4
+   },
+   "modifiers": [],
+   "parent": null,
+   "roles": [],
+   "type": "MESH"
+  },
   "WGT-Rig {character}_Board Mouth Angry": {
    "constraints": 0,
    "hidden": {
@@ -45416,6 +45518,64 @@
     "uv_maps": [],
     "vertex_groups": 0,
     "vertices": 48
+   },
+   "modifiers": [],
+   "parent": null,
+   "roles": [],
+   "type": "MESH"
+  },
+  "WGT-Rig {character}_Body board": {
+   "constraints": 0,
+   "hidden": {
+    "hide_get": false,
+    "render": false,
+    "viewport": false
+   },
+   "id": null,
+   "location": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "mesh": {
+    "color_attributes": [],
+    "edges": 7,
+    "faces": 0,
+    "material_slots": [],
+    "shape_key_drivers": 0,
+    "shape_keys": [],
+    "uv_maps": [],
+    "vertex_groups": 0,
+    "vertices": 10
+   },
+   "modifiers": [],
+   "parent": null,
+   "roles": [],
+   "type": "MESH"
+  },
+  "WGT-Rig {character}_Body board labels": {
+   "constraints": 0,
+   "hidden": {
+    "hide_get": false,
+    "render": false,
+    "viewport": false
+   },
+   "id": null,
+   "location": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "mesh": {
+    "color_attributes": [],
+    "edges": 2415,
+    "faces": 1201,
+    "material_slots": [],
+    "shape_key_drivers": 0,
+    "shape_keys": [],
+    "uv_maps": [],
+    "vertex_groups": 0,
+    "vertices": 1227
    },
    "modifiers": [],
    "parent": null,

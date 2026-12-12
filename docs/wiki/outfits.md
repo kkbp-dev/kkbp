@@ -30,7 +30,9 @@ The copies have no outline, follow the rig like the originals, and share their m
 
 Some mods reshape the body while clothes are on: Pushup, in Koikatsu and Koikatsu Sunshine, lifts and shapes the breasts while a bra or top is worn. The exporter then also captures the body as it is with every piece of clothing off, as the shape key `Body Without Clothes` on the body. Turn it up to 1 to see the body without the mod's shaping, for example with the outfit hidden. A character whose clothes don't change the body has no such key.
 
-With the [Rigify rig](rig.md), the key has a slider on a small BODY board beside the chest, in the NSFW row of Rig Layers. Only the body's shape changes: the breast bones and controls stay where they were. A character exported with an earlier KKBP needs exporting again to get the key.
+With the [Rigify rig](rig.md), a small BODY board beside the chest, in the NSFW row of Rig Layers, has the key's "Shape without clothes" slider. Only the body's shape changes: the breast bones and controls stay where they were. A character exported with an earlier KKBP needs exporting again to get the key.
+
+The body still hides the skin under the shown outfit's clothes, because the outfit's alpha mask hides it. The board's "Show hidden skin" slider shows that skin: past its halfway point it turns the body material's Force visibility, and its outline's, from 2 to 0. Every character imported with the Rigify rig has this slider, with or without the key, unless SFW mode is on or the body uses the Principled shader, which shows all of the skin anyway.
 
 ## SFW mode
 

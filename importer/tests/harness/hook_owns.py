@@ -78,7 +78,8 @@ OWNS: dict[str, tuple] = {
     "SFW": (("objects", "*", "mesh", "**"), ("objects", "*", "armature", "**")),
     # The metarig and the rig, their widgets, and what moves onto the rig: parents, modifiers, vertex
     # groups (DEF- names, the eye and palm groups), and the face rig's shape key halves and drivers
-    # (ADR 0058). Not materials.
+    # (ADR 0058). Not materials: the body board's skin slider only makes Body's skin and its outline read
+    # Force visibility from Body (ADR 0072), through an Attribute node the summary doesn't record.
     "Rigify": (("objects", "**"), ("collections", "**"), ("counts", "objects"), ("counts", "meshes"),
                ("counts", "armatures"), ("counts", "actions")),
     # Body loses the eye and eyebrow faces, their slots and its UV-warp modifiers; the new Parts and their

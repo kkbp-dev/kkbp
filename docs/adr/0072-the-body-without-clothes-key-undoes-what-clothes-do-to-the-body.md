@@ -10,7 +10,11 @@ Pushup changes only bones, never the body mesh, and it recalculates from a Harmo
 
 The adapter never names Pushup: any mod that reshapes the body for clothes through the clothes states is undone the same way. SVS has no such mod, so its adapter writes no key.
 
-The importer imports the key at 0. The SFW Hook removes it. The Rigify Hook drives it from a body board: a panel like the face board, beside the chest and following the upper chest, with one slider, in the NSFW bone collection, so it shows with the NSFW bones and SFW mode hides it. The board is made only when Body has the key.
+The importer imports the key at 0. The SFW Hook removes it. The Rigify Hook drives it from a body board: a panel like the face board, beside the chest and following the upper chest, in the NSFW bone collection, so it shows with the NSFW bones. Its "Shape without clothes" slider drives the key from 0 to 1.
+
+A second slider, "Show hidden skin", does what the key can't: it shows the skin the shown Outfit's alpha mask hides. Past its halfway point it takes Force visibility from the game's value (2: the mask's red channel decides) to 0 (the mask is ignored), on Body's skin material (Material Role `body`) and on the outline the Outlines Hook made from it, which reads the same mask. It switches rather than blends, because 1 is the mask of a partly dressed clothes state. The materials read Force visibility from a property on Body (`templates.read_from_objects`, as the gag eyes do), which the slider drives: a driver on a material would re-evaluate it every frame the slider is animated. The slider is there only when the material's shader reads Force visibility: Principled ignores the alpha mask, so it hides no skin.
+
+The board has each slider that has something to drive, so a Character without the key still gets it with "Show hidden skin" alone. In SFW mode there is no board.
 
 ## Considered Options
 
@@ -23,7 +27,7 @@ The importer imports the key at 0. The SFW Hook removes it. The Rigify Hook driv
 ## Consequences
 
 - Characters need re-exporting to get the key.
-- The Outfit's Body Textures still hide the skin under its clothes: a shape key can't switch a texture.
+- The key alone leaves the skin under the clothes hidden: a shape key can't switch a texture. The board's "Show hidden skin" slider shows it.
 - KKABMX's per-Outfit bone changes stay in the body: they aren't clothes states.
 - An Outfit Pass other than the starting one can have other Pushup values; the key is the starting Outfit's.
 - An export takes one more settle in the Body Pass (two seconds with physics), and two when the clothes go back.

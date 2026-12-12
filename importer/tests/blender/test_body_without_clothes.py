@@ -1,6 +1,6 @@
 """The Body Without Clothes key (ADR 0072), on a copy of the KK golden sample given one
 (bare_body.py): the Core Import keeps it, SFW removes it, and the Rigify Hook drives it from the
-body board, in the NSFW collection."""
+body board, in the NSFW collection, where a second slider shows the skin the alpha mask hides."""
 
 import json
 
@@ -15,9 +15,12 @@ character = submodule("character")
 settings = submodule("settings")
 names = submodule("builtin.rigify.names")
 board = submodule("builtin.rigify.finish.face.board")
+body_board = submodule("builtin.rigify.finish.body_board")
+outlines = submodule("builtin.outlines")
+templates = submodule("templates")
 
 SLIDER = names.BOARD_CONTROL_PREFIX + NAME
-BOARD_BONES = (names.BODY_BOARD_BONE, names.BODY_BOARD_LABELS_BONE, SLIDER)
+BOARD_BONES = (names.BODY_BOARD_BONE, names.BODY_BOARD_LABELS_BONE, SLIDER, names.BODY_SKIN_SLIDER)
 
 
 @pytest.fixture
@@ -86,3 +89,41 @@ def test_the_board_sits_beside_the_chest_and_follows_it(bare_import):
 def test_sfw_and_rigify_make_no_board(bare_import):
     _, ch = bare_import(hooks=["SFW", "Rigify"], options={"sfw_mode": True})
     assert not any(name in ch.rig.data.bones for name in BOARD_BONES)
+
+
+def _skin(body):
+    skin = [s.material for s in body.material_slots
+            if s.material is not None and s.material.get(character.ROLE) == body_board.SKIN_MATERIAL_ROLE]
+    ids = {m.get(character.ID) for m in skin}
+    lines = [s.material for s in body.material_slots
+             if s.material is not None and s.material.get(outlines.OUTLINE) in ids]
+    return list(dict.fromkeys(skin)), list(dict.fromkeys(lines))
+
+
+def test_the_skin_slider_shows_the_skin_the_alpha_mask_hides_on_the_body_and_its_outline(bare_import):
+    _, ch = bare_import(hooks=["Outlines", "Rigify"])
+    rig, body = ch.rig, ch.body
+    skin, lines = _skin(body)
+    assert skin and lines
+    slider = rig.pose.bones[names.BODY_SKIN_SLIDER]
+    try:
+        for x, value in ((0.0, 2), (0.45 * board.SLIDE, 2), (0.55 * board.SLIDE, 0), (board.SLIDE, 0)):
+            slider.location.x = x
+            bpy.context.view_layer.update()
+            for mat in skin + lines:
+                assert templates.value_on(body, mat, body_board.FORCE_VISIBILITY) == value, (mat.name, x)
+                assert templates.param(mat, body_board.FORCE_VISIBILITY).default_value == 2  # the game's, kept
+    finally:
+        slider.location.x = 0.0
+        bpy.context.view_layer.update()
+    drivers = [d for d in body.animation_data.drivers if "force_visibility" in d.data_path]
+    assert len(drivers) == len(skin + lines)
+    assert all(d.driver.is_simple_expression for d in drivers)
+
+
+def test_a_principled_body_gets_no_skin_slider(bare_import):
+    """Principled ignores the alpha mask, so there is no hidden skin to show."""
+    _, ch = bare_import(hooks=["Convert shaders", "Rigify"], options={"convert_shaders": "principled"})
+    bones = ch.rig.data.bones
+    assert names.BODY_SKIN_SLIDER not in bones
+    assert SLIDER in bones
