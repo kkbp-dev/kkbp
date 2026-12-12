@@ -7,7 +7,7 @@ editing() block here, and the face rig and grounding open their own.
 from __future__ import annotations
 
 from ....editing import editing
-from . import face, fixups, ground, outfits, shapes
+from . import body_board, face, fixups, ground, outfits, shapes
 
 
 def finish_rig(build):
@@ -24,3 +24,4 @@ def finish_rig(build):
     fixups.ik_stretch_off(build)
     ground.ground(build)
     face.face_rig(build)  # after grounding, which moves the rig's bones and would leave its Child Of stale
+    body_board.build(build)  # after grounding too

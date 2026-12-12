@@ -6,7 +6,7 @@ scripts/gen-importer-contract.sh after changing the schemas.
 
 # The Schema Version these sets come from.
 SCHEMA_MAJOR = 1
-SCHEMA_MINOR = 4
+SCHEMA_MINOR = 5
 
 ID_PATTERN = '^(?!.*__)[A-Za-z0-9.-](?:[A-Za-z0-9_.-]{0,61}[A-Za-z0-9.-])?$'
 
@@ -252,19 +252,21 @@ TEXTURE_VARIANTS = (
 )
 TEXTURE_VARIANTS_UNIQUE = frozenset()
 
-# Expression category: Which part of the face an expression shape key belongs to. Named expressions take the category of their name prefix.
+# Expression category: Which part of the Character an expression shape key belongs to: the face's parts, or body for the Body Without Clothes key (Schema Version 1.5). Named expressions take the category of their name prefix.
 EXPRESSION_CATEGORIES = (
     'eye',
     'mouth',
     'eyebrow',
     'gag',
     'tears',
+    'body',
     'other',
 )
 EXPRESSION_CATEGORIES_UNIQUE = frozenset()
 
-# Expression Name: The canonical English display name of an expression shape key. It starts with its category (Eye, Gag, Eyebrow, Mouth, Tears); a closed version ends with ', Closed'.
+# Expression Name: The canonical English display name of an expression shape key. It starts with its category (Eye, Gag, Eyebrow, Mouth, Tears, Body); a closed version ends with ', Closed'.
 EXPRESSION_NAMES = (
+    'Body Without Clothes',
     'Eye Angry',
     'Eye Awkward',
     'Eye Bashful',

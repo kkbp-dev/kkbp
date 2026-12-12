@@ -56,7 +56,7 @@ namespace KKBP.Exporter.Core
 
     public enum ExpressionCategory
     {
-        Eye, Mouth, Eyebrow, Gag, Tears, Other,
+        Eye, Mouth, Eyebrow, Gag, Tears, Body, Other,
     }
 
     public static class ContractNames
@@ -135,6 +135,7 @@ namespace KKBP.Exporter.Core
                 case "Eyebrow": return ExpressionCategory.Eyebrow;
                 case "Gag": return ExpressionCategory.Gag;
                 case "Tears": return ExpressionCategory.Tears;
+                case "Body": return ExpressionCategory.Body;
                 default: return null;
             }
         }

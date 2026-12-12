@@ -139,3 +139,10 @@ def test_bone_finds_every_bundle_bone_where_the_metarig_has_it(ch):
     for bone in skeleton.bones:
         if bone.role in ("head", "neck", "hips", "left_upper_arm"):
             assert ch.bone(bone.id).startswith("ORG-"), bone.role
+
+
+def test_without_the_body_without_clothes_key_the_body_board_has_only_the_skin_slider(ch):
+    """The Sample Card doesn't use Pushup, so its body has no key to drive (ADR 0072)."""
+    bones = ch.rig.data.bones
+    assert names.BODY_SKIN_SLIDER in bones
+    assert names.BOARD_CONTROL_PREFIX + "Body Without Clothes" not in bones
