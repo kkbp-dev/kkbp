@@ -66,6 +66,7 @@ namespace KKBP.Exporter.Core.Tests
         [InlineData("materials.json", "$.materials[0].textures[1].variant", "\"light\"", "repeats texture slot")]
         [InlineData("skeleton.json", "$.bones[2].parent", "\"nowhere\"", "unknown parent")]
         [InlineData("expressions.json", "$.expressions[0].category", "\"mouth\"", "has category")]
+        [InlineData("expressions.json", "$.expressions[0].category", "\"body\"", "isn't on a Body Pass mesh with no game name")]
         [InlineData("expressions.json", "$.expressions[0].mesh", "\"no_such_mesh\"", "unknown mesh")]
         [InlineData("physics.json", "$.chains[0].colliders[0]", "\"cf_hit_missing\"", "unknown collider")]
         [InlineData("body.json", "$.meshes[0].materials[0]", "\"no_such_material\"", "unknown material")]

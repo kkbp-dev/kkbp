@@ -108,6 +108,10 @@ _Avoid_: expression slot, face channel
 How the game's face controller lowers the eyelids below the eyes' maximum open rate as the eyes look down or to the side, and on KK and KKS a little even looking straight ahead. The eye patterns are baked at the straight-ahead openness it gives (ADR 0066).
 _Avoid_: eye open correction, lid offset
 
+**Body Without Clothes**:
+The Body shape key that shows the body as the game draws it with every clothes slot off, undoing what mods such as Pushup do to the body under clothes. Its expression category is `body`; the Rigify Hook drives it from the body board (ADR 0072).
+_Avoid_: pushup key, naked key, bare key
+
 **Gag Eyes Key**:
 The one shape key, `Gag eyes`, that shows the gag expression picked on the gag eyes' `Gag expression` dropdown. It replaces the gag expressions' own keys; an expression whose shape differs from the shared one has a driven correction key beside it, such as `Gag eyes (Fiery Eyes)` (ADR 0042).
 _Avoid_: gag slider, combined gag key

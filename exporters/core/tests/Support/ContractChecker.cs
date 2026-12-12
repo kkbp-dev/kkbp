@@ -14,7 +14,7 @@ namespace KKBP.Exporter.Core.Tests.Support
     {
         private static readonly Dictionary<string, string> CategoryByPrefix = new Dictionary<string, string>
         {
-            { "Eye", "eye" }, { "Mouth", "mouth" }, { "Eyebrow", "eyebrow" }, { "Gag", "gag" }, { "Tears", "tears" },
+            { "Eye", "eye" }, { "Mouth", "mouth" }, { "Eyebrow", "eyebrow" }, { "Gag", "gag" }, { "Tears", "tears" }, { "Body", "body" },
         };
 
         public static List<string> Check(string bundle)
@@ -226,6 +226,11 @@ namespace KKBP.Exporter.Core.Tests.Support
                     {
                         problems.Add("expression " + name + " has category " + e.GetProperty("category").GetString());
                     }
+                }
+                if (e.GetProperty("category").GetString() == "body"
+                    && (Optional(e, "game_name") != null || !meshPass.TryGetValue(mesh, out var bodyData) || bodyData != "body.json"))
+                {
+                    problems.Add("body expression " + target + " on mesh " + mesh + " isn't on a Body Pass mesh with no game name");
                 }
                 if (!targetsByMesh.TryGetValue(mesh, out var targets) || !targets.Remove(target))
                 {

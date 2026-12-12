@@ -13,7 +13,8 @@ from . import _contract as contract
 from . import model
 
 # Expression Name prefix -> category (contract/README.md, "Expression categories").
-CATEGORY_BY_PREFIX = {"Eye": "eye", "Mouth": "mouth", "Eyebrow": "eyebrow", "Gag": "gag", "Tears": "tears"}
+CATEGORY_BY_PREFIX = {"Eye": "eye", "Mouth": "mouth", "Eyebrow": "eyebrow", "Gag": "gag", "Tears": "tears",
+                      "Body": "body"}
 NO_EYESHADOW = ("light_no_eyeshadow", "dark_no_eyeshadow")  # they come as a pair, beside light and dark
 
 
@@ -169,6 +170,8 @@ def _expressions(problems, expressions, mesh_pass, slots):
                 problems.append(f"expression {e.name} has target name {e.target}")
             if CATEGORY_BY_PREFIX.get(e.name.split(" ")[0]) != e.category:
                 problems.append(f"expression {e.name} has category {e.category}")
+        if e.category == "body" and (e.game_name is not None or getattr(mesh_pass.get(e.mesh), "kind", None) != "body"):
+            problems.append(f"body expression {e.target} on mesh {e.mesh} isn't on a Body Pass mesh with no game name")
         target_passes.setdefault(e.target, set())
 
     effect_targets = set()

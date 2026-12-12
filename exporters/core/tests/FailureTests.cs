@@ -55,6 +55,13 @@ namespace KKBP.Exporter.Core.Tests
             Assert.Equal("20260705161555_Character", BundleExport.FolderName(time, " ... "));
         }
 
+        private static MorphData BodyKey(MeshData mesh, string gameName)
+        {
+            var deltas = new Vec3[mesh.Positions.Length];
+            deltas[0] = new Vec3(0, 0.001f, 0);
+            return new MorphData { Category = ExpressionCategory.Body, ExpressionName = "Body Without Clothes", GameName = gameName, PositionDeltas = deltas };
+        }
+
         public static IEnumerable<object[]> BadPasses()
         {
             yield return new object[] { "a bone whose rest pose changes between Passes", (Action<PassSink>)(s => s.Bones[0].Position = new Vec3(1, 0, 0)), 1 };
@@ -64,6 +71,8 @@ namespace KKBP.Exporter.Core.Tests
             yield return new object[] { "two textures in one slot", (Action<PassSink>)(s => s.Materials[0].Textures.Add(new TextureData { Raw = "_NormalMap", Png = FakeAdapter.Png })), 0 };
             yield return new object[] { "a bake without eyeshadow with no dark one beside it", (Action<PassSink>)(s => s.Materials[0].Textures.Add(new TextureData { Raw = "_MainTex", Role = TextureRole.Main, Variant = TextureVariant.LightNoEyeshadow, Png = FakeAdapter.Png })), 0 };
             yield return new object[] { "an expression in the wrong category", (Action<PassSink>)(s => s.Meshes[1].Morphs[0].Category = ExpressionCategory.Mouth), 0 };
+            yield return new object[] { "a Body Without Clothes key in an Outfit Pass", (Action<PassSink>)(s => s.Meshes[0].Morphs.Add(BodyKey(s.Meshes[0], null))), 1 };
+            yield return new object[] { "a Body Without Clothes key with a game name", (Action<PassSink>)(s => s.Meshes[0].Morphs.Add(BodyKey(s.Meshes[0], "pushup"))), 0 };
             yield return new object[] { "a texture that isn't a PNG", (Action<PassSink>)(s => s.Materials[0].Textures[0].Png = new byte[] { 1, 2, 3, 4, 5, 6, 7, 8 }), 0 };
             yield return new object[] { "a vertex with no weight", (Action<PassSink>)(s => Array.Clear(s.Meshes[0].Weights, 0, s.Meshes[0].InfluencesPerVertex)), 0 };
             yield return new object[] { "a second root bone", (Action<PassSink>)(s => s.Bones[2].ParentKey = null), 0 };

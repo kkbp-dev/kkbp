@@ -122,6 +122,12 @@ CASES = [
      "expression Eye Happy has target name eye_happy"),
     ("wrong category", lambda f: f["expressions.json"]["expressions"][0].update(category="mouth"),
      "expression Eye Happy has category mouth"),
+    ("body key with a game name", lambda f: f["expressions.json"]["expressions"][0].update(
+        name=None, category="body", game_name="pushup"),
+     "body expression Eye Happy on mesh cf_O_face isn't on a Body Pass mesh with no game name"),
+    ("body key on an Outfit mesh", lambda f: f["expressions.json"]["expressions"][0].update(
+        mesh="o_hair_b", name=None, category="body", game_name=None),
+     "body expression Eye Happy on mesh o_hair_b isn't on a Body Pass mesh with no game name"),
     ("effects twice", lambda f: f["expressions.json"]["effects"].append(
         {"target": "Gag Heart Eyes", "hides": ["cf_O_namida_L"]}), "expression Gag Heart Eyes has two effects entries"),
     ("effect without records", lambda f: f["expressions.json"]["effects"][0].update(target="Gag Spiral Eyes"),

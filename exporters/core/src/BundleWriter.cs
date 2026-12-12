@@ -10,7 +10,7 @@ namespace KKBP.Exporter.Core
     /// </summary>
     internal sealed class BundleWriter
     {
-        public const string SchemaVersion = "1.4";
+        public const string SchemaVersion = "1.5";
 
         private static readonly byte[] PngSignature = { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A };
 
@@ -38,6 +38,7 @@ namespace KKBP.Exporter.Core
         private readonly Dictionary<string, int> sectionMaterialPass = new Dictionary<string, int>();
         private readonly HashSet<string> usedSectionMaterials = new HashSet<string>();
         private int currentPass;
+        private bool bodyPass;
 
         private readonly HashSet<string> meshKeys = new HashSet<string>();
         private readonly JsonArray expressions = new JsonArray();
@@ -79,6 +80,7 @@ namespace KKBP.Exporter.Core
             object outfit = pass.Outfit.HasValue ? (object)pass.Outfit.Value : null;
 
             currentPass = passes.Count;
+            bodyPass = pass.Kind == PassKind.Body;
             var passBoneIndex = new Dictionary<string, int>();
             var glbBones = AddBones(sink.Bones, passBoneIndex);
             foreach (var material in sink.Materials)
@@ -773,6 +775,10 @@ namespace KKBP.Exporter.Core
                 if (morph.ExpressionName != null && ContractNames.CategoryOf(morph.ExpressionName) != morph.Category)
                 {
                     throw new ExportException("Expression '" + morph.ExpressionName + "' doesn't belong to category " + ContractNames.Of(morph.Category) + ".");
+                }
+                if (morph.Category == ExpressionCategory.Body && (!bodyPass || morph.GameName != null))
+                {
+                    throw new ExportException(label + " shape key '" + target + "' is in category body, which only Body Pass meshes have, with no game name.");
                 }
                 CheckLength(label, "shape key '" + target + "' positions", morph.PositionDeltas, count);
                 if (morph.PositionDeltas == null)
