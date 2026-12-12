@@ -14322,13 +14322,13 @@
      "Board Hidden Skin": {
       "deform": false,
       "head": [
-       0.7368,
+       0.7248,
        -0.1051,
        1.1676
       ],
       "parent": "MCH-pivot Board Hidden Skin",
       "tail": [
-       0.7368,
+       0.7248,
        -0.1051,
        1.1736
       ]
@@ -24528,13 +24528,13 @@
      "MCH-pivot Board Hidden Skin": {
       "deform": false,
       "head": [
-       0.7368,
+       0.7248,
        -0.1051,
        1.1656
       ],
       "parent": "Body board",
       "tail": [
-       0.7368,
+       0.7248,
        -0.1051,
        1.1676
       ]
