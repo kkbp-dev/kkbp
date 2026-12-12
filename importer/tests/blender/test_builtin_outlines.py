@@ -32,6 +32,19 @@ def _slots(obj):
     return [s.material.name for s in obj.material_slots]
 
 
+def test_the_nsfw_part_gets_an_outline(build):
+    """ADR 0074: the NSFW Part is outlined like the hair and clothes."""
+    b = _baked()
+    b.add_material("cm_m_dankon", textures=[b.add_texture("_MainTex", role="main", variant="light"),
+                                            b.add_texture("_MainTex", role="main", variant="dark")])
+    b.add_mesh("o_dankon", ["cm_m_dankon"], nsfw=True)
+    result = kkbp.api.import_bundle(build(b), hooks=["Outlines"])
+    assert result.ok and result.hooks[0].status == "ran", result.hooks
+    nsfw = character.Character(result.character_key).parts("nsfw")[0]
+    assert nsfw.modifiers["Outline Modifier"].type == "SOLIDIFY"
+    assert "Outline cm_m_dankon" in _slots(nsfw)
+
+
 def test_body_gets_a_face_and_a_body_outline(build):
     ch = _import(build)
     body = ch.body

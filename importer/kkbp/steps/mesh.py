@@ -37,6 +37,7 @@ NAMES = {
     "outfit": "Outfit {outfit:02d} {name}",
     "hair": "Hair Outfit {outfit:02d} {name}",
     "alt_outfit": "{mesh} {outfit:02d} {name}",
+    "nsfw": "NSFW {name}",
 }
 # Parts that move with the face, parented to Body as the legacy importer did.
 FACE_PARTS = ("tears", "gag_eyes")
@@ -79,6 +80,8 @@ def load_passes(ctx):
 def part_role(bundle, p, mesh) -> str:
     if p.kind == "outfit" and mesh.alternate:
         return "alt_outfit"
+    if mesh.nsfw:
+        return "nsfw"  # the NSFW meshes the game shows apart from the body (ADR 0074)
     roles = {bundle.material(m).role for m in mesh.materials if bundle.material(m) is not None}
     for material_role, role in PART_FOR_MATERIAL_ROLE.items():
         if material_role in roles:
@@ -469,7 +472,8 @@ def draw_face_parts_in_front(ctx):
 
 def arrange_collections(ctx):
     """Puts each Outfit's Parts in an `Outfit NN` Collection (all but the first Outfit hidden), its
-    alternate clothes in a hidden `Alts NN` one, and the tears and gag eyes in their own."""
+    alternate clothes in a hidden `Alts NN` one, the tears and gag eyes in their own, and the NSFW
+    Part in a hidden `NSFW` one (ADR 0074)."""
     ch = ctx.character
     root = ch.collection
     outfits = sorted({o.get(OUTFIT) for o in ch.parts(("outfit", "hair", "alt_outfit"))})
@@ -487,6 +491,9 @@ def arrange_collections(ctx):
     if face:
         face_collection = color(child_collection(root, f"Tears and gag eyes {ch.name}"), "face")
         move_to_collection(face, face_collection, hide=False)
+    nsfw = ch.parts("nsfw")
+    if nsfw:
+        move_to_collection(nsfw, color(child_collection(root, f"NSFW {ch.name}"), "nsfw"), hide=True)
 
 
 # --- helpers ------------------------------------------------------------------------------

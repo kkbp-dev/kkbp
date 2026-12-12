@@ -23,8 +23,9 @@ SWITCH = Option(
              ("principled", "Principled BSDF", "A very simple material setup")))
 
 # The Parts whose materials are converted: the legacy importer's body (with the tongue, ADR 0039),
-# hair, clothes and alternate clothes. The tears and gag eyes keep their own templates.
-PARTS = ("body", "hair", "outfit", "alt_outfit")
+# hair, clothes and alternate clothes, and the NSFW Part (ADR 0074). The tears and gag eyes keep their
+# own templates.
+PARTS = ("body", "hair", "outfit", "alt_outfit", "nsfw")
 
 # Cycles: these draw without shadows (legacy `shadowless_mats`).
 CYCLES_SHADOWLESS = ("eyeline_upper", "eyeline_lower", "eyebrow")

@@ -1,6 +1,6 @@
-# Hook interface 2.5
+# Hook interface 2.6
 
-How to write a Hook: a script that KKBP runs on each Character it imports, after the Core Import has rebuilt it. This is version **2.5** of the hook interface (`kkbp.HOOK_API_VERSION`). The design behind it is in [design/import-pipeline.md](design/import-pipeline.md#hooks); terms are defined in [CONTEXT.md](../CONTEXT.md).
+How to write a Hook: a script that KKBP runs on each Character it imports, after the Core Import has rebuilt it. This is version **2.6** of the hook interface (`kkbp.HOOK_API_VERSION`). The design behind it is in [design/import-pipeline.md](design/import-pipeline.md#hooks); terms are defined in [CONTEXT.md](../CONTEXT.md).
 
 ## A first Hook
 
@@ -145,7 +145,7 @@ A Hook doesn't get the Game Profile; what a Hook needs to know about the Charact
 | `ch.bundle()` | Reopens the Export Bundle the Character came from |
 | `kkbp.Character.of(obj)`, `kkbp.Character.all(scene)` | The Character an object belongs to, and every Character in a scene |
 
-Part Roles: `body`, `hair`, `outfit`, `alt_outfit`, `tears`, `gag_eyes`, `armature`, `rig`, `face_card`, `eyes`, `eyebrows`, `low_poly` (the Low poly Hook's copies of the clothes and hair, which carry their Outfit), `sun` (the Sun Hook's sun lamp). The tongue is part of Body: find its faces by the `tongue` Material Role. The armature's bones are named by bundle Id, except that the Rigify Hook gives the rig and its metarig readable names (`Left arm`, `Head`); `ch.bone(id)` finds a bone either way.
+Part Roles: `body`, `hair`, `outfit`, `alt_outfit`, `tears`, `gag_eyes`, `armature`, `rig`, `face_card`, `eyes`, `eyebrows`, `low_poly` (the Low poly Hook's copies of the clothes and hair, which carry their Outfit), `sun` (the Sun Hook's sun lamp), `nsfw` (the NSFW meshes the game shows apart from the body, one Part in a hidden Collection; [ADR 0074](adr/0074-nsfw-meshes-are-an-nsfw-part-in-a-hidden-collection.md)). The tongue is part of Body: find its faces by the `tongue` Material Role. The armature's bones are named by bundle Id, except that the Rigify Hook gives the rig and its metarig readable names (`Left arm`, `Head`); `ch.bone(id)` finds a bone either way.
 
 ## Bundle
 
@@ -217,3 +217,4 @@ Part Roles: `body`, `hair`, `outfit`, `alt_outfit`, `tears`, `gag_eyes`, `armatu
 - 2.3 added the `sun` Part Role.
 - 2.4 added `kkbp.retarget`.
 - 2.5 added `kkbp.hips_joint`.
+- 2.6 added the `nsfw` Part Role, and `nsfw` on the bundle's meshes (Schema Version 1.6).

@@ -1,5 +1,6 @@
-"""SFW: removes the genitals and nipples and their bones (legacy `apply_sfw`, D21), and the Body
-Without Clothes key (expression category `body`, ADR 0072).
+"""SFW: removes the genitals and nipples and their bones (legacy `apply_sfw`, D21), the Body
+Without Clothes key (expression category `body`, ADR 0072), and the NSFW Part with its Collection
+(ADR 0074).
 
 The genital and Better Penetration bones are Bone Group `nsfw`. Nothing in the bundle marks the
 nipples (the `breast` Group also holds the bust), so their bones are named here, as the legacy
@@ -8,8 +9,10 @@ Rigify, so the rig is built without these bones.
 """
 
 import bmesh
+import bpy
 
 from .. import joint_corrections
+from ..character import SUB_COLLECTION
 from ..editing import editing
 from ..pipeline.hooks import hook
 from ..pipeline.options import Option
@@ -33,6 +36,7 @@ BARE_CATEGORY = "body"
 @hook(name="SFW", switch=SWITCH)
 def sfw(ctx):
     ch = ctx.character
+    parts = _remove_nsfw_parts(ch)
     nsfw = {b.id for b in ctx.bundle.skeleton.bones if b.group == NSFW_GROUP}
     body = ch.body
     removed = 0
@@ -50,7 +54,22 @@ def sfw(ctx):
     bones = _delete_bones(ch.armature, nsfw | set(BONES))
     if corrected:
         joint_corrections.refresh(ch.armature)
-    ctx.log.info(f"Removed {removed} vertices and {bones} bones")
+    ctx.log.info(f"Removed {parts} NSFW Part(s), {removed} vertices and {bones} bones")
+
+
+def _remove_nsfw_parts(ch) -> int:
+    """Deletes the NSFW Part and then the Character's Collections it leaves empty: its NSFW one."""
+    parts = ch.parts("nsfw")
+    collections = {c for obj in parts for c in obj.users_collection if SUB_COLLECTION in c}
+    for obj in parts:
+        mesh = obj.data
+        bpy.data.objects.remove(obj)
+        if mesh is not None and mesh.users == 0:
+            bpy.data.meshes.remove(mesh)
+    for c in collections:
+        if not c.objects and not c.children:
+            bpy.data.collections.remove(c)
+    return len(parts)
 
 
 def _members(obj, names):

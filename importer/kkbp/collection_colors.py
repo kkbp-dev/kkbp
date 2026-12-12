@@ -11,6 +11,7 @@ COLORS = {
     "outfit": "COLOR_04",  # green: an Outfit's clothes and hair
     "alts": "COLOR_02",  # orange: an Outfit's alternate clothes
     "low_poly": "COLOR_03",  # yellow: the Low poly Hook's copies of an Outfit
+    "nsfw": "COLOR_06",  # violet: the NSFW meshes the game shows apart from the body, hidden (ADR 0074)
     "face": "COLOR_07",  # pink: the tears and gag eyes, the separated eyes and eyebrows, the face cards
     "junk": "COLOR_01",  # red: the Rigify Hook's widgets and metarig; leave alone
     "atlas": "COLOR_08",  # brown: Export Prep's atlas copy
