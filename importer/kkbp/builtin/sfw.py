@@ -1,8 +1,8 @@
-"""SFW: removes the genitals and nipples and their bones (legacy `apply_sfw`, D21), the Body
+"""SFW: removes the NSFW vertices and nipples and their bones (legacy `apply_sfw`, D21), the Body
 Without Clothes key (expression category `body`, ADR 0072), and the NSFW Part with its Collection
 (ADR 0074).
 
-The genital and Better Penetration bones are Bone Group `nsfw`. Nothing in the bundle marks the
+The NSFW and Better Penetration bones are Bone Group `nsfw`. Nothing in the bundle marks the
 nipples (the `breast` Group also holds the bust), so their bones are named here, as the legacy
 importer named them; they are KK's and KKS's, and SVS's nipple bones have other names. Runs before
 Rigify, so the rig is built without these bones.
