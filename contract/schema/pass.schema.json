@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.kkbp.invalid/1.5/pass.schema.json",
+  "$id": "https://schemas.kkbp.invalid/1.6/pass.schema.json",
   "title": "body.json and outfits/NN/outfit.json",
   "description": "A Pass's data file: the meshes in its .glb.",
   "type": "object",
@@ -28,9 +28,13 @@
           "alternate": {
             "description": "True if the mesh only shows in the game's alternate clothing state.",
             "type": "boolean"
+          },
+          "nsfw": {
+            "description": "True if the mesh is one of the NSFW meshes the game shows apart from the body, such as a male Character's. Body Pass only (Schema Version 1.6).",
+            "type": "boolean"
           }
         },
-        "required": ["id", "name", "materials", "alternate"],
+        "required": ["id", "name", "materials", "alternate", "nsfw"],
         "additionalProperties": false
       }
     },

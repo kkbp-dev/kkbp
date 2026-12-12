@@ -88,6 +88,7 @@ An adapter implements `IGameAdapter` and runs `new BundleExport(adapter, outputD
 - a material section repeats a texture slot or field, or its material is unused in, or used outside, the Pass that captured it;
 - an Expression Name's prefix doesn't match its category, or a mesh has two shape keys with one name;
 - a shape key in category `body` is on an Outfit Pass mesh or has a game name;
+- an `nsfw` mesh is in an Outfit Pass;
 - a texture or the Card isn't PNG data, or a physics chain uses a collider no Pass captured.
 
 Keys are the adapter's own stable names for game objects (a transform path is a good choice). Walk game objects in a fixed order so that re-exports get the same Ids ([ADR 0005](../docs/adr/0005-ids-per-kind-from-adapter-keys.md)).

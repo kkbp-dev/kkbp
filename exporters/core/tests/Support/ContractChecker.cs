@@ -139,6 +139,10 @@ namespace KKBP.Exporter.Core.Tests.Support
                     }
                     passMeshes.Add(id);
                     meshPass[id] = data;
+                    if (m.GetProperty("nsfw").GetBoolean() && passData.RootElement.GetProperty("kind").GetString() != "body")
+                    {
+                        problems.Add("mesh " + id + " is nsfw outside the Body Pass");
+                    }
                     foreach (var mat in m.GetProperty("materials").EnumerateArray())
                     {
                         if (!materialIds.Contains(mat.GetString()))

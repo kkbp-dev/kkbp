@@ -99,6 +99,8 @@ CASES = [
      "material cf_m_body's create repeats Texture Role main"),
     ("create without shader", lambda f: _create(f, "ct_top_shirt").pop("shader"),
      "materials.json.materials[7].extensions.kk.create: 'shader' is missing"),
+    ("nsfw mesh in an Outfit", lambda f: f["outfits/00/outfit.json"]["meshes"][0].update(nsfw=True),
+     "mesh o_hair_b is nsfw outside the Body Pass"),
     ("mesh Id twice", lambda f: f["outfits/00/outfit.json"]["meshes"][0].update(id="o_body_a"),
      "mesh Id o_body_a appears twice"),
     ("expression twice", lambda f: f["expressions.json"]["expressions"].append(

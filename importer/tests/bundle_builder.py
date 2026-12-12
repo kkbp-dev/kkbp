@@ -27,7 +27,7 @@ class BundleBuilder:
         """The default Character, or with `empty=True` only a body root bone and nothing else."""
         self.game = game
         self.name = name
-        self.schema_version = "1.5"
+        self.schema_version = "1.6"
         self.card = True
         self.exported_at = "2026-11-01T12:00:00Z"
         self.bones: list[dict] = []
@@ -93,10 +93,10 @@ class BundleBuilder:
         self.passes.setdefault(index, {"kind": "outfit", "outfit": index, "meshes": []})
         return self.passes[index]
 
-    def add_mesh(self, id, materials, *, outfit=None, bone="cf_n_height", alternate=False, name=None):
+    def add_mesh(self, id, materials, *, outfit=None, bone="cf_n_height", alternate=False, nsfw=False, name=None):
         """A mesh in the Body Pass, or in Outfit `outfit`'s Pass, skinned to `bone`."""
         p = self.passes["body"] if outfit is None else self.add_outfit(outfit)
-        mesh = {"id": id, "name": name or id, "materials": list(materials), "alternate": alternate}
+        mesh = {"id": id, "name": name or id, "materials": list(materials), "alternate": alternate, "nsfw": nsfw}
         p["meshes"].append(mesh)
         self._skin_bone[id] = bone
         return mesh

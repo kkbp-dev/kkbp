@@ -101,6 +101,12 @@ namespace KKBP.Exporter.Core
         /// <summary>True if the mesh only shows in the game's alternate clothing state.</summary>
         public bool Alternate;
 
+        /// <summary>
+        /// True if the mesh is one of the NSFW meshes the game shows apart from the body, such as a male
+        /// Character's (Schema Version 1.6). Body Pass meshes only.
+        /// </summary>
+        public bool Nsfw;
+
         /// <summary>Vertex positions in model space, already in the skeleton's rest pose (ADR 0006).</summary>
         public Vec3[] Positions;
 
