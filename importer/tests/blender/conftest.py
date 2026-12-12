@@ -35,11 +35,14 @@ kkbp = importlib.import_module(MODULE)
 
 
 def _install_pillow():
-    """Installs Pillow into this test profile through the installer's offline path, as a user would."""
+    """Sets this test profile up through the installer's offline path, as a user would: Pillow, then
+    Rigify kept on (setup.py, ADR 0073)."""
     pillow = importlib.import_module(f"{MODULE}.pillow")
     assert not pillow.available(), "Pillow is already importable in a fresh test profile"
     pillow.use_wheel(os.environ["KKBP_TEST_PILLOW_WHEEL"])
-    assert pillow.install_from_manifest(), "Blender didn't install the Pillow wheel the manifest names"
+    result = importlib.import_module(f"{MODULE}.setup").finish()
+    assert result.pillow, "Blender didn't install the Pillow wheel the manifest names"
+    assert result.rigify_error is None, result.rigify_error
 
 
 _install_pillow()

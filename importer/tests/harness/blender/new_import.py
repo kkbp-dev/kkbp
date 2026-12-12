@@ -10,7 +10,7 @@ Runs inside Blender, started by run.py:
 fixed order; otherwise the named Hooks run. `--options` overrides Import Options by name.
 
 The add-on must already be in the isolated profile's `user_default` extension repository (run.py
-copies it there). Pillow is installed into that profile from WHEEL, as a user would offline.
+copies it there). Pillow is installed into that profile from WHEEL, and Rigify turned on, as a user would offline (setup.py).
 """
 
 import argparse
@@ -46,7 +46,8 @@ def main():
     pillow = importlib.import_module(f"{MODULE}.pillow")
     if not pillow.available():
         pillow.use_wheel(args.pillow)
-        if not pillow.install_from_manifest():
+        # Setup, as the panel's Pillow buttons do it: Pillow, then Rigify kept on (ADR 0073).
+        if not importlib.import_module(f"{MODULE}.setup").finish().pillow:
             raise SystemExit("Blender didn't install the Pillow wheel")
     kkbp = importlib.import_module(MODULE)
 

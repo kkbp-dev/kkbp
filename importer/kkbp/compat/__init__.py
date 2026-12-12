@@ -73,9 +73,18 @@ def separate_by_material(obj) -> list:
     return [o for o in bpy.data.objects if o not in before]
 
 
+# Whether Rigify is on only because enable_rigify turned it on, so it isn't in the saved Preferences.
+_rigify_session_only = False
+
+# What keep_rigify_on did.
+RIGIFY_WAS_ON, RIGIFY_SAVED, RIGIFY_AUTOSAVE, RIGIFY_UNSAVED = "was_on", "saved", "autosave", "unsaved"
+
+
 def enable_rigify() -> bool:
-    """Enables Blender's Rigify add-on for this session if it isn't on; never saves Preferences
-    (D22). True if Rigify was off."""
+    """Enables Blender's Rigify add-on for this session if it isn't on, without saving Preferences:
+    the Rigify Hook's fallback when Setup didn't keep it on (D22, ADR 0073). True if Rigify
+    was off."""
+    global _rigify_session_only
     import addon_utils
 
     preferences = bpy.context.preferences
@@ -86,7 +95,31 @@ def enable_rigify() -> bool:
     dirty = preferences.is_dirty
     addon_utils.enable("rigify", default_set=True, persistent=False, handle_error=_raise)
     preferences.is_dirty = dirty
+    _rigify_session_only = True
     return True
+
+
+def keep_rigify_on() -> str:
+    """Turns Blender's Rigify add-on on and keeps it on in the user's Preferences (ADR 0073). Saves
+    Preferences at once only if they held no other unsaved change, so nothing else the user changed is
+    stored. Returns RIGIFY_WAS_ON (on already; nothing changed), RIGIFY_SAVED, RIGIFY_AUTOSAVE (left
+    unsaved beside other changes; Blender's auto-save stores it at quit) or RIGIFY_UNSAVED (the same
+    with auto-save off: on until Blender quits unless the user saves Preferences)."""
+    global _rigify_session_only
+    import addon_utils
+
+    preferences = bpy.context.preferences
+    if "rigify" in preferences.addons and not _rigify_session_only:
+        return RIGIFY_WAS_ON
+    dirty = preferences.is_dirty  # enable_rigify put the flag back, so it is the user's own changes
+    if "rigify" not in preferences.addons:
+        addon_utils.enable("rigify", default_set=True, persistent=True, handle_error=_raise)
+    _rigify_session_only = False
+    if not dirty:
+        if "FINISHED" in bpy.ops.wm.save_userpref():
+            return RIGIFY_SAVED
+    preferences.is_dirty = True
+    return RIGIFY_AUTOSAVE if preferences.use_preferences_save else RIGIFY_UNSAVED
 
 
 def _raise(ex):
