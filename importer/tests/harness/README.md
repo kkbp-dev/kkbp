@@ -42,7 +42,7 @@ python3 importer/tests/harness/run.py core --update
 python3 importer/tests/harness/run.py hooks --update
 ```
 
-Each import gets its own profile with a copy of `importer/kkbp` and Pillow installed from the pinned wheel, and its own copy of the sample, so the samples stay untouched. The copy's files are hard links to the sample's ([bundle_copy.py](../bundle_copy.py)): an import writes only into `kkbp_cache/`, which the copy leaves out.
+Each import gets its own profile with a copy of `importer/kkbp` Pillow installed from the pinned wheel and Rigify turned on, as Setup does (ADR 0073), and its own copy of the sample, so the samples stay untouched. The copy's files are hard links to the sample's ([bundle_copy.py](../bundle_copy.py)): an import writes only into `kkbp_cache/`, which the copy leaves out.
 
 Import every Golden Sample with the Core Import followed by every built-in Hook, with the Import Options' defaults, and fail if an import or a Hook fails or the summary differs from `<sample>.defaults.json`:
 

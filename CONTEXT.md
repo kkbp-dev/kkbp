@@ -168,6 +168,10 @@ _Avoid_: operation, stage, phase
 A script that runs after the Core Import, either built-in (such as Rigify conversion) or supplied by a user or another add-on.
 _Avoid_: post operation, plugin, callback
 
+**Setup**:
+What the panel's Pillow buttons do once, before the first import: install Pillow, then turn Blender's Rigify add-on on and keep it on in Preferences (ADR 0073).
+_Avoid_: setup step, install step
+
 **Import Option**:
 A setting declared by a Step or Hook that changes how a Character is imported.
 _Avoid_: preference, panel setting

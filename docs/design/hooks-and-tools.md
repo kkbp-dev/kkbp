@@ -48,7 +48,7 @@ Deletes the vertices and bones of Bone Group `nsfw` and, by exact name, the nipp
 
 ### Rigify (`rigify/`)
 
-Turns the armature into a hidden metarig (still `ch.armature`), generates a Rigify rig with Part Role `rig`, and moves the meshes onto it (D22). Rigify is enabled for the session only; preferences are never saved. The code is a `RigBuild` handed to the phases of `metarig/` and `finish/`, with every name in `names.py` ([ADR 0043](../adr/0043-rigify-rewritten-and-checked-by-a-rig-fingerprint.md)).
+Turns the armature into a hidden metarig (still `ch.armature`), generates a Rigify rig with Part Role `rig`, and moves the meshes onto it (D22). Blender's Rigify add-on is turned on and kept on by Setup, after Pillow ([ADR 0073](../adr/0073-setup-keeps-rigify-on.md)); if it is off at import, the Hook turns it on for the session only, never saving Preferences, and warns. The code is a `RigBuild` handed to the phases of `metarig/` and `finish/`, with every name in `names.py` ([ADR 0043](../adr/0043-rigify-rewritten-and-checked-by-a-rig-fingerprint.md)).
 
 - **Names.** The Role bones are renamed to readable names (`Left arm`, `Hips`) from a Bone Role table before generating (D23). Accessory bones called `root`, `torso` or `head`, and duplicate names, are renamed so they don't clash with Rigify's own. Every generated bone keeps its bundle Id in its `id` property.
 - **Optional parts** are made when the skeleton has their bones: the skirt, the tongue, Better Penetration, the head and the male parts.

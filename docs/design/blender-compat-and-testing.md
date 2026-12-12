@@ -41,11 +41,12 @@ How the importer keeps up with new Blender releases, and how changes are checked
   1. downloads Pillow from PyPI with Blender's own pip into `<add-on>/wheels`;
   2. replaces `#wheel_placeholder` in `blender_manifest.toml` with the `wheels = [...]` entry;
   3. calls `addon_utils.extensions_refresh()`, Blender's call for "an extension changed on disk", which installs the wheel without a restart (disabling and re-enabling the add-on is the fallback if Pillow still doesn't load);
-  4. asks for confirmation first if Blender's online access is turned off.
+  4. asks for confirmation first if Blender's online access is turned off;
+  5. once Pillow loads, turns Blender's Rigify add-on on and keeps it on, saving Preferences only when they hold no other unsaved change (`setup.py`, `compat.keep_rigify_on()`, [ADR 0073](../adr/0073-setup-keeps-rigify-on.md)).
 - Two fixes to the installer:
   - the Pillow version is pinned and only raised on purpose, so the harness tests what users get;
   - the `wheels/` folder is emptied first and the file pip just downloaded is used, not `os.listdir(...)[0]`.
-- Offline install: the panel also accepts a wheel file the user downloaded elsewhere, installed through steps 2–3 above. The file must be a Pillow wheel whose tags match the running Python and platform (worked out from the interpreter, never a fixed `cp313`), because Blender will move to newer Python versions.
+- Offline install: the panel also accepts a wheel file the user downloaded elsewhere, installed through steps 2, 3 and 5 above. The file must be a Pillow wheel whose tags match the running Python and platform (worked out from the interpreter, never a fixed `cp313`), because Blender will move to newer Python versions.
 - Enforcement: until Pillow loads, the panel shows only a **Download Pillow** button and the import operator's `poll()` returns False. `kkbp.import_bundle()` raises "Pillow is required. Install it with the buttons below."
 
 ## Mesh Loader
