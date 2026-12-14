@@ -439,7 +439,7 @@ namespace KKBP.Exporter
         /// <summary>Adds the baked light and dark Variants to every captured material but the tears' and gag eyes'.</summary>
         private void BakeLightAndDark(PassSink sink, List<CapturedMesh> captured)
         {
-            using (var bake = new Bake(cha))
+            using (var bake = new Bake(cha, Warnings))
             {
                 foreach (var m in captured)
                 {

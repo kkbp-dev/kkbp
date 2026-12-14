@@ -130,6 +130,17 @@ namespace KKBP.Exporter.Core.AdapterKit
         }
 
         /// <summary>
+        /// Whether the flattened mesh of a material, covering <paramref name="tilesAcross"/> by
+        /// <paramref name="tilesUp"/> UV tiles of <paramref name="width"/> by <paramref name="height"/>
+        /// pixels each, fits one render no wider or taller than <paramref name="maxSide"/>, the GPU's
+        /// largest texture. A mesh with UVs far outside 0–1 doesn't, and Unity then fails the render.
+        /// </summary>
+        public static bool MeshBakeFits(int width, int height, int tilesAcross, int tilesUp, int maxSide)
+        {
+            return (long)width * tilesAcross <= maxSide && (long)height * tilesUp <= maxSide;
+        }
+
+        /// <summary>
         /// Folds a render covering several UV tiles (UVs outside 0–1) onto one tile of
         /// <paramref name="width"/> by <paramref name="height"/> pixels, keeping the most opaque pixel
         /// at each point.

@@ -67,12 +67,14 @@ namespace KKBP.Exporter
         private readonly List<Renderer> disabled = new List<Renderer>();
         private readonly List<GameObject> hidden = new List<GameObject>();
         private readonly Mesh quad;
+        private readonly List<string> warnings;
 
         /// <summary>Records each render's scene values when set (the "probe_bake" request).</summary>
         public BakeProbe Probe;
 
-        public Bake(Human cha)
+        public Bake(Human cha, List<string> warnings)
         {
+            this.warnings = warnings;
             light = Svs.MakerLight();
             // A camera of its own, copied from the maker's: URP post-processing on the maker camera would
             // tint the bake and drop its alpha.
@@ -169,7 +171,11 @@ namespace KKBP.Exporter
                     int across, up;
                     Vector3 front;
                     flattened = Flatten(renderer, mesh, out across, out up, out front);
-                    if (flattened != null)
+                    if (flattened != null && !LightBake.MeshBakeFits(width, height, across, up, SystemInfo.maxTextureSize))
+                    {
+                        warnings.Add("Baked " + data.Name + " without its mesh layer: its UVs cover " + across + " x " + up + " tiles, too many to render at " + width + " x " + height + " px each (largest texture " + SystemInfo.maxTextureSize + ").");
+                    }
+                    else if (flattened != null)
                     {
                         Aim(front, up / 2f, (float)across / up);
                         meshLight = LightBake.Fold(Render(FrontLight, flattened, sub, material, renderer, block, width * across, height * up), width, height, across, up);
