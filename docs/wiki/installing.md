@@ -23,7 +23,7 @@ KKBP is two downloads from the release page: the exporter for the game (`kkbp-ex
 
 The exporter is now in `BepinEx/plugins/KKBP/` (Koikatsu, Koikatsu Sunshine) or `BepInEx/plugins/KKBP/` (Summer Vacation Scramble) in the game's folder.
 
-On Linux, folder names are case-sensitive: check that the game has only one BepInEx folder afterwards. If an older zip left a second one beside it (`BepInEx` next to `BepinEx`), move its `plugins/KKBP` into the game's own and delete it.
+On Linux, folder names are case-sensitive: check that the game has only one BepInEx folder afterwards.
 
 ![The zip's three game folders beside a game's main folder](images/installing/exporter-zip.jpg)
 
