@@ -42,7 +42,7 @@ The adapters compile against the game, Unity and BepInEx assemblies of a local i
 scripts/package-exporters.sh
 ```
 
-It builds all three adapters and writes `exporters/dist/kkbp-exporters-<version>.zip`, named after the Exporter Version in [Exporter.props](Exporter.props). LICENSE and NOTICE sit at the zip's root beside a folder per Game: `Koikatsu`, `Koikatsu Sunshine` and `Summer Vacation Scramble`. Each holds `BepInEx/plugins/KKBP/` with that Game's DLL, so a user installs the exporter by copying that folder's `BepInEx` into the game's root folder, the one with the game's `.exe`. It needs all three installs, since each adapter builds against its own.
+It builds all three adapters and writes `exporters/dist/kkbp-exporters-<version>.zip`, named after the Exporter Version in [Exporter.props](Exporter.props). LICENSE and NOTICE sit at the zip's root beside a folder per Game: `Koikatsu`, `Koikatsu Sunshine` and `Summer Vacation Scramble`. Each holds `<loader>/plugins/KKBP/` with that Game's DLL, so a user installs the exporter by copying that folder's BepInEx folder into the game's root folder, the one with the game's `.exe`. The loader folder is `BepinEx` for KK and KKS, as HF Patch names it, and `BepInEx` for SVS: on a case-sensitive file system a differently cased copy would sit beside the game's own and never load. It needs all three installs, since each adapter builds against its own.
 
 ## Exporting in the game
 

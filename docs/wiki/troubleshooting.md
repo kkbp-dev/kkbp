@@ -10,7 +10,7 @@ The exporter writes to the game's BepInEx log (`BepInEx/LogOutput.log`, or `outp
 
 | Problem | What to do |
 |---|---|
-| There is no "Show KKBP Exporter" toggle, or Ctrl+Tab does nothing | Check that `BepInEx/plugins/KKBP/` exists in the game's main folder and holds a `.dll`: the `BepInEx` folder from the zip must be merged into the game's own, not placed inside it. Check that BepInEx itself works (HF Patch installs it). You must be in the character maker |
+| There is no "Show KKBP Exporter" toggle, or Ctrl+Tab does nothing | Check that `plugins/KKBP/` exists in the BepInEx folder of the game's main folder and holds a `.dll`: the BepInEx folder from the zip must be merged into the game's own, not placed inside it. On Linux, check that the game has only one BepInEx folder: a `BepInEx` beside the game's `BepinEx` (Koikatsu, Koikatsu Sunshine) is never loaded. Check that BepInEx itself works (HF Patch installs it). You must be in the character maker |
 | The game freezes after clicking Export | That is normal while it exports, for up to a few minutes with all outfits |
 | A card was skipped in a folder export | It isn't a character card (an outfit card or a plain picture), or it is a card for another game. The BepInEx log names it |
 | The exporter says the export failed | Look in the BepInEx log for the reason and report it with the card if you can |

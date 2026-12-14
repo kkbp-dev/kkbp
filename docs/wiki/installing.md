@@ -12,16 +12,18 @@ KKBP is two downloads from the release page: the exporter for the game (`kkbp-ex
 
 1. Close the game.
 2. Open `kkbp-exporters-<version>.zip`. It has one folder per game.
-3. Open your game's folder in the zip and copy the `BepInEx` folder inside it.
+3. Open your game's folder in the zip and copy the BepInEx folder inside it (`BepinEx` for Koikatsu and Koikatsu Sunshine, as HF Patch names it, `BepInEx` for Summer Vacation Scramble).
 4. Paste it into the game's main folder, the one with the game's `.exe`. Accept the prompt to merge folders.
 
-| Game | Folder in the zip | The game's main folder has |
-|---|---|---|
-| Koikatsu | `Koikatsu` | `Koikatu.exe` |
-| Koikatsu Sunshine | `Koikatsu Sunshine` | `KoikatsuSunshine.exe` |
-| Summer Vacation Scramble | `Summer Vacation Scramble` | `SamabakeScramble.exe` |
+| Game | Folder in the zip | The BepInEx folder in it | The game's main folder has |
+|---|---|---|---|
+| Koikatsu | `Koikatsu` | `BepinEx` | `Koikatu.exe` |
+| Koikatsu Sunshine | `Koikatsu Sunshine` | `BepinEx` | `KoikatsuSunshine.exe` |
+| Summer Vacation Scramble | `Summer Vacation Scramble` | `BepInEx` | `SamabakeScramble.exe` |
 
-The exporter is now in `BepInEx/plugins/KKBP/` in the game's folder.
+The exporter is now in `BepinEx/plugins/KKBP/` (Koikatsu, Koikatsu Sunshine) or `BepInEx/plugins/KKBP/` (Summer Vacation Scramble) in the game's folder.
+
+On Linux, folder names are case-sensitive: check that the game has only one BepInEx folder afterwards. If an older zip left a second one beside it (`BepInEx` next to `BepinEx`), move its `plugins/KKBP` into the game's own and delete it.
 
 ![The zip's three game folders beside a game's main folder](images/installing/exporter-zip.jpg)
 
@@ -48,5 +50,5 @@ An export made by an older exporter still imports as long as the importer suppor
 
 ## Removing
 
-- **Exporter:** delete `BepInEx/plugins/KKBP/` from the game's folder.
+- **Exporter:** delete `plugins/KKBP/` from the game's BepInEx folder.
 - **Importer:** in Preferences > Add-ons, open KKBP's menu and choose Uninstall.

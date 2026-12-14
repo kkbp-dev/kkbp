@@ -50,14 +50,16 @@ Download two files from the [latest release](../../releases/latest): `kkbp-expor
 **Install the exporter:**
 
 1. Open `kkbp-exporters-<version>.zip`. It has one folder per game.
-2. Open your game's folder in the zip and copy the `BepInEx` folder inside it.
-3. Paste it into the game's main folder, the one with the game's `.exe`. It merges with the `BepInEx` folder already there.
+2. Open your game's folder in the zip and copy the BepInEx folder inside it (`BepinEx` for Koikatsu and Koikatsu Sunshine, as HF Patch names it, `BepInEx` for Summer Vacation Scramble).
+3. Paste it into the game's main folder, the one with the game's `.exe`. It merges with the BepInEx folder already there.
 
-| Game | Folder in the zip | The game's main folder has |
-|---|---|---|
-| Koikatsu | `Koikatsu` | `Koikatu.exe` |
-| Koikatsu Sunshine | `Koikatsu Sunshine` | `KoikatsuSunshine.exe` |
-| Summer Vacation Scramble | `Summer Vacation Scramble` | `SamabakeScramble.exe` |
+| Game | Folder in the zip | The BepInEx folder in it | The game's main folder has |
+|---|---|---|---|
+| Koikatsu | `Koikatsu` | `BepinEx` | `Koikatu.exe` |
+| Koikatsu Sunshine | `Koikatsu Sunshine` | `BepinEx` | `KoikatsuSunshine.exe` |
+| Summer Vacation Scramble | `Summer Vacation Scramble` | `BepInEx` | `SamabakeScramble.exe` |
+
+On Linux, folder names are case-sensitive: check that the game has only one BepInEx folder afterwards.
 
 **Install the importer:**
 
