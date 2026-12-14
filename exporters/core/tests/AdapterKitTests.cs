@@ -487,6 +487,23 @@ namespace KKBP.Exporter.Core.Tests
             Assert.Equal(new[] { 4096, 4096 }, new[] { width, height });
         }
 
+        [Fact]
+        public void A_mesh_bake_fits_up_to_the_largest_texture()
+        {
+            Assert.True(KKBP.Exporter.Core.AdapterKit.LightBake.MeshBakeFits(2048, 2048, 1, 1, 16384));
+            Assert.True(KKBP.Exporter.Core.AdapterKit.LightBake.MeshBakeFits(4096, 2048, 4, 8, 16384));
+        }
+
+        [Fact]
+        public void A_mesh_bake_past_the_largest_texture_doesnt_fit()
+        {
+            // Issue #50: a choker's UVs spanned 112 x 34 tiles, baked at 2048 px each.
+            Assert.False(KKBP.Exporter.Core.AdapterKit.LightBake.MeshBakeFits(2048, 2048, 112, 34, 16384));
+            Assert.False(KKBP.Exporter.Core.AdapterKit.LightBake.MeshBakeFits(2048, 2048, 1, 9, 16384));
+            // Too big for an int: the check mustn't overflow into a small number.
+            Assert.False(KKBP.Exporter.Core.AdapterKit.LightBake.MeshBakeFits(4096, 4096, 1 << 20, 1, 16384));
+        }
+
         private static double Lin(byte b) { double c = b / 255.0; return c <= 0.04045 ? c / 12.92 : System.Math.Pow((c + 0.055) / 1.055, 2.4); }
         private static byte Srgb(double l) { double c = l <= 0.0031308 ? l * 12.92 : 1.055 * System.Math.Pow(l, 1 / 2.4) - 0.055; return (byte)System.Math.Round(c * 255); }
 
