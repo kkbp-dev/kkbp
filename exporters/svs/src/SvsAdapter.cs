@@ -420,7 +420,7 @@ namespace KKBP.Exporter
             {
                 bakeProbe = new BakeProbe();
             }
-            using (var bake = new Bake(cha) { Probe = bakeProbe })
+            using (var bake = new Bake(cha, Warnings) { Probe = bakeProbe })
             {
                 foreach (var m in captured)
                 {
