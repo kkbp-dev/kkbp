@@ -163,6 +163,46 @@ def _load_data(path):
     return image
 
 
+@pytest.mark.parametrize("game", ["kk", "kks"])
+def test_the_face_layers_are_drawn_once(game, golden_import):
+    """The game clamps the cheek, lip, paints and mole (their textures' wrap mode), so each covers only
+    its own patch of the face. Repeated, the cheek showed again on the forehead, above the eyeshadow and
+    below the nose: faint, so the mean above hardly moved, but many pixels clearly off the game's bake
+    (KK 4.3%, KKS 5.6%, against 1.0% and 2.4% clamped; the rest is where the template approximates)."""
+    ch = golden_import(game)[1]
+    templates = submodule("templates")
+    bm = next(m for m in ch.bundle().materials if m.role == "face")
+    edit = edit_material.edit(ch, ch.material(bm.id), log=lambda *_: None)
+    try:
+        for slot in ("texture4", "texture5", "texture3", "texture7", "texture6"):
+            assert templates.texture_node(edit, slot).extension == "EXTEND", slot
+        reference = _load(bm.texture("main", "light").file)
+        baked, _ = bake.bake(ch, edit, f"layers {bm.id}", at_least=tuple(reference.size), log=lambda *_: None)
+    finally:
+        edit_material.cancel(edit)
+    if tuple(baked.size) != tuple(reference.size):
+        baked = baked.copy()
+        baked.scale(*reference.size)
+    a, b = _pixels(baked), _pixels(reference)
+    opaque = (a[..., 3] > 0.5) & (b[..., 3] > 0.5)
+    off = (np.abs(a[..., :3] - b[..., :3]).max(-1) > 12 / 255)[opaque].mean()
+    assert off < 0.03, f"{off:.2%} of the face is more than 12/255 off the game's bake"
+
+
+def test_the_body_paints_are_clamped_and_its_tan_repeats(golden_import):
+    """The game clamps the body paints and repeats the tan, which covers the whole body."""
+    ch = golden_import("kk")[1]
+    templates = submodule("templates")
+    bm = next(m for m in ch.bundle().materials if m.role == "body")
+    edit = edit_material.edit(ch, ch.material(bm.id), log=lambda *_: None)
+    try:
+        assert templates.texture_node(edit, "texture3").extension == "EXTEND"
+        assert templates.texture_node(edit, "texture6").extension == "EXTEND"
+        assert templates.texture_node(edit, "texture4").extension == "REPEAT"
+    finally:
+        edit_material.cancel(edit)
+
+
 def test_svs_clothes_composite_their_create_material(golden_import):
     """With a create material in the bundle (Schema Version 1.3), an SVS clothing edit material
     composites it in nodes rather than taking the composited texture (ADR 0051)."""

@@ -9,6 +9,8 @@ NAME = 'KK create_body'
 def build(lib):
     t = edit_templates.begin(lib, NAME, ["plain", "color_mask", "texture4", "texture3", "texture6", "paint_mask",
                                          *edit_templates.SKIN_SLOTS])
+    # The game clamps the paints; the tan (`texture4`) covers the whole body and repeats.
+    edit_templates.clamp(t, "texture3", "texture6")
     for k, slot in ((1, "texture3"), (2, "texture6")):
         t.make('ShaderNodeGroup', f'paint{k}', (-1700, 300 - (3 + k - 1) * 320), {'node_tree': lib.group('.KK paint uv')})
         t.link(f'paint{k}', 'Vector', f'tex.{slot}', 'Vector')
