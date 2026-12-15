@@ -165,3 +165,23 @@ def test_svs_draws_its_pupils_and_eyelashes_blended():
     """Dithering leaves noise in their soft edges."""
     for role, blend_mode in (("eye_l", "alpha"), ("eye_r", "alpha"), ("eyelash", "cutout")):
         assert _pick("SVS", role, blend_mode)[:2] == ("SVS Light Dark", "BLENDED"), role
+
+
+def test_only_cutouts_allows_a_few_filtered_edge_pixels():
+    hist = [0] * 256
+    hist[0], hist[255] = 900, 100
+    assert library.only_cutouts(hist)
+    hist[128] = 2  # 2 % of the visible pixels
+    assert library.only_cutouts(hist)
+    hist[128] = 3
+    assert not library.only_cutouts(hist)
+    assert library.only_cutouts([1000] + [0] * 255)  # nothing visible
+    near = [0] * 256
+    near[1], near[254] = 50, 50  # within 2 of either end counts as clear or solid
+    assert library.only_cutouts(near)
+
+
+def test_only_kk_blends_alpha_with_a_cutout_exception():
+    assert library.choose("KK", None, "alpha", ("main.light", "main.dark"))[1].cutouts == "DITHERED"
+    assert library.choose("KK", "eye_l", "alpha", ("main.light", "main.dark"))[1].cutouts is None
+    assert library.choose("SVS", None, "alpha", ("main.light", "main.dark"))[1].render_method == "DITHERED"

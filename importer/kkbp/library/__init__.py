@@ -15,7 +15,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from .descriptions import EDIT_TEMPLATES, POSITION_SOCKETS, TEMPLATES, Chain, Patterns, Template
-from .sets import SETS, Row, TemplateSet, choose, resolve
+from .sets import SETS, Row, TemplateSet, choose, only_cutouts, resolve
 
 LIBRARY = Path(__file__).resolve().parent / "library.blend"
 # Datablocks in library.blend that aren't part of a template, which the convert-shaders Hook adds:
@@ -46,5 +46,5 @@ def slot(role: str | None, variant: str | None = None) -> str | None:
     return role if variant is None else f"{role}.{variant}"
 
 
-__all__ = ["EDIT_TEMPLATES", "EXTRAS", "FACE_SDF", "SDF_IMAGE_NODES", "POSITION_SOCKETS", "LIBRARY", "SETS", "TEMPLATES", "TEMPLATE_VERSION", "VERSION_PROP", "Chain", "Patterns", "Row",
+__all__ = ["EDIT_TEMPLATES", "EXTRAS", "FACE_SDF", "SDF_IMAGE_NODES", "POSITION_SOCKETS", "LIBRARY", "SETS", "TEMPLATES", "TEMPLATE_VERSION", "VERSION_PROP", "Chain", "Patterns", "Row", "only_cutouts",
            "Template", "TemplateSet", "choose", "resolve", "slot"]

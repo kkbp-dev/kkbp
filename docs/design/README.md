@@ -100,6 +100,7 @@ ADRs:
 - [0072 The Body Without Clothes key undoes what clothes do to the body](../adr/0072-the-body-without-clothes-key-undoes-what-clothes-do-to-the-body.md)
 - [0073 Setup keeps Blender's Rigify add-on on](../adr/0073-setup-keeps-rigify-on.md)
 - [0074 NSFW meshes are an NSFW Part in a hidden Collection](../adr/0074-nsfw-meshes-are-an-nsfw-part-in-a-hidden-collection.md)
+- [0075 Cut-out alpha is dithered on KK and KKS](../adr/0075-cut-out-alpha-is-dithered-on-kk.md)
 
 ## Decisions
 
@@ -112,7 +113,7 @@ The agreed decisions, numbered in the order they were made. Code comments, ADRs 
 - **D3** One Gag template for every Game ([ADR 0019](../adr/0019-one-gag-template-built-per-material.md)).
 - **D4** One tongue ([ADR 0020](../adr/0020-one-tongue-with-mouth-keys-and-bones.md)), part of Body (D65).
 - **D5** An expression hides a mesh through a `Hidden` template input ([ADR 0021](../adr/0021-expressions-hide-meshes-through-their-materials.md)).
-- **D6** The Template Sets pick a template by (Material Role, Blend Mode) and set parameters and render methods; a material without its baked texture gets Transparent.
+- **D6** The Template Sets pick a template by (Material Role, Blend Mode) and set parameters and render methods (KK's `alpha` materials are blended, or dithered when their main texture's alpha is only cut-outs, [ADR 0075](../adr/0075-cut-out-alpha-is-dithered-on-kk.md)); a material without its baked texture gets Transparent.
 - **D7** Bone collections come from Bone Roles and Groups, never from bone names.
 - **D8** Steps get `ctx.profile`; Hooks don't. `import_bundle` refuses a Game without a profile before building anything.
 - **D9** Objects get display names (`Body <name>`, `Outfit 00 <name>`); materials and bones are named by Id; every armature modifier is "Armature modifier".

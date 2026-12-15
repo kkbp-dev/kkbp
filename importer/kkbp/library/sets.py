@@ -30,6 +30,7 @@ class Row:
     render_method: str | None = None  # DITHERED or BLENDED; None keeps the template's
     transparent_shadow: bool | None = None
     needs: tuple[str, ...] = ()  # texture slots the material must have for this row to match
+    cutouts: str | None = None  # the render method instead, when the main texture's alpha is only cut-outs (ADR 0075)
 
     @property
     def key(self):
@@ -52,6 +53,16 @@ class TemplateSet:
 
 _BLENDED = {"render_method": "BLENDED", "transparent_shadow": True}
 
+CUTOUT_SHARE = 0.02  # at most this share of a texture's visible pixels partly transparent: only cut-outs
+
+
+def only_cutouts(alpha_histogram) -> bool:
+    """Whether an 8-bit alpha channel, as its 256-bin histogram, has only cut-outs: its pixels are
+    clear or solid, but for a few on the edges. Values within 2 of either end count as clear or solid."""
+    visible = sum(alpha_histogram[3:])
+    partial = sum(alpha_histogram[3:253])
+    return visible == 0 or partial <= CUTOUT_SHARE * visible
+
 SETS: Mapping[str, TemplateSet] = MappingProxyType({s.name: s for s in (
     TemplateSet(
         "KK",
@@ -67,7 +78,9 @@ SETS: Mapping[str, TemplateSet] = MappingProxyType({s.name: s for s in (
             Row("KK Light Dark Face", role="face", needs=("main.light_no_eyeshadow", "main.dark_no_eyeshadow")),
             Row("KK Light Dark", role="face"),
             Row("KK Light Dark", role="eye_white", **_BLENDED),
-            Row("KK Light Dark", blend_mode="alpha", **_BLENDED),
+            # Blended Eevee doesn't sort faces inside an object, so a cut-out shoe or glove shows its far
+            # side through its near one; dithered keeps depth, as the game's clipped alpha does (ADR 0075).
+            Row("KK Light Dark", blend_mode="alpha", cutouts="DITHERED", **_BLENDED),
             Row("KK Light Dark", blend_mode="glasses", render_method="BLENDED"),
             Row("KK Light Dark"),
         ),
