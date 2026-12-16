@@ -16,6 +16,10 @@ namespace KKBP.Exporter
         private static readonly FieldInfo MatCreate = typeof(CustomTextureCreate).GetField("matCreate", BindingFlags.Instance | BindingFlags.NonPublic);
         private static readonly FieldInfo TexMain = typeof(CustomTextureCreate).GetField("texMain", BindingFlags.Instance | BindingFlags.NonPublic);
 
+        // Some KK builds, such as the Steam one, have no rendNormal03, and reading it directly throws
+        // MissingFieldException there. So it is looked up once, and is null where the game lacks it.
+        private static readonly FieldInfo RendNormal03 = typeof(ChaClothesComponent).GetField("rendNormal03", BindingFlags.Instance | BindingFlags.Public);
+
         private readonly ChaControl cha;
         private readonly Materials materials;
         private readonly List<string> warnings;
@@ -89,7 +93,7 @@ namespace KKBP.Exporter
         {
             var lists = i == 0 ? new[] { component.rendNormal01, component.rendAlpha01 }
                 : i == 1 ? new[] { component.rendNormal02 }
-                : new[] { component.rendNormal03 };
+                : new[] { RendNormal03 != null ? RendNormal03.GetValue(component) as Renderer[] : null };
             foreach (var list in lists)
             {
                 if (list == null)
