@@ -523,6 +523,7 @@ def _read_masks(material, template, node, variant) -> set[str]:
     if masks is None:
         return set()
     tree = material.node_tree
+    _relink_light_alpha(tree, node)
     for old in [n for n in tree.nodes if n.name.startswith(MASKS)]:
         tree.nodes.remove(old)
     images = {part: tree.nodes[name] for part, name in (("top", masks.top), ("bottom", masks.bottom))}
@@ -568,7 +569,38 @@ def _read_masks(material, template, node, variant) -> set[str]:
     for link in list(alpha.links):
         tree.links.remove(link)
     alpha.default_value = 1.0  # the masks' alphas are in the merged mask already
+    _undo_gamma_blend(tree, node, add)
     return set(masks.inputs["bottom"])
+
+
+def _relink_light_alpha(tree, node):
+    """Links the shader's light alpha straight from what feeds the nodes an earlier swap put before
+    it, which are about to go."""
+    light = node.inputs.get("Light alpha")
+    shows = tree.nodes.get(MASKS + "light.shows")
+    if light is None or shows is None or not shows.inputs[1].is_linked:
+        return
+    tree.links.new(shows.inputs[1].links[0].from_socket, light)
+
+
+def _undo_gamma_blend(tree, node, add):
+    """KK's parser turns the light alpha a into 1 - (1 - a)^KK_BLEND_GAMMA, for a game that blends on
+    gamma-encoded colours. SVS blends in linear light as Blender does, so its light alpha goes in
+    as 1 - (1 - a)^(1 / KK_BLEND_GAMMA), which the parser turns back into a (ADR 0076)."""
+    light = node.inputs.get("Light alpha")
+    if light is None or not light.is_linked:
+        return
+    source = light.links[0].from_socket
+    shows = add("ShaderNodeMath", "light.shows", (0, 4), operation="SUBTRACT", use_clamp=True)
+    power = add("ShaderNodeMath", "light.power", (1, 4), operation="POWER")
+    covers = add("ShaderNodeMath", "light.covers", (2, 4), operation="SUBTRACT", use_clamp=True)
+    shows.inputs[0].default_value = 1.0
+    tree.links.new(source, shows.inputs[1])
+    tree.links.new(shows.outputs["Value"], power.inputs[0])
+    power.inputs[1].default_value = 1.0 / library.KK_BLEND_GAMMA
+    covers.inputs[0].default_value = 1.0
+    tree.links.new(power.outputs["Value"], covers.inputs[1])
+    tree.links.new(covers.outputs["Value"], light)
 
 
 def variant(material) -> str | None:
