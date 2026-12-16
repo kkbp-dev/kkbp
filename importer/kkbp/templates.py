@@ -67,11 +67,30 @@ def apply(ch, blender_material, bundle_material, *, pack: bool = True, warn=None
                       bundle_material.id, pack, warn)
     for name, value in values.items():
         param(mat, name).default_value = value
-    if row.render_method:
-        mat.surface_render_method = row.render_method
+    method = row.render_method
+    if row.cutouts and _only_cutouts(bundle_material):
+        method = row.cutouts
+    if method:
+        mat.surface_render_method = method
     if row.transparent_shadow is not None:
         mat.use_transparent_shadow = row.transparent_shadow
     return mat
+
+
+def _only_cutouts(bundle_material) -> bool:
+    """Whether the material's own main texture (not its bakes, whose edges are filtered) has only
+    cut-out alpha. False without one, or if it can't be read."""
+    main = bundle_material.texture("main")
+    if main is None:
+        return False
+    from PIL import Image  # the import requires Pillow (`settings.require_pillow`)
+    try:
+        with Image.open(main.file) as image:
+            if "A" not in image.getbands():
+                return True
+            return library.only_cutouts(image.getchannel("A").histogram())
+    except OSError:
+        return False
 
 
 def set_texture(ch, material, slot: str, texture, *, owner: str | None = None, pack: bool = True) -> bool:
