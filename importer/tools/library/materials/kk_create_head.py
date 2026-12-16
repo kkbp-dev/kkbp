@@ -9,6 +9,8 @@ NAME = 'KK create_head'
 def build(lib):
     t = edit_templates.begin(lib, NAME, ["plain", "color_mask", "texture4", "texture5", "texture3", "texture7", "texture6",
                                          "paint_mask", *edit_templates.SKIN_SLOTS])
+    # The game clamps the cheek, lip, paints and mole: each covers only its own patch of the face.
+    edit_templates.clamp(t, "texture4", "texture5", "texture3", "texture7", "texture6")
     for k, slot in ((4, "texture4"), (5, "texture5")):
         t.make('ShaderNodeGroup', f'place{k}', (-1700, 300 - (k - 2) * 320), {'node_tree': lib.group('.KK face uv')})
         t.link(f'place{k}', 'Vector', f'tex.{slot}', 'Vector')
