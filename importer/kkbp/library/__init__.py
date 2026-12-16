@@ -35,7 +35,10 @@ EXTRAS = {
 FACE_SDF = {"SVS Light Dark": ("SVS", "sdf_svs", "hair_contact_svs"),
             "SVS Light Dark Face": ("SVS", "sdf_svs", "hair_contact_svs")}
 SDF_IMAGE_NODES = ("SDF Texture", "Hair contact shadows mask")  # the image nodes in `.SDF_Cel_Shader`
-TEMPLATE_VERSION = 4  # the kkbp_template_version every template and group in library.blend carries
+TEMPLATE_VERSION = 5  # the kkbp_template_version every template and group in library.blend carries
+# KK and KKS blend alpha on gamma-encoded colours: `.KK alphamask parser` turns alpha a into
+# 1 - (1 - a)^KK_BLEND_GAMMA for Blender's linear blend, and SVS undoes it (ADR 0076).
+KK_BLEND_GAMMA = 2.2
 VERSION_PROP = "kkbp_template_version"
 
 
@@ -46,5 +49,5 @@ def slot(role: str | None, variant: str | None = None) -> str | None:
     return role if variant is None else f"{role}.{variant}"
 
 
-__all__ = ["EDIT_TEMPLATES", "EXTRAS", "FACE_SDF", "SDF_IMAGE_NODES", "POSITION_SOCKETS", "LIBRARY", "SETS", "TEMPLATES", "TEMPLATE_VERSION", "VERSION_PROP", "Chain", "Patterns", "Row", "only_cutouts",
+__all__ = ["EDIT_TEMPLATES", "EXTRAS", "FACE_SDF", "SDF_IMAGE_NODES", "POSITION_SOCKETS", "LIBRARY", "SETS", "TEMPLATES", "TEMPLATE_VERSION", "KK_BLEND_GAMMA", "VERSION_PROP", "Chain", "Patterns", "Row", "only_cutouts",
            "Template", "TemplateSet", "choose", "resolve", "slot"]

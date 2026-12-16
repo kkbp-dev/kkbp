@@ -220,6 +220,36 @@ def test_svs_gets_the_kk_variants_with_its_alpha_masks_read_the_kk_way(build):
         assert shader.inputs[name].links[0].from_node.name == image
 
 
+def test_a_converted_svs_material_undoes_the_kk_gamma_blend(build):
+    """KK's variants turn the light alpha a into 1 - (1 - a)^2.2 for KK's gamma blend; SVS blends in
+    linear light, so `swap` feeds them 1 - (1 - a)^(1 / 2.2), once however often it swaps (ADR 0076)."""
+    svs_bundle, svs = _open(build, "SVS")
+    mat = _apply(svs, svs_bundle, "cf_m_body")
+    tree = mat.node_tree
+    light = tree.nodes["shader"].inputs["Light alpha"]
+    source = light.links[0].from_socket
+    for variant in ("cycles", "eevee_mod"):
+        templates.swap(mat, variant)
+        light = tree.nodes["shader"].inputs["Light alpha"]
+        assert light.links[0].from_node.name == templates.MASKS + "light.covers"
+        shows = tree.nodes[templates.MASKS + "light.shows"]
+        assert shows.inputs[1].links[0].from_socket == source
+        power = tree.nodes[templates.MASKS + "light.power"].inputs[1].default_value
+        assert power == pytest.approx(1 / library.KK_BLEND_GAMMA)
+        a = 0.6  # the chain and the parser give back what the game shows
+        assert 1 - (1 - (1 - (1 - a) ** power)) ** library.KK_BLEND_GAMMA == pytest.approx(a)
+    templates.swap(mat, "principled")
+    assert tree.nodes["shader"].inputs["Light alpha"].links[0].from_socket == source
+
+
+def test_kk_feeds_its_variants_the_light_alpha_as_it_is(build):
+    bundle, ch = _open(build)
+    mat = _apply(ch, bundle, "cf_m_face_00")
+    source = mat.node_tree.nodes["shader"].inputs["Light alpha"].links[0].from_socket
+    templates.swap(mat, "eevee_mod")
+    assert mat.node_tree.nodes["shader"].inputs["Light alpha"].links[0].from_socket == source
+
+
 @pytest.mark.parametrize("top, bottom, shown", [("black", "black", True), ("white", "black", False),
                                                 ("black", "white", False)])
 def test_a_converted_svs_material_shows_only_where_both_masks_are_black(build, tmp_path, top, bottom, shown):
