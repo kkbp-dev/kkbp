@@ -14,5 +14,5 @@ The games have two copies of one tongue mesh: the head's, which the mouth expres
 
 - The tongue bones' rest positions are the head tongue's, not the game's rigged tongue's (about 1.5 cm apart in KK, 1.5 cm in SVS).
 - The rigged tongue's weights replace the head tongue's `cf_J_MouthCavity` weights, so the tongue follows the tongue bones rather than the mouth cavity bone.
-- If the two copies don't match vertex for vertex, the head tongue is kept as it is and the rigged one is left out, with a warning.
+- If the two copies don't match vertex for vertex, as with a head mod's own tongue, the head tongue takes the rigged one's weights by position ([ADR 0077](0077-a-head-mod-tongue-takes-the-rigged-tongues-weights-by-position.md)).
 - Body no longer holds a tongue, and the tongue Part is visible; the baseline comparison lists both.

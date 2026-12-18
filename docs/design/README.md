@@ -102,6 +102,7 @@ ADRs:
 - [0074 NSFW meshes are an NSFW Part in a hidden Collection](../adr/0074-nsfw-meshes-are-an-nsfw-part-in-a-hidden-collection.md)
 - [0075 Cut-out alpha is dithered on KK and KKS](../adr/0075-cut-out-alpha-is-dithered-on-kk.md)
 - [0076 KK alpha is blended as the game blends it](../adr/0076-kk-alpha-is-blended-as-the-game-blends-it.md)
+- [0077 A head mod's tongue takes the rigged tongue's weights by position](../adr/0077-a-head-mod-tongue-takes-the-rigged-tongues-weights-by-position.md)
 
 ## Decisions
 
@@ -112,7 +113,7 @@ The agreed decisions, numbered in the order they were made. Code comments, ADRs 
 - **D1** The Step list is in `pipeline/steps.py`, in running order: load the Passes, join the armatures, name UV maps, merge the tongues, the rest face on the game's open eyes (ADR 0068), build the Parts, the tear controls, the one Gag eyes key (D68), order material slots (the eyes before the eyelines, ADR 0069) and shape keys, link and drive the face keys, SVS's eyelids, trim the skeleton, bone tails and roll, IK bends, KK/KKS's fingers and legs, bone collections, joint corrections (D64), templates, each Outfit's body textures (ADR 0055), the gag eyes' drivers, material changes, viewport colours, Collections (each coloured by what it holds), the Character's Collection as an asset with the Card as its preview, view transform.
 - **D2** Bone tails and roll come from Bone Roles and Groups only, with no bone names in the profiles ([ADR 0017](../adr/0017-bone-tails-from-the-game-rotation.md)). The Rigify Hook re-aims the bones its own rig needs.
 - **D3** One Gag template for every Game ([ADR 0019](../adr/0019-one-gag-template-built-per-material.md)).
-- **D4** One tongue ([ADR 0020](../adr/0020-one-tongue-with-mouth-keys-and-bones.md)), part of Body (D65).
+- **D4** One tongue ([ADR 0020](../adr/0020-one-tongue-with-mouth-keys-and-bones.md)), part of Body (D65); a head mod's tongue with other vertices takes the rigged tongue's weights by position ([ADR 0077](../adr/0077-a-head-mod-tongue-takes-the-rigged-tongues-weights-by-position.md)).
 - **D5** An expression hides a mesh through a `Hidden` template input ([ADR 0021](../adr/0021-expressions-hide-meshes-through-their-materials.md)).
 - **D6** The Template Sets pick a template by (Material Role, Blend Mode) and set parameters and render methods (KK's `alpha` materials are blended, or dithered when their main texture's alpha is only cut-outs, [ADR 0075](../adr/0075-cut-out-alpha-is-dithered-on-kk.md)); a material without its baked texture gets Transparent.
 - **D7** Bone collections come from Bone Roles and Groups, never from bone names.

@@ -102,15 +102,22 @@ def merge_rigged_tongue(ctx):
     The game has two copies of one tongue mesh: the head's, moved by the mouth expressions, and the
     body's rigged one, weighted to the bones under the `tongue_root` Bone Role. The head tongue takes
     the rigged one's weights by vertex index, the tongue bones move by the offset between the two,
-    and the rigged copy goes. The tongues are found by their `tongue` Material Role; both are Body
-    Parts, and `build_parts` joins the one left into Body (ADR 0039).
+    and the rigged copy goes. A head mod's tongue can have other vertices than the rigged one: the
+    rigged tongue is then fitted to the head tongue's bounding box, the head tongue takes the weights
+    of the nearest points on it, and the tongue bones move by the same fit (ADR 0077). The tongues are
+    found by their `tongue` Material Role; both are Body Parts, and `build_parts` joins the one left
+    into Body (ADR 0039). A head mod with no tongue of its own leaves the rigged tongue alone: it stays
+    as the Character's tongue, with its bones where they are.
     """
     ch, bundle = ctx.character, ctx.bundle
     tongues = [o for o in _meshes(ch) if any(_role(bundle, s.material) == "tongue" for s in o.material_slots)]
-    if len(tongues) < 2:
-        return
     root = bundle.skeleton.by_role("tongue_root")
     chain = _subtree(bundle, root.id) if root else set()
+    if len(tongues) < 2:
+        if len(tongues) == 1 and _weight_share(tongues[0], chain) > 0.5:
+            ctx.log.info(f"The head has no tongue of its own; the rigged tongue {tongues[0].get('id')} stays as "
+                         "the Character's tongue")
+        return
     rigged = [t for t in tongues if _weight_share(t, chain) > 0.5]
     head = [t for t in tongues if t not in rigged]
     if len(rigged) != 1 or len(head) != 1:
@@ -118,23 +125,21 @@ def merge_rigged_tongue(ctx):
                         "the tongues are left as they are")
         return
     head, rigged = head[0], rigged[0]
-    if not _same_topology(head.data, rigged.data):
-        ctx.log.warning(f"The rigged tongue {rigged.get('id')} doesn't match the head tongue {head.get('id')} "
-                        "vertex for vertex; it is left out")
-        _remove(rigged)
-        return
-    offset = _mean_offset(head.data, rigged.data)
-    _copy_weights(rigged, head)
+    if _same_topology(head.data, rigged.data):
+        offset = _mean_offset(head.data, rigged.data)
+        _copy_weights(rigged, head)
+        _move_bones(ch.armature, chain, lambda p: p + offset)
+        ctx.log.info(f"Merged the rigged tongue into the head tongue; tongue bones moved by "
+                     f"({offset.x:.4f}, {offset.y:.4f}, {offset.z:.4f}) m")
+    else:
+        # A head mod's own tongue: other vertices, or the same in another order (ADR 0077).
+        fit = _box_fit(rigged.data, head.data)
+        gap = _transfer_weights(rigged, head, fit)
+        _move_bones(ch.armature, chain, fit)
+        ctx.log.info(f"The head tongue {head.get('id')} doesn't match the rigged tongue {rigged.get('id')} vertex for "
+                     f"vertex; it took the weights of the nearest points on the rigged tongue, fitted to its size "
+                     f"(at most {gap * 1000:.1f} mm away)")
     _remove(rigged)
-    armature = ch.armature
-    with editing(armature, "EDIT"):
-        for bone_id in chain:
-            bone = armature.data.edit_bones.get(bone_id)
-            if bone is not None:
-                bone.head += offset
-                bone.tail += offset
-    ctx.log.info(f"Merged the rigged tongue into the head tongue; tongue bones moved by "
-                 f"({offset.x:.4f}, {offset.y:.4f}, {offset.z:.4f}) m")
 
 
 def build_parts(ctx):
@@ -619,6 +624,68 @@ def _mean_offset(a, b):
     for va, vb in zip(a.vertices, b.vertices):
         total += va.co - vb.co
     return total / max(1, len(a.vertices))
+
+
+def _box(mesh):
+    """The mesh's bounding box, as its lowest and highest corners."""
+    from mathutils import Vector
+    lo = Vector((min(v.co[i] for v in mesh.vertices) for i in range(3)))
+    hi = Vector((max(v.co[i] for v in mesh.vertices) for i in range(3)))
+    return lo, hi
+
+
+def _box_fit(source, target):
+    """The map that moves and scales, axis by axis, `source`'s bounding box onto `target`'s. An axis
+    on which either mesh is flat is only moved."""
+    (slo, shi), (tlo, thi) = _box(source), _box(target)
+    scale = [(thi[i] - tlo[i]) / (shi[i] - slo[i]) if shi[i] - slo[i] > 1e-6 and thi[i] - tlo[i] > 1e-6 else 1.0
+             for i in range(3)]
+    s_mid, t_mid = (slo + shi) / 2, (tlo + thi) / 2
+
+    def fit(p):
+        return t_mid + type(p)((p[i] - s_mid[i]) * scale[i] for i in range(3))
+    return fit
+
+
+def _transfer_weights(source, target, fit):
+    """Gives each of `target`'s vertices the vertex-group weights of the nearest point on `source`'s
+    surface once `fit` has put `source` on it, mixed from that face's corners. Returns the largest
+    distance from a vertex to the point it took its weights from."""
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    from mathutils.interpolate import poly_3d_calc
+    mesh = source.data
+    points = [fit(v.co.copy()) for v in mesh.vertices]
+    tree = BVHTree.FromPolygons(points, [tuple(p.vertices) for p in mesh.polygons])
+    names = {g.index: g.name for g in source.vertex_groups}
+    weights = [{names[g.group]: g.weight for g in v.groups} for v in mesh.vertices]
+    for group in target.vertex_groups:
+        group.remove(range(len(target.data.vertices)))
+    gap = 0.0
+    for v in target.data.vertices:
+        location, _normal, face, distance = tree.find_nearest(v.co)
+        if face is None:
+            continue
+        gap = max(gap, distance)
+        corners = mesh.polygons[face].vertices
+        mixed = defaultdict(float)
+        for corner, share in zip(corners, poly_3d_calc([points[c] for c in corners], Vector(location))):
+            for name, w in weights[corner].items():
+                mixed[name] += w * share
+        for name, w in mixed.items():
+            if w > 1e-6:
+                group = target.vertex_groups.get(name) or target.vertex_groups.new(name=name)
+                group.add([v.index], w, "REPLACE")
+    return gap
+
+
+def _move_bones(armature, bone_ids, move):
+    """Moves the heads and tails of the armature's bones `bone_ids` by `move(position)`."""
+    with editing(armature, "EDIT"):
+        for bone_id in bone_ids:
+            bone = armature.data.edit_bones.get(bone_id)
+            if bone is not None:
+                bone.head, bone.tail = move(bone.head.copy()), move(bone.tail.copy())
 
 
 def _copy_weights(source, target):
