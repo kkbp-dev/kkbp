@@ -106,14 +106,18 @@ def merge_rigged_tongue(ctx):
     rigged tongue is then fitted to the head tongue's bounding box, the head tongue takes the weights
     of the nearest points on it, and the tongue bones move by the same fit (ADR 0077). The tongues are
     found by their `tongue` Material Role; both are Body Parts, and `build_parts` joins the one left
-    into Body (ADR 0039).
+    into Body (ADR 0039). A head mod with no tongue of its own leaves the rigged tongue alone: it stays
+    as the Character's tongue, with its bones where they are.
     """
     ch, bundle = ctx.character, ctx.bundle
     tongues = [o for o in _meshes(ch) if any(_role(bundle, s.material) == "tongue" for s in o.material_slots)]
-    if len(tongues) < 2:
-        return
     root = bundle.skeleton.by_role("tongue_root")
     chain = _subtree(bundle, root.id) if root else set()
+    if len(tongues) < 2:
+        if len(tongues) == 1 and _weight_share(tongues[0], chain) > 0.5:
+            ctx.log.info(f"The head has no tongue of its own; the rigged tongue {tongues[0].get('id')} stays as "
+                         "the Character's tongue")
+        return
     rigged = [t for t in tongues if _weight_share(t, chain) > 0.5]
     head = [t for t in tongues if t not in rigged]
     if len(rigged) != 1 or len(head) != 1:

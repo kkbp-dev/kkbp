@@ -1,6 +1,8 @@
 """The rigged tongue's weights on a head tongue with other vertices: a head mod's own tongue (issue 53,
 ADR 0077)."""
 
+from types import SimpleNamespace
+
 import bpy
 import pytest
 from mathutils import Vector
@@ -9,6 +11,7 @@ from conftest import submodule
 
 mesh_steps = submodule("steps.mesh")
 editing = submodule("editing").editing
+context = submodule("pipeline.context")
 
 
 def _strip(name, length, rows, offset=(0.0, 0.0, 0.0), reverse=False):
@@ -97,3 +100,21 @@ def test_the_tongue_bones_move_by_the_same_fit(tongues):
         data = armature.data
         bpy.data.objects.remove(armature)
         bpy.data.armatures.remove(data)
+
+
+def test_a_rigged_tongue_with_no_head_tongue_stays_as_the_characters_tongue(tongues, monkeypatch):
+    rigged, head = tongues
+    rigged["id"] = "o_tang"
+    rigged.data.materials.append(bpy.data.materials.new("cf_m_tang"))
+    weights = {v.index: _weights(rigged, v.index) for v in rigged.data.vertices}
+    # The head mod has no tongue: only the rigged one carries the tongue Material Role.
+    monkeypatch.setattr(mesh_steps, "_meshes", lambda ch: [rigged, head])
+    monkeypatch.setattr(mesh_steps, "_role", lambda bundle, material: "tongue" if material is not None else None)
+    bones = [SimpleNamespace(id="root", parent=None), SimpleNamespace(id="tip", parent="root")]
+    skeleton = SimpleNamespace(bones=bones, by_role=lambda role: bones[0] if role == "tongue_root" else None)
+    ctx = SimpleNamespace(character=None, bundle=SimpleNamespace(skeleton=skeleton), log=context.ImportLog())
+    mesh_steps.merge_rigged_tongue(ctx)
+    assert rigged.name in bpy.data.objects
+    assert {v.index: _weights(rigged, v.index) for v in rigged.data.vertices} == weights
+    assert not ctx.log.warnings
+    assert any("no tongue of its own" in line and "o_tang" in line for line in ctx.log.lines), ctx.log.lines

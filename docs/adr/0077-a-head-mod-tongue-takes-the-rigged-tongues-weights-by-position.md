@@ -16,4 +16,4 @@ Now, when the two don't match vertex for vertex, `merge_rigged_tongue` fits the 
 - A head mod's tongue follows the tongue bones and the Rigify Hook's tongue controls. Characters don't need re-exporting.
 - The tongue bones' rest positions follow the head tongue's size and place, so on a smaller tongue they sit closer together.
 - The import no longer warns about these tongues; the log says how they were weighted.
-- A face type whose bundle has no rigged tongue at all (20 of the 238) still gets no tongue rig.
+- 20 of the 238 face types have no tongue of their own: 17 have no tongue mesh, and 3 model the tongue as a slot of the face mesh, with no Material Role. Their bundle's only tongue is the rigged one. It stays as the Character's tongue, weighted to the tongue bones, and the log says so. The game hides that tongue unless `tongueState` is 1, so the import shows a tongue the game's default look doesn't.
