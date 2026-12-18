@@ -19,4 +19,4 @@
 - The tongue's material is one of Body's, so the Hooks that work on Body's materials work on it too. Convert shaders converts it with Body's, and Outlines gives it Body's outline, as the legacy importer did with the head's tongue.
 - A Hook that used `ch.tongue` or the `tongue` Part Role must find the tongue in Body by its `tongue` Material Role. A Hook that declares the old major version is skipped, with a warning.
 - A `.blend` imported before this change still has its tongue Part, tagged with a role the importer no longer knows. Lookups by other roles ignore it.
-- The ADR 0020 consequences about the tongue bones' rest positions, the weights and a mismatched rigged tongue still hold.
+- The ADR 0020 consequences about the tongue bones' rest positions, the weights and a mismatched rigged tongue (ADR 0077) still hold.
