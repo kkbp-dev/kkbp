@@ -41,7 +41,7 @@ The Blender panel is in English, 简体中文, Français, Deutsch, Bahasa Indone
 | Koikatsu Sunshine | [KKS HF Patch](https://github.com/ManlyMarco/KKS-HF_Patch) | the "Show KKBP Exporter" toggle in the maker's sidebar |
 | Summer Vacation Scramble | [SVS HF Patch](https://github.com/ManlyMarco/SVS-HF_Patch) | Ctrl+Tab in the maker |
 
-**<sup>†</sup>** If you have a pre-modded game, you can use the updater in your game launcher (InitSetting.exe) to download the necessary mods.  
+**<sup>†</sup>** If you have a pre-modded game, you can use the updater in your game launcher (`InitSetting.exe`) to download the necessary mods.  
 
 ## Install
 
@@ -50,7 +50,7 @@ Download two files from the [latest release](../../releases/latest): `kkbp-expor
 **Install the exporter:**
 
 1. Open `kkbp-exporters-<version>.zip`. It has one folder per game.
-2. Open your game's folder in the zip and copy the BepInEx folder inside it (`BepinEx` for Koikatsu and Koikatsu Sunshine, as HF Patch names it, `BepInEx` for Summer Vacation Scramble).
+2. Open your game's folder in the zip and copy the BepInEx folder inside it.
 3. Paste it into the game's main folder, the one with the game's `.exe`. It merges with the BepInEx folder already there.
 
 | Game | Folder in the zip | The BepInEx folder in it | The game's main folder has |
@@ -65,7 +65,7 @@ On Linux, folder names are case-sensitive: check that the game has only one BepI
 
 1. Open Blender
 1. Open Edit > Preferences > Add-ons, open the menu at the top right and choose Install from Disk.
-2. Pick `kkbp-<version>.zip`. Don't unzip it.
+2. Pick `kkbp-<version>.zip` (don't unzip it).
 3. Press N in the 3D viewport and open the KKBP tab.
 4. Click Download Pillow. This is needed once, and needs an internet connection. It also turns on Blender's Rigify add-on, which KKBP uses for its control rig.
 
@@ -76,9 +76,11 @@ On Linux, folder names are case-sensitive: check that the game has only one BepI
 **Export from the game:**
 
 1. Open the character maker and load the character.
-2. Open the exporter window: tick "Show KKBP Exporter" in the sidebar (Koikatsu, Koikatsu Sunshine) or press Ctrl+Tab (Summer Vacation Scramble).
-4. Click Export Model for KKBP. The game freezes while it works.
-5. The export is a new folder in `KKBP Exports`, in the game's main folder.
+2. Open the exporter window
+    1. KK, KKS: tick "Show KKBP Exporter" in the sidebar
+    2. SVS: press Ctrl+Tab
+3. Click Export Model for KKBP. The game will freeze while it's exporting.
+4. The export is a new folder in `KKBP Exports`, in the game's main folder.
 
 **Import into Blender:**
 
