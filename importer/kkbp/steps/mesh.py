@@ -52,9 +52,10 @@ UPPER_EYELINE_OFFSET = 0.0001
 # How far forward (Blender -Y) each face Part's origin sits from Body's, so Eevee draws its Blended
 # materials over Body's eyes, and the tears over the gag eyes (ADR 0061).
 DRAW_ORDER_OFFSETS = {"gag_eyes": 0.0001, "tears": 0.0002}
-# The Material Roles of the eyes and of the eyelines KK and KKS draw over them (ADR 0069).
+# The Material Roles of the eyes and of the eyelines the games draw over them: KK's and KKS's
+# eyelines and SVS's eyelash (ADR 0069).
 EYES = ("eye_white", "eye_l", "eye_r")
-EYELINES = ("eyeline_lower", "eyeline_upper", "eyeline_shadow")
+EYELINES = ("eyeline_lower", "eyeline_upper", "eyeline_shadow", "eyelash")
 
 
 def load_passes(ctx):
@@ -172,7 +173,8 @@ def build_parts(ctx):
 def order_material_slots(ctx):
     """Puts each Part's material slots in the bundle's order, with the face first, the lower
     eyeline before the upper ones, as the legacy importer did so the lower one draws first, and the
-    eyes and eye whites before all the eyelines, as the games' render queues draw them (ADR 0069).
+    eyes and eye whites before all the eyelines and SVS's eyelash, as the games' render queues draw
+    them (ADR 0069).
     Eevee draws one object's Blended materials in slot order. KK and KKS then move their eye whites
     before the eyes (`draw_eye_whites_before_eyes`)."""
     bundle = ctx.bundle

@@ -1,6 +1,6 @@
 """The order of the material slots: Eevee draws one object's Blended materials in slot order, so the
-lower eyeline goes before the upper ones, the eyes and eye whites before the eyelines (ADR 0069) and
-the eye whites before the eyes; and the face goes first, as the Outlines Hook gives slot 0 the face's
+lower eyeline goes before the upper ones, the eyes and eye whites before the eyelines and SVS's
+eyelash (ADR 0069) and the eye whites before the eyes; and the face goes first, as the Outlines Hook gives slot 0 the face's
 outline."""
 
 from types import SimpleNamespace
@@ -16,7 +16,7 @@ STEPS = submodule("pipeline.steps").STEPS
 SLOT_STEPS = (mesh_steps.order_material_slots, mesh_steps.draw_eye_whites_before_eyes)
 
 ROLES = {"face": "face", "iris_l": "eye_l", "iris_r": "eye_r", "white_l": "eye_white", "white_r": "eye_white",
-         "lower": "eyeline_lower", "upper": "eyeline_upper", "shadow": "eyeline_shadow"}
+         "lower": "eyeline_lower", "upper": "eyeline_upper", "shadow": "eyeline_shadow", "lash": "eyelash"}
 
 
 def _ordered(order):
@@ -108,6 +108,13 @@ def test_the_step_keeps_svs_eye_whites_where_they_are():
         ["face", "iris_l", "iris_r", "white_l", "white_r"]
 
 
+def test_the_steps_draw_svss_eyelash_over_its_eyes():
+    """The SVS Sample Card's Body lists the left eye, the eyelash, then the right eye, which drew over the
+    eyelash with the lid closed (issue 67). SVS draws the eyes at render queue 2801, the eyelash at 2803."""
+    assert _slots_after_the_step("SVS", ["face", "iris_l", "lash", "iris_r", "white_l", "white_r"]) == \
+        ["face", "iris_l", "iris_r", "white_l", "white_r", "lash"]
+
+
 @pytest.mark.parametrize("sample", ["kk", "kks", "svs"])
 def test_body_draws_its_blended_eye_whites_before_its_eyes(golden_import, sample):
     """SVS's eye whites are opaque, which Eevee draws first whatever their slot."""
@@ -123,7 +130,7 @@ def test_body_draws_its_blended_eye_whites_before_its_eyes(golden_import, sample
 
 @pytest.mark.parametrize("sample", ["kk", "kks", "svs"])
 def test_body_draws_its_blended_eyelines_after_its_eyes_and_eye_whites(golden_import, sample):
-    """SVS has no eyelines: its eyelash and eyelid have roles of their own."""
+    """SVS's eyelash counts as an eyeline; its eyelid is Dithered, which Eevee draws first."""
     _, ch = golden_import(sample)
     roles = [slot.material.get(character.ROLE) if slot.material.surface_render_method == "BLENDED" else None
              for slot in ch.body.material_slots if slot.material]

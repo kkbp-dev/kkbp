@@ -14,7 +14,9 @@ The game draws them the other way round. Its eye shaders (`toon_eyew_lod0` for t
 
 So in both Games, with either setting, the eye whites draw first, then the eyes, then the eyelines.
 
-`order_material_slots` now moves the eyes and eye whites (Material Roles `eye_white`, `eye_l`, `eye_r`) to just before the first eyeline (`eyeline_lower`, `eyeline_upper`, `eyeline_shadow`), if one of them comes after it. `draw_eye_whites_before_eyes` then puts the eye whites before the eyes, as before. The eyeline shadow stays just after the upper eyeline, where KKS and KK with the eyes in front of the hair draw it. SVS has none of these eyeline roles, so its order doesn't change. The Separate Eyes Hook keeps the order in the `eyes` Part.
+SVS has no eyelines; its upper eyelash (Material Role `eyelash`) takes their place. Its materials carry their render queues themselves, read from `Material.renderQueue` in the maker on the SVS Sample Card: eyebrow 2800, eyes and eye whites 2801 (one material), eyelid 2802, eyelash and gag eyes 2803. So SVS too draws the eyes before the eyelash. Its eyes and eyelash are Blended in Blender (`library/sets.py`), and the bundle listed the right eye after the eyelash, so with the lid closed the right pupil drew over the eyelash (issue 67).
+
+`order_material_slots` now moves the eyes and eye whites (Material Roles `eye_white`, `eye_l`, `eye_r`) to just before the first eyeline (`eyeline_lower`, `eyeline_upper`, `eyeline_shadow`, and SVS's `eyelash`), if one of them comes after it. `draw_eye_whites_before_eyes` then puts the eye whites before the eyes, as before. The eyeline shadow stays just after the upper eyeline, where KKS and KK with the eyes in front of the hair draw it. SVS's eye whites move with its eyes; they are Dithered, which Eevee draws before any Blended material whatever its slot. The Separate Eyes Hook keeps the order in the `eyes` Part.
 
 ## Considered Options
 
