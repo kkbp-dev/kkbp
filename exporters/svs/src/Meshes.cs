@@ -498,7 +498,14 @@ namespace KKBP.Exporter
                     continue;
                 }
                 int sub = Mathf.Min(slot, mesh.subMeshCount - 1);
-                var indices = mesh.GetTriangles(sub);
+                // Not GetTriangles or GetTopology: SVS ships without their code, and newer BepInEx builds
+                // fail to rebuild GetTriangles (issue 65). GetIndices is compiled into the game, and
+                // GetTopologyImpl calls the engine directly. Together they return what GetTriangles does.
+                if (mesh.GetTopologyImpl(sub) != MeshTopology.Triangles)
+                {
+                    continue;
+                }
+                var indices = mesh.GetIndices(sub);
                 if (indices.Length == 0)
                 {
                     continue;

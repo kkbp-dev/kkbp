@@ -22,6 +22,9 @@
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
     <DebugType>embedded</DebugType>
+    <!-- Stack traces and the embedded PDB name source files from /_/ (the repository root), not from
+         the folder the exporter was built in, which would show the developer's home folder in players' logs. -->
+    <DeterministicSourcePaths>true</DeterministicSourcePaths>
   </PropertyGroup>
 
   <!-- Each adapter adds its game's assemblies to GameAssembly, with paths relative to KKBPGamesDir. -->

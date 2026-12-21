@@ -116,6 +116,7 @@ What the adapters' authors learned the hard way. The safety rules for running th
 - Key dictionaries and sets by `GetInstanceID()`: two wrapper objects for one game object don't compare equal.
 - Methods that fill arrays (`GetBlendShapeFrameVertices`) take `Il2CppStructArray`.
 - An unreadable mesh's stored vertices come from its GPU vertex buffer (`Mesh.GetVertexBuffer`). Read it with `GraphicsBuffer.InternalGetData`, not `GetData`: `GetData(Array)` needs `Il2CppSystem.Object.GetType`, which the game's build strips (ADR 0052).
+- Avoid Unity methods the game's build strips and BepInEx rebuilds from their C# code. In the decompiled interop, their body is plain C# with no `il2cpp_runtime_invoke` and no `DelegateField` call. Whether the rebuild works depends on the player's BepInEx version: `Mesh.GetTriangles(int)` works on be.752 but throws "Method unstripping failed" on be.791 (issue 65). Prefer a method whose body calls `il2cpp_runtime_invoke` (compiled into the game), such as `GetIndices`, or one that calls a `DelegateField` (straight into the engine), such as `GetTopologyImpl`.
 - Step coroutines yourself and pass on what they yield; the IL2CPP wrapper can't be handed a nested coroutine.
 - Cast window callbacks to `GUI.WindowFunction` and pass explicit `GUILayoutOption` arrays.
 - URP won't render from a disabled camera.
